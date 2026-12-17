@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-17T11:08:56+00:00",
-  "totalUniqueUrls": 540,
-  "probedCount": 540,
+  "checkedAt": "2026-12-17T12:54:37+00:00",
+  "totalUniqueUrls": 552,
+  "probedCount": 12,
   "summary": {
-    "alive": 482,
-    "blocked": 41,
+    "alive": 491,
+    "blocked": 44,
     "dead": 17,
     "unknown": 0
   },
@@ -2708,6 +2708,66 @@
       "status": "alive",
       "code": 200,
       "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zalo.careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://careers.shopee.vn/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://momo.careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://careers.kms-technology.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://www.topcv.vn/tim-viec-lam-thuc-tap-sinh-it": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://career.vng.com.vn/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://career.fpt-software.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://www.nab.com.au/about-us/careers/nab-innovation-centre-vietnam": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://www.bosch.com.vn/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://tuyendung.viettel.vn/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://www.grab.careers/en/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
+    },
+    "https://www.nashtechglobal.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T12:54:37+00:00"
     }
   }
 }

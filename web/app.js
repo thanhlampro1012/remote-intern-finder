@@ -19,9 +19,18 @@
   const RESOURCE_PRESETS = [
     { id: "all", label: "Tất cả tài nguyên", categories: null },
     {
+      id: "vn_apac",
+      label: "Thực tập VN & APAC",
+      categories: ["Vietnam & APAC Tech Internships"],
+    },
+    {
       id: "student_fullstack",
       label: "Thực tập & Fullstack (SV)",
-      categories: ["Internships & Open Source Programs", "Fullstack & Interview Prep (SV)"],
+      categories: [
+        "Vietnam & APAC Tech Internships",
+        "Internships & Open Source Programs",
+        "Fullstack & Interview Prep (SV)",
+      ],
     },
     {
       id: "jobs",

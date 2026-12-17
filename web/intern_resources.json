@@ -1,6 +1,91 @@
 {
   "categories": [
     {
+      "name": "Vietnam & APAC Tech Internships",
+      "items": [
+        {
+          "title": "ITviec — Fresher & Intern IT Vietnam",
+          "url": "https://itviec.com/it-jobs/fresher",
+          "description": "Tìm việc làm IT Fresher và Intern tại Việt Nam (JavaScript, React, Node.js, Java, .NET, Python) có chọn Remote/Hybrid."
+        },
+        {
+          "title": "TopDev — Intern & Junior IT Vietnam",
+          "url": "https://topdev.vn/jobs/search?level=intern",
+          "description": "Cổng tuyển dụng lập trình viên Việt Nam lọc sẵn cấp bậc Intern / Thực tập sinh cho sinh viên năm 2-4."
+        },
+        {
+          "title": "TopCV — Thực tập sinh IT Việt Nam",
+          "url": "https://www.topcv.vn/tim-viec-lam-thuc-tap-sinh-it",
+          "description": "Danh sách tuyển dụng Thực tập sinh IT / Fullstack / Frontend / Backend tại Việt Nam cập nhật hằng ngày."
+        },
+        {
+          "title": "YBOX.vn — Thực tập & Việc làm Sinh viên",
+          "url": "https://ybox.vn/tuyen-dung",
+          "description": "Kênh tổng hợp cơ hội thực tập, cuộc thi và việc làm bán thời gian/remote cho sinh viên tại Việt Nam."
+        },
+        {
+          "title": "Glints Vietnam — Tech Internships",
+          "url": "https://glints.com/vn/opportunities/jobs/explore?keyword=intern+developer",
+          "description": "Tìm cơ hội thực tập Software Developer / Fullstack tại Việt Nam và các startup Singapore/APAC (hỗ trợ remote)."
+        },
+        {
+          "title": "VNG Careers — VNG Fresher & Internships",
+          "url": "https://career.vng.com.vn/",
+          "description": "Cổng tuyển dụng chính thức của VNG với các đợt VNG Fresher / Intern cho Backend, Frontend, Fullstack, Game và Cloud."
+        },
+        {
+          "title": "Zalo Careers — Tech & Internships Vietnam",
+          "url": "https://zalo.careers/",
+          "description": "Tuyển dụng kỹ sư phần mềm, thực tập sinh công nghệ tại Zalo (TP.HCM & Hà Nội) với bài toán hệ thống quy mô lớn."
+        },
+        {
+          "title": "Shopee Vietnam — Careers & Internships",
+          "url": "https://careers.shopee.vn/",
+          "description": "Chương trình thực tập & Fresh Graduate Software Engineering của Shopee tại Việt Nam và khu vực SEA."
+        },
+        {
+          "title": "Grab Careers — Tech Internships (APAC / Vietnam)",
+          "url": "https://www.grab.careers/en/",
+          "description": "Cơ hội thực tập kỹ thuật phần mềm (Backend, Mobile, Fullstack, Data) tại Grab ở Việt Nam và Singapore."
+        },
+        {
+          "title": "MoMo Careers — Engineering & Internships Vietnam",
+          "url": "https://momo.careers/",
+          "description": "Cổng tuyển dụng của MoMo cho sinh viên và kỹ sư Fintech tại Việt Nam (Java, Node.js, React, Mobile, Data)."
+        },
+        {
+          "title": "Viettel Careers — Viettel Digital Talent",
+          "url": "https://tuyendung.viettel.vn/",
+          "description": "Cổng tuyển dụng Tập đoàn Viettel và chương trình Thực tập sinh tài năng Viettel Digital Talent toàn quốc."
+        },
+        {
+          "title": "FPT Software Careers & Academy (VN)",
+          "url": "https://career.fpt-software.com/",
+          "description": "Tuyển dụng Intern / Fresher IT quy mô lớn của FPT Software tại Hà Nội, Đà Nẵng, TP.HCM cùng các lớp đào tạo dự án."
+        },
+        {
+          "title": "NAB Innovation Centre Vietnam — StarCamp / WeCamp",
+          "url": "https://www.nab.com.au/about-us/careers/nab-innovation-centre-vietnam",
+          "description": "Trung tâm công nghệ của Ngân hàng NAB (Úc) tại Việt Nam với chương trình thực tập sinh/Fresher StarCamp & WeCamp."
+        },
+        {
+          "title": "Bosch Global Software Technologies Vietnam (BGSW)",
+          "url": "https://www.bosch.com.vn/careers/",
+          "description": "Tuyển dụng Thực tập sinh kỹ thuật phần mềm, Embedded, Fullstack & Cloud tại Bosch Việt Nam (TP.HCM & Hà Nội)."
+        },
+        {
+          "title": "KMS Technology Vietnam — Intern & Fresher",
+          "url": "https://careers.kms-technology.com/",
+          "description": "Chương trình KMS Fresher & Internship tại TP.HCM và Đà Nẵng chuyên về React, Node.js, Java, .NET và QA Automation."
+        },
+        {
+          "title": "NashTech Vietnam — Careers & Tech Internships",
+          "url": "https://www.nashtechglobal.com/careers/",
+          "description": "Tuyển dụng Intern / Junior Software Engineer (Java, .NET, React, Fullstack) cho các dự án quốc tế tại Việt Nam."
+        }
+      ]
+    },
+    {
       "name": "Internships & Open Source Programs",
       "items": [
         {
@@ -29,24 +114,9 @@
           "description": "Kho GitHub cập nhật liên tục hàng nghìn vị trí Software, Fullstack, AI/ML Internship toàn cầu (có lọc Remote)."
         },
         {
-          "title": "ITviec — Fresher & Intern IT Vietnam",
-          "url": "https://itviec.com/it-jobs/fresher",
-          "description": "Tìm việc làm IT Fresher và Intern tại Việt Nam (JavaScript, React, Node.js, Java, .NET, Python) có chọn Remote/Hybrid."
-        },
-        {
-          "title": "TopDev — Intern & Junior IT Vietnam",
-          "url": "https://topdev.vn/jobs/search?level=intern",
-          "description": "Cổng tuyển dụng lập trình viên Việt Nam lọc sẵn cấp bậc Intern / Thực tập sinh cho sinh viên năm 2-4."
-        },
-        {
-          "title": "YBOX.vn — Thực tập & Việc làm Sinh viên",
-          "url": "https://ybox.vn/tuyen-dung",
-          "description": "Kênh tổng hợp cơ hội thực tập, cuộc thi và việc làm bán thời gian/remote cho sinh viên tại Việt Nam."
-        },
-        {
-          "title": "Glints Vietnam — Tech Internships",
-          "url": "https://glints.com/vn/opportunities/jobs/explore?keyword=intern+developer",
-          "description": "Tìm cơ hội thực tập Software Developer / Fullstack tại Việt Nam và các startup Singapore/APAC (hỗ trợ remote)."
+          "title": "Wellfound — Startup Remote Jobs & Internships",
+          "url": "https://wellfound.com/jobs",
+          "description": "Sàn việc làm startup toàn cầu (trước đây là AngelList), mạnh về vị trí Fullstack, Frontend, Backend remote và thực tập."
         }
       ]
     },
