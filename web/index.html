@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Remote &amp; Intern Finder — Fullstack Edition</title>
   <meta name="description" content="Cổng tìm kiếm việc làm Remote, Thực tập IT (Intern/Junior) cập nhật tự động và kho tài nguyên Awesome Remote Job.">
+  <meta name="theme-color" content="#22272e">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thanhlampro1012.github.io/remote-intern-finder/">
+  <meta property="og:title" content="Remote &amp; Intern Finder — Fullstack Edition">
+  <meta property="og:description" content="Tìm thực tập IT (Intern/Junior), việc làm Remote Fullstack cập nhật hằng ngày và kho tài nguyên đã lọc link hỏng.">
+  <meta property="og:image" content="https://thanhlampro1012.github.io/remote-intern-finder/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Remote &amp; Intern Finder — Fullstack Edition">
+  <meta name="twitter:description" content="Tìm thực tập IT (Intern/Junior), việc làm Remote Fullstack cập nhật hằng ngày và kho tài nguyên đã lọc link hỏng.">
+  <meta name="twitter:image" content="https://thanhlampro1012.github.io/remote-intern-finder/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -203,6 +214,65 @@
     </aside>
 
     <main id="main-content" class="main-content" tabindex="-1">
+      <!-- Compact Stats Strip -->
+      <section id="hero-stats" class="hero-stats" aria-label="Tổng quan nhanh">
+        <button id="stat-intern-btn" class="stat-card" type="button">
+          <span class="stat-icon is-green" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </span>
+          <span class="stat-content">
+            <strong id="stat-intern-val" class="stat-val">0</strong>
+            <span class="stat-label">Thực tập đang mở</span>
+            <span class="stat-hint">Bấm để lọc Intern</span>
+          </span>
+        </button>
+
+        <button id="stat-fullstack-btn" class="stat-card" type="button">
+          <span class="stat-icon is-purple" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </span>
+          <span class="stat-content">
+            <strong id="stat-fullstack-val" class="stat-val">0</strong>
+            <span class="stat-label">Fullstack đang tuyển</span>
+            <span class="stat-hint">Lọc vị trí Fullstack</span>
+          </span>
+        </button>
+
+        <button id="stat-student-btn" class="stat-card" type="button">
+          <span class="stat-icon is-blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </span>
+          <span class="stat-content">
+            <strong id="stat-student-val" class="stat-val">0</strong>
+            <span class="stat-label">Lộ trình &amp; Kênh SV</span>
+            <span class="stat-hint">Open Source &amp; Prep</span>
+          </span>
+        </button>
+
+        <button id="stat-alive-btn" class="stat-card" type="button">
+          <span class="stat-icon is-amber" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </span>
+          <span class="stat-content">
+            <strong id="stat-alive-val" class="stat-val">0</strong>
+            <span class="stat-label">Nguồn sống đã kiểm</span>
+            <span class="stat-hint">Đã lọc link hỏng</span>
+          </span>
+        </button>
+      </section>
+
       <!-- KPI / Status Strip -->
       <section class="status-strip" aria-label="Trạng thái kết quả và tùy chọn hiển thị">
         <div class="status-summary">
@@ -315,7 +385,10 @@
             <span>Lọc nhanh theo Tech Stack &amp; Cấp bậc</span>
             <span id="selected-tags-badge" class="count-pill" hidden>0</span>
           </button>
-          <button id="clear-tags-btn" class="link-btn" type="button" hidden>Bỏ chọn tags</button>
+          <div class="tag-bar-actions">
+            <button id="toggle-more-tags-btn" class="link-btn" type="button" hidden>Mở rộng tags</button>
+            <button id="clear-tags-btn" class="link-btn" type="button" hidden>Bỏ chọn tags</button>
+          </div>
         </div>
         <div id="tag-bar-body" class="tag-bar-body">
           <div id="primary-tags-group" class="tag-group">

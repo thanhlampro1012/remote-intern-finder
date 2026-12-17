@@ -92,6 +92,7 @@
     onlyWithDesc: false,
     // Shared filters
     tags: [],
+    showAllTags: false,
     savedStatusFilter: "all",
     sort: "newest",
     view: "grid",
@@ -150,7 +151,17 @@
     dom.tagBarToggle = document.getElementById("tag-bar-toggle");
     dom.tagBarBody = document.getElementById("tag-bar-body");
     dom.selectedTagsBadge = document.getElementById("selected-tags-badge");
+    dom.toggleMoreTagsBtn = document.getElementById("toggle-more-tags-btn");
     dom.clearTagsBtn = document.getElementById("clear-tags-btn");
+
+    dom.statInternBtn = document.getElementById("stat-intern-btn");
+    dom.statInternVal = document.getElementById("stat-intern-val");
+    dom.statFullstackBtn = document.getElementById("stat-fullstack-btn");
+    dom.statFullstackVal = document.getElementById("stat-fullstack-val");
+    dom.statStudentBtn = document.getElementById("stat-student-btn");
+    dom.statStudentVal = document.getElementById("stat-student-val");
+    dom.statAliveBtn = document.getElementById("stat-alive-btn");
+    dom.statAliveVal = document.getElementById("stat-alive-val");
     dom.primaryTagsGroup = document.getElementById("primary-tags-group");
     dom.primaryTagsLabel = document.getElementById("primary-tags-label");
     dom.primaryTagsContainer = document.getElementById("primary-tags-container");
@@ -838,12 +849,22 @@
       }
     }
 
+    function filterNonZero(tagsList) {
+      return tagsList.filter((tag) => (tagCounts[tag] || 0) > 0 || state.tags.includes(tag));
+    }
+
+    function compactList(tagsList, maxCompact) {
+      if (state.showAllTags || tagsList.length <= maxCompact) return tagsList;
+      const head = tagsList.slice(0, maxCompact);
+      const selectedExtra = tagsList.slice(maxCompact).filter((t) => state.tags.includes(t));
+      return [...head, ...selectedExtra];
+    }
+
     function renderGroup(tagsList) {
       return tagsList
         .map((tag) => {
           const count = tagCounts[tag] || 0;
           const isActive = state.tags.includes(tag);
-          if (count === 0 && !isActive) return "";
           return `
             <button
               type="button"
@@ -859,24 +880,80 @@
         .join("");
     }
 
+    let fullPrimary = [];
+    let fullSecondary = [];
     if (isLive) {
       const highlightTags = ["Intern", "Junior", "Fullstack", "Worldwide", "APAC"];
       const techTags = (state.liveData?.availableTags || []).filter((t) => !highlightTags.includes(t));
       dom.primaryTagsLabel.textContent = "Cấp bậc & Khu vực:";
       dom.secondaryTagsLabel.textContent = "Tech Stack:";
-      dom.primaryTagsContainer.innerHTML = renderGroup(highlightTags);
-      dom.secondaryTagsContainer.innerHTML = renderGroup(techTags);
+      fullPrimary = filterNonZero(highlightTags);
+      fullSecondary = filterNonZero(techTags);
     } else {
       dom.primaryTagsLabel.textContent = "Hình thức & Khu vực:";
       dom.secondaryTagsLabel.textContent = "Tech Stack & Vai trò:";
-      dom.primaryTagsContainer.innerHTML = renderGroup(state.resourcesData?.tagGroups?.workStyle || []);
-      dom.secondaryTagsContainer.innerHTML = renderGroup(state.resourcesData?.tagGroups?.tech || []);
+      fullPrimary = filterNonZero(state.resourcesData?.tagGroups?.workStyle || []);
+      fullSecondary = filterNonZero(state.resourcesData?.tagGroups?.tech || []);
+    }
+
+    const shownPrimary = compactList(fullPrimary, 6);
+    const shownSecondary = compactList(fullSecondary, 7);
+
+    dom.primaryTagsContainer.innerHTML = renderGroup(shownPrimary);
+    dom.secondaryTagsContainer.innerHTML = renderGroup(shownSecondary);
+
+    const hiddenCount =
+      (fullPrimary.length - shownPrimary.length) +
+      (fullSecondary.length - shownSecondary.length);
+
+    if (state.showAllTags && (fullPrimary.length > 6 || fullSecondary.length > 7)) {
+      dom.toggleMoreTagsBtn.hidden = false;
+      dom.toggleMoreTagsBtn.textContent = "Thu gọn tags";
+    } else if (hiddenCount > 0) {
+      dom.toggleMoreTagsBtn.hidden = false;
+      dom.toggleMoreTagsBtn.textContent = `Mở rộng (+${hiddenCount} tags)`;
+    } else {
+      dom.toggleMoreTagsBtn.hidden = true;
     }
 
     const hasTags = state.tags.length > 0;
     dom.selectedTagsBadge.textContent = String(state.tags.length);
     dom.selectedTagsBadge.hidden = !hasTags;
     dom.clearTagsBtn.hidden = !hasTags;
+  }
+
+  function renderHeroStats() {
+    const jobs = state.liveData?.jobs || [];
+    const items = state.resourcesData?.items || [];
+
+    const internCount = jobs.filter((j) => j.level === "Intern").length;
+    const fullstackCount = jobs.filter(
+      (j) => j.roleFocus === "Fullstack" || (j.tags || []).includes("Fullstack")
+    ).length;
+    const studentCount = items.filter((it) => it.isCuratedIntern).length;
+    const aliveCount = items.filter((it) => it.linkStatus !== "dead").length;
+
+    dom.statInternVal.textContent = String(internCount);
+    dom.statFullstackVal.textContent = String(fullstackCount);
+    dom.statStudentVal.textContent = String(studentCount);
+    dom.statAliveVal.textContent = String(aliveCount);
+
+    dom.statInternBtn.classList.toggle(
+      "is-active",
+      state.tab === "live" && state.livePreset === "intern" && !state.liveSource && !state.liveRole
+    );
+    dom.statFullstackBtn.classList.toggle(
+      "is-active",
+      state.tab === "live" && state.livePreset === "fullstack" && !state.liveSource && !state.liveRole
+    );
+    dom.statStudentBtn.classList.toggle(
+      "is-active",
+      state.tab === "resources" && state.resPreset === "student_fullstack" && !state.resCategory
+    );
+    dom.statAliveBtn.classList.toggle(
+      "is-active",
+      state.tab === "resources" && state.resPreset === "all" && !state.resCategory && state.hideDeadLinks
+    );
   }
 
   function renderStatusStrip(filteredCount) {
@@ -989,6 +1066,35 @@
     return `<span class="badge badge-level-mid">${escapeHtml(level)}</span>`;
   }
 
+  function getInitials(name) {
+    const clean = String(name || "").trim();
+    if (!clean) return "?";
+    const parts = clean.split(/[\s./_-]+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function getAvatarColorIndex(name) {
+    let hash = 0;
+    const str = String(name || "");
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % 6;
+  }
+
+  function renderItemAvatar(name, domain, small) {
+    const initials = escapeHtml(getInitials(name));
+    const colorIdx = getAvatarColorIndex(name);
+    const sizeCls = small ? " is-sm" : "";
+    const imgHtml = domain
+      ? `<img class="avatar-img" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`
+      : "";
+    return `<span class="item-avatar avatar-c${colorIdx}${sizeCls}" aria-hidden="true"><span>${initials}</span>${imgHtml}</span>`;
+  }
+
   function renderLinkHealthPill(item) {
     if (!item.linkStatus || item.linkStatus === "unknown") return "";
     const label = LINK_STATUS_LABELS[item.linkStatus] || "";
@@ -1038,15 +1144,19 @@
             ? `${escapeHtml(item.company)} • ${escapeHtml(item.location)} • ${escapeHtml(formatRelativeTime(item.publishedTs))}`
             : escapeHtml(item.domain);
 
+          const avatarName = isLive ? item.company || item.title : item.title;
           return `
             <article class="list-row" data-id="${escapeHtml(item.id)}">
               <div class="list-row-main">
-                <div class="list-row-title">
-                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
-                  ${leftBadge}
-                  ${statusBadge}
+                ${renderItemAvatar(avatarName, item.domain, true)}
+                <div class="list-row-text">
+                  <div class="list-row-title">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
+                    ${leftBadge}
+                    ${statusBadge}
+                  </div>
+                  <div class="card-domain">${subLine}</div>
                 </div>
-                <div class="card-domain">${subLine}</div>
               </div>
               <div class="list-row-desc">${descHtml || '<span class="is-empty">Chưa có mô tả chi tiết</span>'}</div>
               <div class="list-row-actions">
@@ -1120,11 +1230,14 @@
               >${bookmarkIcon}</button>
             </div>
 
-            <div class="card-title-group">
-              <h3 class="card-title">
-                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
-              </h3>
-              ${metaLine}
+            <div class="card-head-row">
+              ${renderItemAvatar(isLive ? item.company || item.title : item.title, item.domain, false)}
+              <div class="card-title-group">
+                <h3 class="card-title">
+                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
+                </h3>
+                ${metaLine}
+              </div>
             </div>
 
             <p class="card-desc${descHtml ? "" : " is-empty"}">
@@ -1169,6 +1282,7 @@
 
   function renderAll() {
     renderTopTabs();
+    renderHeroStats();
     renderSidebar();
     renderTagsBar();
     const filtered = getFilteredAndSorted();
@@ -1583,6 +1697,56 @@
 
     dom.clearTagsBtn.addEventListener("click", () => {
       state.tags = [];
+      state.limit = PAGE_SIZE;
+      renderAll();
+    });
+
+    dom.toggleMoreTagsBtn.addEventListener("click", () => {
+      state.showAllTags = !state.showAllTags;
+      renderTagsBar();
+    });
+
+    dom.statInternBtn.addEventListener("click", () => {
+      state.tab = "live";
+      state.livePreset = "intern";
+      state.liveSource = null;
+      state.liveRole = null;
+      state.tags = [];
+      state.sort = "newest";
+      state.limit = PAGE_SIZE;
+      renderAll();
+    });
+
+    dom.statFullstackBtn.addEventListener("click", () => {
+      state.tab = "live";
+      state.livePreset = "fullstack";
+      state.liveSource = null;
+      state.liveRole = null;
+      state.tags = [];
+      state.sort = "newest";
+      state.limit = PAGE_SIZE;
+      renderAll();
+    });
+
+    dom.statStudentBtn.addEventListener("click", () => {
+      state.tab = "resources";
+      state.resPreset = "student_fullstack";
+      state.resCategory = null;
+      state.resSubcategory = null;
+      state.tags = [];
+      state.sort = "relevance";
+      state.limit = PAGE_SIZE;
+      renderAll();
+    });
+
+    dom.statAliveBtn.addEventListener("click", () => {
+      state.tab = "resources";
+      state.resPreset = "all";
+      state.resCategory = null;
+      state.resSubcategory = null;
+      state.hideDeadLinks = true;
+      state.tags = [];
+      state.sort = "relevance";
       state.limit = PAGE_SIZE;
       renderAll();
     });
