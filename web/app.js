@@ -119,6 +119,7 @@
     savedMap: {},
     activeModalItemId: null,
     lastFocusedEl: null,
+    lastAuthFocusedEl: null,
     draggedItemId: null,
   };
 
@@ -137,6 +138,9 @@
 
     dom.headerSavedBtn = document.getElementById("header-saved-btn");
     dom.savedCountBadge = document.getElementById("saved-count-badge");
+    dom.authOpenBtn = document.getElementById("auth-open-btn");
+    dom.authBtnDot = document.getElementById("auth-btn-dot");
+    dom.authBtnLabel = document.getElementById("auth-btn-label");
     dom.contributeLink = document.getElementById("contribute-link");
     dom.themeToggleBtn = document.getElementById("theme-toggle-btn");
 
@@ -220,6 +224,33 @@
     dom.modalCopyBtn = document.getElementById("modal-copy-btn");
     dom.modalReportLink = document.getElementById("modal-report-link");
     dom.modalOpenLink = document.getElementById("modal-open-link");
+
+    dom.authModal = document.getElementById("auth-modal");
+    dom.authModalBackdrop = document.getElementById("auth-modal-backdrop");
+    dom.authModalCloseBtn = document.getElementById("auth-modal-close-btn");
+    dom.authPanelSetup = document.getElementById("auth-panel-setup");
+    dom.supabaseQuickForm = document.getElementById("supabase-quick-form");
+    dom.supabaseUrlInput = document.getElementById("supabase-url-input");
+    dom.supabaseKeyInput = document.getElementById("supabase-key-input");
+    dom.supabaseConnectBtn = document.getElementById("supabase-connect-btn");
+    dom.authSetupMsg = document.getElementById("auth-setup-msg");
+    dom.authPanelLogin = document.getElementById("auth-panel-login");
+    dom.authGithubBtn = document.getElementById("auth-github-btn");
+    dom.authMagicForm = document.getElementById("auth-magic-form");
+    dom.authEmailInput = document.getElementById("auth-email-input");
+    dom.authMagicSubmitBtn = document.getElementById("auth-magic-submit-btn");
+    dom.authLoginMsg = document.getElementById("auth-login-msg");
+    dom.authChangeConfigBtn = document.getElementById("auth-change-config-btn");
+    dom.authPanelAccount = document.getElementById("auth-panel-account");
+    dom.authUserEmail = document.getElementById("auth-user-email");
+    dom.authSyncStatus = document.getElementById("auth-sync-status");
+    dom.authSyncNowBtn = document.getElementById("auth-sync-now-btn");
+    dom.authLogoutBtn = document.getElementById("auth-logout-btn");
+    dom.alertPrefsForm = document.getElementById("alert-prefs-form");
+    dom.alertEnabledCheckbox = document.getElementById("alert-enabled-checkbox");
+    dom.alertKeywordsInput = document.getElementById("alert-keywords-input");
+    dom.alertSaveBtn = document.getElementById("alert-save-btn");
+    dom.alertSaveMsg = document.getElementById("alert-save-msg");
 
     dom.toast = document.getElementById("toast");
   }
@@ -476,6 +507,14 @@
       showToast("Đã lưu vào danh sách theo dõi");
     }
     persistSavedMap();
+    if (window.CloudSync && window.CloudSync.isSignedIn()) {
+      const updated = state.savedMap[itemId];
+      if (updated) {
+        window.CloudSync.upsertItem(itemId, updated);
+      } else {
+        window.CloudSync.deleteItem(itemId);
+      }
+    }
     renderAll();
   }
 
@@ -503,6 +542,14 @@
       };
     }
     persistSavedMap();
+    if (window.CloudSync && window.CloudSync.isSignedIn()) {
+      const updated = state.savedMap[itemId];
+      if (updated) {
+        window.CloudSync.upsertItem(itemId, updated);
+      } else {
+        window.CloudSync.deleteItem(itemId);
+      }
+    }
     if (!skipRender) {
       renderAll();
     } else {
@@ -528,6 +575,9 @@
       updatedAt: Date.now(),
     };
     persistSavedMap();
+    if (window.CloudSync && window.CloudSync.isSignedIn()) {
+      window.CloudSync.upsertItem(itemId, state.savedMap[itemId]);
+    }
     showToast(`Đã chuyển sang "${STATUS_LABELS[stage] || stage}"`);
     renderAll();
   }
@@ -1917,6 +1967,9 @@
 
       persistSavedMap();
       renderAll();
+      if (window.CloudSync && window.CloudSync.isSignedIn()) {
+        window.CloudSync.syncNow(state.savedMap).catch(() => {});
+      }
       showToast(`Đã khôi phục ${restoredCount} mục theo dõi`);
     } catch (_) {
       showToast("File JSON sao lưu không hợp lệ");
@@ -1965,9 +2018,107 @@
     dom.sidebar.classList.remove("is-open");
     dom.sidebarBackdrop.hidden = true;
     dom.sidebarToggleBtn.setAttribute("aria-expanded", "false");
+    if (dom.detailModal.hidden && (!dom.authModal || dom.authModal.hidden)) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  /* -------- Auth & Cloud Sync UI -------- */
+
+  function setAuthMsg(el, text, isError) {
+    if (!el) return;
+    if (!text) {
+      el.hidden = true;
+      el.textContent = "";
+      el.classList.remove("is-error");
+      return;
+    }
+    el.hidden = false;
+    el.textContent = text;
+    el.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function updateAuthButtonHeader() {
+    if (!window.CloudSync || !dom.authOpenBtn) return;
+    const user = window.CloudSync.getUser();
+    const signedIn = Boolean(user);
+    dom.authBtnDot.hidden = !signedIn;
+    dom.authOpenBtn.classList.toggle("is-active", signedIn);
+    if (signedIn) {
+      const shortName = user.email ? user.email.split("@")[0] : "Cloud";
+      dom.authBtnLabel.textContent = shortName;
+    } else if (window.CloudSync.isConfigured()) {
+      dom.authBtnLabel.textContent = "Đăng nhập";
+    } else {
+      dom.authBtnLabel.textContent = "Đồng bộ Cloud";
+    }
+  }
+
+  function renderAuthModalState() {
+    if (!window.CloudSync || !dom.authModal) return;
+    const configured = window.CloudSync.isConfigured();
+    const user = window.CloudSync.getUser();
+
+    dom.authPanelSetup.hidden = configured;
+    dom.authPanelLogin.hidden = !configured || Boolean(user);
+    dom.authPanelAccount.hidden = !configured || !user;
+
+    if (dom.authChangeConfigBtn) {
+      dom.authChangeConfigBtn.hidden = !window.CloudSync.hasLocalOverride();
+    }
+    if (user) {
+      dom.authUserEmail.textContent = user.email || user.user_metadata?.user_name || "Đã đăng nhập";
+    }
+    updateAuthButtonHeader();
+  }
+
+  async function refreshAlertPrefsForm() {
+    if (!window.CloudSync || !window.CloudSync.isSignedIn()) return;
+    try {
+      const prefs = await window.CloudSync.loadAlertSubscription();
+      dom.alertEnabledCheckbox.checked = Boolean(prefs.enabled);
+      dom.alertKeywordsInput.value = prefs.keywords || "";
+      dom.alertPrefsForm.querySelectorAll('input[name="alert-level"]').forEach((cb) => {
+        cb.checked = prefs.levels.includes(cb.value);
+      });
+      dom.alertPrefsForm.querySelectorAll('input[name="alert-role"]').forEach((cb) => {
+        cb.checked = prefs.roles.includes(cb.value);
+      });
+      setAuthMsg(dom.alertSaveMsg, "", false);
+    } catch (err) {
+      setAuthMsg(dom.alertSaveMsg, err?.message || "Không tải được cài đặt email.", true);
+    }
+  }
+
+  function openAuthModal() {
+    if (!dom.authModal) return;
+    state.lastAuthFocusedEl = document.activeElement;
+    setAuthMsg(dom.authSetupMsg, "", false);
+    setAuthMsg(dom.authLoginMsg, "", false);
+    setAuthMsg(dom.alertSaveMsg, "", false);
+    renderAuthModalState();
+    dom.authModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    dom.authModalCloseBtn.focus();
+    if (window.CloudSync && window.CloudSync.isSignedIn()) {
+      refreshAlertPrefsForm();
+    }
+  }
+
+  function closeAuthModal() {
+    if (!dom.authModal || dom.authModal.hidden) return;
+    dom.authModal.hidden = true;
     if (dom.detailModal.hidden) {
       document.body.style.overflow = "";
     }
+    if (
+      state.lastAuthFocusedEl &&
+      typeof state.lastAuthFocusedEl.focus === "function" &&
+      document.contains(state.lastAuthFocusedEl)
+    ) {
+      state.lastAuthFocusedEl.focus();
+    }
+    state.lastAuthFocusedEl = null;
   }
 
   function resetCurrentTabFilters() {
@@ -2427,6 +2578,106 @@
     dom.modalCloseBtn.addEventListener("click", closeDetailModal);
     dom.modalBackdrop.addEventListener("click", closeDetailModal);
 
+    dom.authOpenBtn.addEventListener("click", openAuthModal);
+    dom.authModalCloseBtn.addEventListener("click", closeAuthModal);
+    dom.authModalBackdrop.addEventListener("click", closeAuthModal);
+
+    dom.supabaseQuickForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.CloudSync) return;
+      dom.supabaseConnectBtn.disabled = true;
+      setAuthMsg(dom.authSetupMsg, "Đang kết nối Supabase...", false);
+      try {
+        await window.CloudSync.saveLocalConfig(dom.supabaseUrlInput.value, dom.supabaseKeyInput.value);
+        setAuthMsg(dom.authSetupMsg, "", false);
+        renderAuthModalState();
+        showToast("Đã kết nối Supabase thành công");
+      } catch (err) {
+        setAuthMsg(dom.authSetupMsg, err?.message || "Kết nối Supabase thất bại.", true);
+      } finally {
+        dom.supabaseConnectBtn.disabled = false;
+      }
+    });
+
+    dom.authChangeConfigBtn.addEventListener("click", () => {
+      if (!window.CloudSync) return;
+      window.CloudSync.clearLocalConfig();
+      renderAuthModalState();
+    });
+
+    dom.authGithubBtn.addEventListener("click", async () => {
+      if (!window.CloudSync) return;
+      setAuthMsg(dom.authLoginMsg, "", false);
+      try {
+        await window.CloudSync.signInWithGithub();
+      } catch (err) {
+        setAuthMsg(dom.authLoginMsg, err?.message || "Không thể đăng nhập bằng GitHub.", true);
+      }
+    });
+
+    dom.authMagicForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.CloudSync) return;
+      dom.authMagicSubmitBtn.disabled = true;
+      setAuthMsg(dom.authLoginMsg, "Đang gửi Magic Link...", false);
+      try {
+        await window.CloudSync.signInWithMagicLink(dom.authEmailInput.value);
+        setAuthMsg(dom.authLoginMsg, "Đã gửi liên kết đăng nhập. Hãy kiểm tra hộp thư email của bạn.", false);
+      } catch (err) {
+        setAuthMsg(dom.authLoginMsg, err?.message || "Không gửi được liên kết đăng nhập.", true);
+      } finally {
+        dom.authMagicSubmitBtn.disabled = false;
+      }
+    });
+
+    dom.authSyncNowBtn.addEventListener("click", async () => {
+      if (!window.CloudSync || !window.CloudSync.isSignedIn()) return;
+      try {
+        await window.CloudSync.syncNow(state.savedMap);
+        showToast("Đã đồng bộ Kanban & ghi chú với Cloud");
+      } catch (err) {
+        showToast(err?.message || "Đồng bộ Cloud thất bại");
+      }
+    });
+
+    dom.authLogoutBtn.addEventListener("click", async () => {
+      if (!window.CloudSync) return;
+      try {
+        await window.CloudSync.signOut();
+        renderAuthModalState();
+        showToast("Đã đăng xuất");
+      } catch (err) {
+        showToast(err?.message || "Lỗi khi đăng xuất");
+      }
+    });
+
+    dom.alertPrefsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.CloudSync) return;
+      const levels = Array.from(dom.alertPrefsForm.querySelectorAll('input[name="alert-level"]:checked')).map(
+        (el) => el.value
+      );
+      const roles = Array.from(dom.alertPrefsForm.querySelectorAll('input[name="alert-role"]:checked')).map(
+        (el) => el.value
+      );
+      dom.alertSaveBtn.disabled = true;
+      setAuthMsg(dom.alertSaveMsg, "Đang lưu cài đặt...", false);
+      try {
+        await window.CloudSync.saveAlertSubscription({
+          enabled: dom.alertEnabledCheckbox.checked,
+          levels,
+          roles,
+          keywords: dom.alertKeywordsInput.value,
+        });
+        setAuthMsg(dom.alertSaveMsg, "Đã lưu cài đặt thông báo email lúc 07:00 sáng.", false);
+        showToast("Đã lưu cài đặt thông báo email");
+      } catch (err) {
+        setAuthMsg(dom.alertSaveMsg, err?.message || "Lưu cài đặt thất bại.", true);
+      } finally {
+        dom.alertSaveBtn.disabled = false;
+      }
+    });
+
     dom.modalBookmarkBtn.addEventListener("click", () => {
       if (!state.activeModalItemId) return;
       toggleBookmark(state.activeModalItemId);
@@ -2507,6 +2758,10 @@
       }
 
       if (e.key === "Escape") {
+        if (dom.authModal && !dom.authModal.hidden) {
+          closeAuthModal();
+          return;
+        }
         if (!dom.detailModal.hidden) {
           closeDetailModal();
           return;
@@ -2576,6 +2831,31 @@
     }
 
     renderAll();
+    updateAuthButtonHeader();
+
+    if (window.CloudSync) {
+      window.CloudSync.init({
+        onAuthChange: (user) => {
+          renderAuthModalState();
+          if (user) {
+            window.CloudSync.syncNow(state.savedMap).catch(() => {});
+            if (dom.authModal && !dom.authModal.hidden) {
+              refreshAlertPrefsForm();
+            }
+          }
+        },
+        onRemoteDataMerged: (mergedMap) => {
+          state.savedMap = mergedMap || {};
+          persistSavedMap();
+          renderAll();
+        },
+        onSyncStateChange: ({ message }) => {
+          if (dom.authSyncStatus && message) {
+            dom.authSyncStatus.textContent = message;
+          }
+        },
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -101,6 +101,19 @@
           <span id="saved-count-badge" class="count-pill">0</span>
         </button>
 
+        <button
+          id="auth-open-btn"
+          class="btn btn-outline auth-btn"
+          type="button"
+          title="Đăng nhập đồng bộ Kanban &amp; nhận email thông báo job mới"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+          <span id="auth-btn-dot" class="sync-dot" hidden></span>
+          <span id="auth-btn-label" class="btn-label">Đồng bộ Cloud</span>
+        </button>
+
         <a
           id="contribute-link"
           class="btn btn-outline contribute-btn"
@@ -531,11 +544,136 @@
     </div>
   </div>
 
+  <!-- Auth, Cloud Sync & Email Alert Modal -->
+  <div id="auth-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div id="auth-modal-backdrop" class="modal-backdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-header">
+        <div class="modal-header-main">
+          <span class="badge">Fullstack Cloud Sync</span>
+          <h2 id="auth-modal-title" class="modal-title">Tài khoản &amp; Đồng bộ Cloud</h2>
+          <p class="modal-domain">Đồng bộ Kanban đa thiết bị + Nhận email job Intern/Fullstack lúc 07:00 sáng</p>
+        </div>
+        <button id="auth-modal-close-btn" class="icon-btn" type="button" aria-label="Đóng hộp thoại tài khoản">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Panel 1: Setup -->
+        <section id="auth-panel-setup" class="auth-panel-section">
+          <p class="auth-intro">
+            Web đang chạy chế độ <strong>Offline LocalStorage</strong>. Để bật đồng bộ Cloud và gửi Email mỗi sáng bằng Supabase miễn phí:
+          </p>
+          <ol class="auth-steps-list">
+            <li>Tạo project tại Supabase và chạy file <code>supabase/schema.sql</code> trong SQL Editor.</li>
+            <li>Dán <strong>Project URL</strong> &amp; <strong>anon public key</strong> vào <code>web/supabase_config.js</code> hoặc nhập nhanh bên dưới để test ngay.</li>
+            <li>Thêm GitHub Secrets theo hướng dẫn <a href="https://github.com/thanhlampro1012/remote-intern-finder/blob/master/supabase/SETUP_FULLSTACK.md" target="_blank" rel="noopener noreferrer">SETUP_FULLSTACK.md</a>.</li>
+          </ol>
+
+          <form id="supabase-quick-form" class="auth-form">
+            <div class="form-field">
+              <label class="form-label" for="supabase-url-input">Supabase Project URL</label>
+              <input id="supabase-url-input" class="input-control" type="url" placeholder="https://your-project.supabase.co" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="supabase-key-input">Supabase Anon Public Key</label>
+              <input id="supabase-key-input" class="input-control" type="text" placeholder="eyJhbGciOi..." autocomplete="off" required>
+            </div>
+            <button id="supabase-connect-btn" class="btn btn-primary" type="submit">Kết nối Supabase</button>
+            <p id="auth-setup-msg" class="auth-msg" aria-live="polite" hidden></p>
+          </form>
+        </section>
+
+        <!-- Panel 2: Login -->
+        <section id="auth-panel-login" class="auth-panel-section" hidden>
+          <button id="auth-github-btn" class="btn btn-outline auth-provider-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+            </svg>
+            <span>Tiếp tục với GitHub</span>
+          </button>
+
+          <div class="auth-divider"><span>hoặc đăng nhập qua Email (Magic Link)</span></div>
+
+          <form id="auth-magic-form" class="auth-form">
+            <div class="form-field">
+              <label class="form-label" for="auth-email-input">Địa chỉ Email</label>
+              <input id="auth-email-input" class="input-control" type="email" placeholder="sinhvien@example.com" required>
+            </div>
+            <button id="auth-magic-submit-btn" class="btn btn-primary" type="submit">Gửi liên kết đăng nhập qua Email</button>
+            <p id="auth-login-msg" class="auth-msg" aria-live="polite" hidden></p>
+          </form>
+
+          <button id="auth-change-config-btn" class="link-btn" type="button" hidden>Đổi cấu hình Supabase đã lưu</button>
+        </section>
+
+        <!-- Panel 3: Signed-in Account & Daily Email Preferences -->
+        <section id="auth-panel-account" class="auth-panel-section" hidden>
+          <div class="auth-account-card">
+            <div class="auth-account-info">
+              <strong id="auth-user-email">user@example.com</strong>
+              <span id="auth-sync-status" class="auth-sync-status">Đã đồng bộ Cloud</span>
+            </div>
+            <div class="auth-account-actions">
+              <button id="auth-sync-now-btn" class="btn btn-outline btn-sm" type="button">Đồng bộ ngay</button>
+              <button id="auth-logout-btn" class="btn btn-ghost btn-sm" type="button">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="modal-divider"></div>
+
+          <form id="alert-prefs-form" class="auth-form">
+            <h3 class="auth-section-title">Email thông báo job mới (07:00 sáng VN)</h3>
+            <label class="checkbox-control" for="alert-enabled-checkbox">
+              <input id="alert-enabled-checkbox" type="checkbox">
+              <span>Nhận email tóm tắt job mới lúc 07:00 sáng mỗi ngày</span>
+            </label>
+
+            <div class="form-field">
+              <span class="form-label">Cấp bậc quan tâm</span>
+              <div class="auth-check-grid">
+                <label class="auth-check-item"><input type="checkbox" name="alert-level" value="Intern" checked><span>Intern</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-level" value="Junior" checked><span>Junior</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-level" value="Mid"><span>Mid</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-level" value="Senior"><span>Senior</span></label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Vai trò quan tâm</span>
+              <div class="auth-check-grid">
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Fullstack" checked><span>Fullstack</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Frontend"><span>Frontend</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Backend"><span>Backend</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Mobile"><span>Mobile</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="AI/ML/Data"><span>AI/ML/Data</span></label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="alert-keywords-input">Từ khóa lọc thêm (cách nhau bằng dấu phẩy)</label>
+              <input id="alert-keywords-input" class="input-control" type="text" placeholder="VD: react, node, typescript, vietnam">
+            </div>
+
+            <button id="alert-save-btn" class="btn btn-primary" type="submit">Lưu cài đặt Email</button>
+            <p id="alert-save-msg" class="auth-msg" aria-live="polite" hidden></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- Live Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
   <script src="live_jobs.js"></script>
+  <script src="supabase_config.js"></script>
+  <script src="cloud_sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
