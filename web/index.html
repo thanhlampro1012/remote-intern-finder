@@ -339,6 +339,21 @@
               </svg>
               <span>Danh sách</span>
             </button>
+            <button
+              id="view-kanban-btn"
+              class="view-btn"
+              type="button"
+              data-view="kanban"
+              aria-pressed="false"
+              title="Bảng Kanban theo dõi ứng tuyển"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="5" height="18" rx="1"></rect>
+                <rect x="10" y="3" width="5" height="12" rx="1"></rect>
+                <rect x="17" y="3" width="4" height="15" rx="1"></rect>
+              </svg>
+              <span>Kanban</span>
+            </button>
           </div>
         </div>
       </section>
@@ -348,6 +363,7 @@
         <div class="saved-toolbar-left">
           <span class="saved-toolbar-title">Theo dõi ứng tuyển:</span>
           <div id="status-filter-pills" class="status-filter-pills" role="group" aria-label="Lọc theo trạng thái ứng tuyển"></div>
+          <span id="saved-kanban-hint" class="saved-kanban-hint" hidden>Kéo thả thẻ hoặc chọn trạng thái để cập nhật tiến độ (gộp cả Live &amp; Tài nguyên)</span>
         </div>
         <div class="saved-toolbar-actions">
           <button id="export-md-btn" class="btn btn-outline btn-sm" type="button">
@@ -366,6 +382,23 @@
             </svg>
             <span>Xuất CSV</span>
           </button>
+          <button id="export-json-btn" class="btn btn-outline btn-sm" type="button" title="Sao lưu toàn bộ trạng thái Kanban &amp; ghi chú ra file JSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Sao lưu JSON</span>
+          </button>
+          <button id="import-json-btn" class="btn btn-outline btn-sm" type="button" title="Khôi phục danh sách đã sao lưu từ file JSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Khôi phục JSON</span>
+          </button>
+          <input id="import-json-input" type="file" accept="application/json,.json" hidden>
         </div>
       </section>
 
@@ -425,15 +458,18 @@
     </main>
   </div>
 
-  <!-- Detail / Saved Note Modal -->
-  <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <!-- Detail / Saved Note Slide-over Drawer -->
+  <div id="detail-modal" class="modal drawer" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
     <div id="modal-backdrop" class="modal-backdrop"></div>
     <div class="modal-panel" role="document">
       <div class="modal-header">
-        <div class="modal-header-main">
-          <span id="modal-category-badge" class="badge"></span>
-          <h2 id="modal-title" class="modal-title"></h2>
-          <p id="modal-domain" class="modal-domain"></p>
+        <div class="modal-header-top">
+          <div id="modal-avatar" class="modal-avatar-slot"></div>
+          <div class="modal-header-main">
+            <span id="modal-category-badge" class="badge"></span>
+            <h2 id="modal-title" class="modal-title"></h2>
+            <p id="modal-domain" class="modal-domain"></p>
+          </div>
         </div>
         <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Đóng hộp thoại">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -452,6 +488,7 @@
 
         <div class="form-field">
           <label class="form-label" for="modal-status-select">Trạng thái theo dõi</label>
+          <div id="modal-stage-pills" class="stage-pills" role="group" aria-label="Chọn nhanh trạng thái theo dõi"></div>
           <select id="modal-status-select" class="select-control full-width">
             <option value="none">Chưa phân loại</option>
             <option value="interested">Quan tâm</option>
@@ -470,6 +507,7 @@
             rows="4"
             placeholder="Ví dụ: Yêu cầu React + Node.js, gửi CV bản tiếng Anh ngày..."
           ></textarea>
+          <span id="modal-save-status" class="form-hint" aria-live="polite">Ghi chú được lưu tự động trên trình duyệt.</span>
         </div>
       </div>
 

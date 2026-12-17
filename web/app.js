@@ -68,6 +68,15 @@
     ignored: "Bỏ qua",
   };
 
+  const KANBAN_STAGES = [
+    { id: "interested", label: "Quan tâm" },
+    { id: "applied", label: "Đã nộp CV" },
+    { id: "interview", label: "Phỏng vấn" },
+    { id: "offer", label: "Offer" },
+  ];
+
+  const DRAWER_STAGE_ORDER = ["interested", "applied", "interview", "offer", "ignored", "none"];
+
   const LINK_STATUS_LABELS = {
     alive: "Còn sống",
     blocked: "Chặn bot",
@@ -96,9 +105,12 @@
     savedStatusFilter: "all",
     sort: "newest",
     view: "grid",
+    lastBrowseView: "grid",
     limit: PAGE_SIZE,
     savedMap: {},
     activeModalItemId: null,
+    lastFocusedEl: null,
+    draggedItemId: null,
   };
 
   const dom = {};
@@ -142,11 +154,16 @@
     dom.sortSelect = document.getElementById("sort-select");
     dom.viewGridBtn = document.getElementById("view-grid-btn");
     dom.viewListBtn = document.getElementById("view-list-btn");
+    dom.viewKanbanBtn = document.getElementById("view-kanban-btn");
 
     dom.savedToolbar = document.getElementById("saved-toolbar");
     dom.statusFilterPills = document.getElementById("status-filter-pills");
+    dom.savedKanbanHint = document.getElementById("saved-kanban-hint");
     dom.exportMdBtn = document.getElementById("export-md-btn");
     dom.exportCsvBtn = document.getElementById("export-csv-btn");
+    dom.exportJsonBtn = document.getElementById("export-json-btn");
+    dom.importJsonBtn = document.getElementById("import-json-btn");
+    dom.importJsonInput = document.getElementById("import-json-input");
 
     dom.tagBarToggle = document.getElementById("tag-bar-toggle");
     dom.tagBarBody = document.getElementById("tag-bar-body");
@@ -179,14 +196,17 @@
     dom.detailModal = document.getElementById("detail-modal");
     dom.modalBackdrop = document.getElementById("modal-backdrop");
     dom.modalCloseBtn = document.getElementById("modal-close-btn");
+    dom.modalAvatar = document.getElementById("modal-avatar");
     dom.modalCategoryBadge = document.getElementById("modal-category-badge");
     dom.modalTitle = document.getElementById("modal-title");
     dom.modalDomain = document.getElementById("modal-domain");
     dom.modalMetaRow = document.getElementById("modal-meta-row");
     dom.modalDescription = document.getElementById("modal-description");
     dom.modalTags = document.getElementById("modal-tags");
+    dom.modalStagePills = document.getElementById("modal-stage-pills");
     dom.modalStatusSelect = document.getElementById("modal-status-select");
     dom.modalNoteInput = document.getElementById("modal-note-input");
+    dom.modalSaveStatus = document.getElementById("modal-save-status");
     dom.modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
     dom.modalCopyBtn = document.getElementById("modal-copy-btn");
     dom.modalReportLink = document.getElementById("modal-report-link");
@@ -238,6 +258,10 @@
   function applyTheme(theme, persist) {
     document.documentElement.setAttribute("data-theme", theme);
     const isDark = theme === "dark-dimmed";
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute("content", isDark ? "#22272e" : "#f6f8fa");
+    }
     if (dom.themeToggleBtn) {
       dom.themeToggleBtn.setAttribute(
         "aria-label",
@@ -252,18 +276,38 @@
   }
 
   function applyView(view, persist) {
-    state.view = view;
-    if (dom.viewGridBtn && dom.viewListBtn) {
-      const isGrid = view === "grid";
+    const nextView = view === "grid" || view === "list" || view === "kanban" ? view : "grid";
+    state.view = nextView;
+    if (nextView === "grid" || nextView === "list") {
+      state.lastBrowseView = nextView;
+    }
+    if (dom.viewGridBtn && dom.viewListBtn && dom.viewKanbanBtn) {
+      const isGrid = nextView === "grid";
+      const isList = nextView === "list";
+      const isKanban = nextView === "kanban";
       dom.viewGridBtn.classList.toggle("is-active", isGrid);
       dom.viewGridBtn.setAttribute("aria-pressed", String(isGrid));
-      dom.viewListBtn.classList.toggle("is-active", !isGrid);
-      dom.viewListBtn.setAttribute("aria-pressed", String(!isGrid));
+      dom.viewListBtn.classList.toggle("is-active", isList);
+      dom.viewListBtn.setAttribute("aria-pressed", String(isList));
+      dom.viewKanbanBtn.classList.toggle("is-active", isKanban);
+      dom.viewKanbanBtn.setAttribute("aria-pressed", String(isKanban));
     }
-    if (persist) {
+    if (persist && (nextView === "grid" || nextView === "list")) {
       try {
-        localStorage.setItem(STORAGE_VIEW_KEY, view);
+        localStorage.setItem(STORAGE_VIEW_KEY, nextView);
       } catch (_) {}
+    }
+  }
+
+  function isSavedModeActive() {
+    return state.tab === "live"
+      ? state.livePreset === "saved" && !state.liveSource && !state.liveRole
+      : state.resPreset === "saved" && !state.resCategory;
+  }
+
+  function exitKanbanIfNeeded() {
+    if (state.view === "kanban") {
+      applyView(state.lastBrowseView, false);
     }
   }
 
@@ -289,6 +333,14 @@
     return list;
   }
 
+  function extractDomainSafe(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
   function findItemById(itemId) {
     if (state.liveData) {
       const found = state.liveData.jobs.find((j) => j.id === itemId);
@@ -298,15 +350,93 @@
       const found = state.resourcesData.items.find((r) => r.id === itemId);
       if (found) return { kind: "resources", item: found };
     }
+    const snap = state.savedMap[itemId]?.snapshot;
+    if (snap && snap.title) {
+      const kind = snap.kind === "resources" ? "resources" : "live";
+      return {
+        kind,
+        item: {
+          id: itemId,
+          title: snap.title,
+          url: snap.url || "#",
+          company: kind === "live" ? snap.company || "" : "",
+          category: kind === "resources" ? snap.company || "Đã lưu" : "",
+          domain: extractDomainSafe(snap.url || ""),
+          description:
+            "Tin tuyển dụng này đã đóng hoặc không còn trong danh sách hôm nay (hiển thị từ bản chụp đã lưu).",
+          tags: [],
+          level: "Saved",
+          roleFocus: "",
+          source: "Đã lưu",
+          location: "",
+          order: 999999,
+          isSnapshot: true,
+        },
+      };
+    }
     return null;
   }
 
   function getSavedCountTotal() {
     let count = 0;
-    for (const item of getAllKnownItems()) {
-      if (isItemSaved(item.id)) count++;
+    for (const itemId of Object.keys(state.savedMap)) {
+      if (isItemSaved(itemId)) count++;
     }
     return count;
+  }
+
+  function collectAllSavedRecords() {
+    const records = [];
+    const seen = new Set();
+
+    if (state.liveData && Array.isArray(state.liveData.jobs)) {
+      for (const job of state.liveData.jobs) {
+        if (isItemSaved(job.id) && !seen.has(job.id)) {
+          seen.add(job.id);
+          records.push({ kind: "live", item: job });
+        }
+      }
+    }
+    if (state.resourcesData && Array.isArray(state.resourcesData.items)) {
+      for (const it of state.resourcesData.items) {
+        if (isItemSaved(it.id) && !seen.has(it.id)) {
+          seen.add(it.id);
+          records.push({ kind: "resources", item: it });
+        }
+      }
+    }
+    for (const itemId of Object.keys(state.savedMap)) {
+      if (!seen.has(itemId) && isItemSaved(itemId)) {
+        const snapFound = findItemById(itemId);
+        if (snapFound) {
+          seen.add(itemId);
+          records.push(snapFound);
+        }
+      }
+    }
+
+    records.sort((a, b) => {
+      const tA = getSavedEntry(a.item.id)?.updatedAt || 0;
+      const tB = getSavedEntry(b.item.id)?.updatedAt || 0;
+      return tB - tA;
+    });
+    return records;
+  }
+
+  function getAllSavedItemsForKanban() {
+    const allSaved = collectAllSavedRecords();
+    const terms = getQueryTerms(state.query);
+    return allSaved.filter(({ kind, item }) => {
+      if (state.tags.length > 0) {
+        for (const tag of state.tags) {
+          if (!(item.tags || []).includes(tag)) return false;
+        }
+      }
+      if (terms.length > 0 && scoreItem(item, terms, kind === "live") === 0) {
+        return false;
+      }
+      return true;
+    });
   }
 
   function toggleBookmark(itemId) {
@@ -340,7 +470,7 @@
     renderAll();
   }
 
-  function updateItemMeta(itemId, status, note) {
+  function updateItemMeta(itemId, status, note, skipRender) {
     const cleanNote = note.trim();
     const existing = state.savedMap[itemId];
     const found = findItemById(itemId);
@@ -364,6 +494,32 @@
       };
     }
     persistSavedMap();
+    if (!skipRender) {
+      renderAll();
+    } else {
+      dom.savedCountBadge.textContent = String(getSavedCountTotal());
+    }
+  }
+
+  function updateItemStage(itemId, stage) {
+    const existing = state.savedMap[itemId];
+    const found = findItemById(itemId);
+    state.savedMap[itemId] = {
+      saved: true,
+      status: stage,
+      note: existing?.note || "",
+      snapshot: found
+        ? {
+            kind: found.kind,
+            title: found.item.title,
+            url: found.item.url,
+            company: found.item.company || found.item.category || "",
+          }
+        : existing?.snapshot || null,
+      updatedAt: Date.now(),
+    };
+    persistSavedMap();
+    showToast(`Đã chuyển sang "${STATUS_LABELS[stage] || stage}"`);
     renderAll();
   }
 
@@ -402,6 +558,23 @@
     if (sortParam && ["newest", "relevance", "order", "az", "za"].includes(sortParam)) {
       state.sort = sortParam;
     }
+    const viewParam = params.get("view");
+    if (viewParam === "kanban") {
+      state.view = "kanban";
+      state.savedStatusFilter = "all";
+      if (state.tab === "live") {
+        state.livePreset = "saved";
+        state.liveSource = null;
+        state.liveRole = null;
+      } else {
+        state.resPreset = "saved";
+        state.resCategory = null;
+        state.resSubcategory = null;
+      }
+    } else if (viewParam === "grid" || viewParam === "list") {
+      state.view = viewParam;
+      state.lastBrowseView = viewParam;
+    }
   }
 
   function syncStateToUrl() {
@@ -424,6 +597,9 @@
     if (state.tags.length > 0) params.set("tags", state.tags.join(","));
     if (state.sort !== (state.tab === "live" ? "newest" : "relevance")) {
       params.set("sort", state.sort);
+    }
+    if (state.view === "kanban") {
+      params.set("view", "kanban");
     }
 
     const qs = params.toString();
@@ -958,27 +1134,36 @@
 
   function renderStatusStrip(filteredCount) {
     const isLive = state.tab === "live";
+    const isKanban = state.view === "kanban";
     const total = isLive ? state.liveData?.totalJobs || 0 : state.resourcesData?.totalItems || 0;
-    dom.resultsCountText.textContent = isLive
-      ? `Hiển thị ${filteredCount} / ${total} tin tuyển dụng`
-      : `Hiển thị ${filteredCount} / ${total} tài nguyên`;
+    const savedTotal = getSavedCountTotal();
 
-    dom.wrapHideDead.hidden = isLive;
-    dom.wrapOnlyDesc.hidden = isLive;
+    if (isKanban) {
+      const hasFilter = Boolean(state.query.trim() || state.tags.length > 0);
+      dom.resultsCountText.textContent = hasFilter
+        ? `Bảng Kanban: ${filteredCount} / ${savedTotal} mục đang theo dõi`
+        : `Bảng Kanban: ${filteredCount} mục đang theo dõi`;
+    } else {
+      dom.resultsCountText.textContent = isLive
+        ? `Hiển thị ${filteredCount} / ${total} tin tuyển dụng`
+        : `Hiển thị ${filteredCount} / ${total} tài nguyên`;
+    }
+
+    dom.wrapHideDead.hidden = isLive || isKanban;
+    dom.wrapOnlyDesc.hidden = isLive || isKanban;
     dom.hideDeadLinks.checked = state.hideDeadLinks;
     dom.onlyWithDesc.checked = state.onlyWithDesc;
 
-    const savedTotal = getSavedCountTotal();
     dom.savedCountBadge.textContent = String(savedTotal);
 
-    const isSavedMode = isLive
-      ? state.livePreset === "saved" && !state.liveSource && !state.liveRole
-      : state.resPreset === "saved" && !state.resCategory;
+    const isSavedMode = isSavedModeActive() || isKanban;
     dom.headerSavedBtn.classList.toggle("is-active", isSavedMode);
     dom.headerSavedBtn.setAttribute("aria-pressed", String(isSavedMode));
     dom.savedToolbar.hidden = !isSavedMode;
+    dom.statusFilterPills.hidden = isKanban;
+    dom.savedKanbanHint.hidden = !isKanban;
 
-    if (isSavedMode) {
+    if (isSavedMode && !isKanban) {
       const sourceList = isLive ? state.liveData?.jobs || [] : state.resourcesData?.items || [];
       const savedInTab = sourceList.filter((it) => isItemSaved(it.id));
       const statusCounts = { all: savedInTab.length };
@@ -1095,19 +1280,171 @@
     return `<span class="item-avatar avatar-c${colorIdx}${sizeCls}" aria-hidden="true"><span>${initials}</span>${imgHtml}</span>`;
   }
 
-  function renderLinkHealthPill(item) {
+  function renderLinkHealthInline(item) {
     if (!item.linkStatus || item.linkStatus === "unknown") return "";
     const label = LINK_STATUS_LABELS[item.linkStatus] || "";
     const codeText = item.linkHttpCode ? ` (${item.linkHttpCode})` : "";
     return `
-      <span class="link-health-pill" title="Trạng thái kiểm tra link gần nhất${escapeHtml(codeText)}">
+      <span class="health-inline is-${escapeHtml(item.linkStatus)}" title="Trạng thái kiểm tra link gần nhất${escapeHtml(codeText)}">
         <span class="health-dot is-${escapeHtml(item.linkStatus)}" aria-hidden="true"></span>
         <span>${escapeHtml(label)}</span>
       </span>
     `;
   }
 
+  function renderKanbanCardHtml(rec, terms) {
+    const { kind, item } = rec;
+    const entry = getSavedEntry(item.id) || {};
+    const currentStage = entry.status || "none";
+    const avatarName = kind === "live" ? item.company || item.title : item.title;
+    const metaLabel = kind === "live" ? item.company || item.domain : item.category || item.domain;
+    const stageOptionsHtml = DRAWER_STAGE_ORDER.map(
+      (st) =>
+        `<option value="${st}"${currentStage === st ? " selected" : ""}>${escapeHtml(STATUS_LABELS[st])}</option>`
+    ).join("");
+
+    return `
+      <article class="kanban-card" draggable="true" data-kanban-id="${escapeHtml(item.id)}">
+        <div class="kanban-card-head">
+          <div class="kanban-card-main">
+            ${renderItemAvatar(avatarName, item.domain, true)}
+            <h4 class="kanban-card-title">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${highlightPlainText(item.title, terms)}</a>
+            </h4>
+          </div>
+          <button
+            type="button"
+            class="bookmark-btn is-saved"
+            data-action="bookmark"
+            data-id="${escapeHtml(item.id)}"
+            aria-label="Bỏ lưu ${escapeHtml(item.title)}"
+            aria-pressed="true"
+            title="Bỏ lưu mục này"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          </button>
+        </div>
+
+        <div class="kanban-card-meta">
+          <span>${escapeHtml(metaLabel)}</span>
+          <span class="kanban-kind-tag">${kind === "live" ? "Live" : "Tài nguyên"}</span>
+        </div>
+
+        ${entry.note ? `<div class="kanban-card-note">${escapeHtml(entry.note)}</div>` : ""}
+
+        <div class="kanban-card-footer">
+          <select
+            class="select-control kanban-stage-select"
+            data-action="kanban-stage"
+            data-id="${escapeHtml(item.id)}"
+            aria-label="Chuyển trạng thái cho ${escapeHtml(item.title)}"
+          >
+            ${stageOptionsHtml}
+          </select>
+          <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">Chi tiết</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderKanbanBoard(records) {
+    dom.emptyState.hidden = true;
+    dom.paginationBar.hidden = true;
+    dom.resultsContainer.className = "results-kanban";
+
+    const totalSaved = getSavedCountTotal();
+    if (records.length === 0) {
+      if (totalSaved === 0) {
+        dom.resultsContainer.innerHTML = `
+          <div class="kanban-empty-board">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="5" height="18" rx="1"></rect>
+              <rect x="10" y="3" width="5" height="12" rx="1"></rect>
+              <rect x="17" y="3" width="4" height="15" rx="1"></rect>
+            </svg>
+            <h3>Bảng Kanban đang trống</h3>
+            <p>Bấm nút Bookmark trên bất kỳ tin tuyển dụng hoặc tài nguyên nào để đưa vào pipeline theo dõi từ Quan tâm đến Offer.</p>
+            <div class="kanban-empty-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-kanban-suggest="intern">Xem Thực tập đang mở</button>
+              <button type="button" class="btn btn-outline btn-sm" data-kanban-suggest="student">Xem Lộ trình &amp; Kênh SV</button>
+            </div>
+          </div>
+        `;
+      } else {
+        dom.resultsContainer.innerHTML = `
+          <div class="kanban-empty-board">
+            <h3>Không có mục đã lưu nào khớp bộ lọc hiện tại</h3>
+            <p>Thử xóa từ khóa hoặc bỏ bớt tag đang chọn để xem toàn bộ ${totalSaved} mục bạn đã lưu.</p>
+            <div class="kanban-empty-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-kanban-suggest="clear">Xóa bộ lọc tìm kiếm</button>
+            </div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    const terms = getQueryTerms(state.query);
+    const groups = {
+      interested: [],
+      applied: [],
+      interview: [],
+      offer: [],
+      other: [],
+    };
+
+    for (const rec of records) {
+      const st = getSavedEntry(rec.item.id)?.status || "none";
+      if (groups[st]) {
+        groups[st].push(rec);
+      } else {
+        groups.other.push(rec);
+      }
+    }
+
+    const colsHtml = KANBAN_STAGES.map((stage) => {
+      const list = groups[stage.id];
+      const cardsHtml =
+        list.length > 0
+          ? list.map((rec) => renderKanbanCardHtml(rec, terms)).join("")
+          : '<div class="kanban-empty">Kéo thẻ vào đây</div>';
+      return `
+        <div class="kanban-col" data-kanban-stage="${stage.id}">
+          <div class="kanban-col-header">
+            <span class="kanban-col-title">
+              <span class="kanban-dot is-${stage.id}" aria-hidden="true"></span>
+              <span>${escapeHtml(stage.label)}</span>
+            </span>
+            <span class="count-pill">${list.length}</span>
+          </div>
+          <div class="kanban-col-body">${cardsHtml}</div>
+        </div>
+      `;
+    }).join("");
+
+    const otherHtml =
+      groups.other.length > 0
+        ? `
+          <div class="kanban-other-tray">
+            <div class="kanban-other-header">
+              <span>Chưa phân loại / Bỏ qua (${groups.other.length})</span>
+            </div>
+            <div class="kanban-other-grid">
+              ${groups.other.map((rec) => renderKanbanCardHtml(rec, terms)).join("")}
+            </div>
+          </div>
+        `
+        : "";
+
+    dom.resultsContainer.innerHTML = `<div class="kanban-board">${colsHtml}</div>${otherHtml}`;
+  }
+
   function renderResults(filteredItems) {
+    if (state.view === "kanban") {
+      renderKanbanBoard(filteredItems);
+      return;
+    }
+
     const total = filteredItems.length;
     if (total === 0) {
       dom.resultsContainer.innerHTML = "";
@@ -1131,6 +1468,7 @@
         const titleHtml = highlightPlainText(item.title, terms);
         const descHtml = item.description ? renderSafeDescription(item.description, terms) : "";
         const statusBadge = renderStatusBadgeHtml(savedEntry);
+        const detailBtnLabel = savedEntry && savedEntry.note ? "Sửa ghi chú" : "Chi tiết";
 
         const bookmarkIcon = saved
           ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>'
@@ -1138,10 +1476,10 @@
 
         if (!isGrid) {
           const leftBadge = isLive
-            ? `${renderLevelBadgeHtml(item.level)} <span class="badge">${escapeHtml(item.source)}</span>`
-            : `<span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span>`;
+            ? `${renderLevelBadgeHtml(item.level)} ${statusBadge}`
+            : `<span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span> ${renderLinkHealthInline(item)} ${statusBadge}`;
           const subLine = isLive
-            ? `${escapeHtml(item.company)} • ${escapeHtml(item.location)} • ${escapeHtml(formatRelativeTime(item.publishedTs))}`
+            ? `${escapeHtml(item.company)} • ${item.roleFocus ? `${escapeHtml(item.roleFocus)} · ` : ""}${escapeHtml(item.source)} • ${escapeHtml(item.location)}${item.publishedTs ? ` • ${escapeHtml(formatRelativeTime(item.publishedTs))}` : ""}`
             : escapeHtml(item.domain);
 
           const avatarName = isLive ? item.company || item.title : item.title;
@@ -1153,7 +1491,6 @@
                   <div class="list-row-title">
                     <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${titleHtml}</a>
                     ${leftBadge}
-                    ${statusBadge}
                   </div>
                   <div class="card-domain">${subLine}</div>
                 </div>
@@ -1161,7 +1498,7 @@
               <div class="list-row-desc">${descHtml || '<span class="is-empty">Chưa có mô tả chi tiết</span>'}</div>
               <div class="list-row-actions">
                 <button type="button" class="action-link" data-action="copy" data-id="${escapeHtml(item.id)}">Copy</button>
-                <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">Ghi chú</button>
+                <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">${detailBtnLabel}</button>
                 <button
                   type="button"
                   class="bookmark-btn${saved ? " is-saved" : ""}"
@@ -1178,13 +1515,15 @@
         const topBadges = isLive
           ? `
             ${renderLevelBadgeHtml(item.level)}
-            ${item.roleFocus === "Fullstack" ? '<span class="badge badge-role-fullstack">Fullstack</span>' : `<span class="badge">${escapeHtml(item.roleFocus)}</span>`}
-            <span class="badge">${escapeHtml(item.source)}</span>
+            <span class="card-source-meta">
+              ${item.roleFocus ? `<span class="${item.roleFocus === "Fullstack" ? "role-highlight" : ""}">${escapeHtml(item.roleFocus)}</span><span aria-hidden="true">·</span>` : ""}
+              <span>${escapeHtml(item.source)}</span>
+            </span>
             ${statusBadge}
           `
           : `
             <span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span>
-            ${renderLinkHealthPill(item)}
+            ${renderLinkHealthInline(item)}
             ${statusBadge}
           `;
 
@@ -1200,7 +1539,7 @@
           `
           : `<span class="card-domain">${escapeHtml(item.domain)}</span>`;
 
-        const visibleTags = (item.tags || []).slice(0, 4);
+        const visibleTags = (item.tags || []).slice(0, 3);
         const extraTagCount = (item.tags || []).length - visibleTags.length;
         const tagsHtml =
           visibleTags.length > 0
@@ -1260,7 +1599,7 @@
                 <button type="button" class="action-link" data-action="copy" data-id="${escapeHtml(item.id)}">Sao chép</button>
               </div>
               <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">
-                ${savedEntry && savedEntry.note ? "Sửa ghi chú" : "Ghi chú"}
+                ${detailBtnLabel}
               </button>
             </div>
           </article>
@@ -1285,9 +1624,15 @@
     renderHeroStats();
     renderSidebar();
     renderTagsBar();
-    const filtered = getFilteredAndSorted();
-    renderStatusStrip(filtered.length);
-    renderResults(filtered);
+    if (state.view === "kanban") {
+      const kanbanRecords = getAllSavedItemsForKanban();
+      renderStatusStrip(kanbanRecords.length);
+      renderResults(kanbanRecords);
+    } else {
+      const filtered = getFilteredAndSorted();
+      renderStatusStrip(filtered.length);
+      renderResults(filtered);
+    }
     syncStateToUrl();
   }
 
@@ -1301,18 +1646,43 @@
     return `${DEFAULT_REPO_URL}/issues/new?title=${title}&body=${body}`;
   }
 
+  let noteSaveTimer = null;
+
+  function renderModalStagePills(activeStage) {
+    if (!dom.modalStagePills) return;
+    dom.modalStagePills.innerHTML = DRAWER_STAGE_ORDER.map((stage) => {
+      const isActive = activeStage === stage;
+      return `
+        <button
+          type="button"
+          class="stage-pill${isActive ? " is-active" : ""}"
+          data-stage="${stage}"
+          aria-pressed="${isActive}"
+        >${escapeHtml(STATUS_LABELS[stage])}</button>
+      `;
+    }).join("");
+  }
+
   function openDetailModal(itemId) {
     const found = findItemById(itemId);
     if (!found) return;
     const { kind, item } = found;
 
+    clearTimeout(noteSaveTimer);
+    state.lastFocusedEl = document.activeElement;
     state.activeModalItemId = itemId;
     const savedEntry = getSavedEntry(itemId);
     const saved = isItemSaved(itemId);
+    const currentStage = savedEntry?.status || "none";
+
+    if (dom.modalAvatar) {
+      const avatarName = kind === "live" ? item.company || item.title : item.title;
+      dom.modalAvatar.innerHTML = renderItemAvatar(avatarName, item.domain, false);
+    }
 
     dom.modalCategoryBadge.textContent =
       kind === "live"
-        ? `${item.source} • ${item.level} • ${item.roleFocus}`
+        ? `${item.source}${item.level ? ` • ${item.level}` : ""}${item.roleFocus ? ` • ${item.roleFocus}` : ""}`
         : item.subcategory
         ? `${item.category} › ${item.subcategory}`
         : item.category;
@@ -1323,9 +1693,8 @@
     if (kind === "live") {
       dom.modalMetaRow.hidden = false;
       dom.modalMetaRow.innerHTML = `
-        <span><strong>Công ty:</strong> ${escapeHtml(item.company)}</span>
-        <span>•</span>
-        <span><strong>Địa điểm:</strong> ${escapeHtml(item.location)}</span>
+        <span><strong>Công ty:</strong> ${escapeHtml(item.company || "—")}</span>
+        ${item.location ? `<span>•</span><span><strong>Địa điểm:</strong> ${escapeHtml(item.location)}</span>` : ""}
         ${item.salary ? `<span>•</span><span><strong>Lương:</strong> ${escapeHtml(item.salary)}</span>` : ""}
       `;
     } else {
@@ -1341,8 +1710,12 @@
       .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
       .join("");
 
-    dom.modalStatusSelect.value = savedEntry?.status || "none";
+    dom.modalStatusSelect.value = currentStage;
+    renderModalStagePills(currentStage);
     dom.modalNoteInput.value = savedEntry?.note || "";
+    if (dom.modalSaveStatus) {
+      dom.modalSaveStatus.textContent = "Ghi chú được lưu tự động trên trình duyệt.";
+    }
     dom.modalBookmarkBtn.textContent = saved ? "Đã lưu (Bấm để bỏ)" : "Lưu mục này";
     dom.modalBookmarkBtn.classList.toggle("is-active", saved);
     dom.modalOpenLink.href = item.url;
@@ -1350,11 +1723,12 @@
 
     dom.detailModal.hidden = false;
     document.body.style.overflow = "hidden";
-    dom.modalStatusSelect.focus();
+    dom.modalCloseBtn.focus();
   }
 
   function closeDetailModal() {
     if (dom.detailModal.hidden) return;
+    clearTimeout(noteSaveTimer);
     if (state.activeModalItemId) {
       updateItemMeta(
         state.activeModalItemId,
@@ -1365,24 +1739,31 @@
     state.activeModalItemId = null;
     dom.detailModal.hidden = true;
     document.body.style.overflow = "";
+    if (
+      state.lastFocusedEl &&
+      typeof state.lastFocusedEl.focus === "function" &&
+      document.contains(state.lastFocusedEl)
+    ) {
+      state.lastFocusedEl.focus();
+    }
+    state.lastFocusedEl = null;
   }
 
   function exportSaved(format) {
-    const allItems = getAllKnownItems();
-    const savedRecords = [];
-    for (const it of allItems) {
-      if (!isItemSaved(it.id)) continue;
-      const isLiveJob = Boolean(it.source);
-      savedRecords.push({
+    const savedRecords = collectAllSavedRecords().map(({ kind, item }) => {
+      const isLiveJob = kind === "live";
+      return {
         kind: isLiveJob ? "Live Job" : "Resource",
-        title: it.title,
-        url: it.url,
-        group: isLiveJob ? `${it.company} (${it.level})` : `${it.category}${it.subcategory ? ` › ${it.subcategory}` : ""}`,
-        tags: (it.tags || []).join("; "),
-        description: it.description || "",
-        entry: getSavedEntry(it.id) || {},
-      });
-    }
+        title: item.title,
+        url: item.url,
+        group: isLiveJob
+          ? `${item.company || item.domain} (${item.level || "Saved"})`
+          : `${item.category}${item.subcategory ? ` › ${item.subcategory}` : ""}`,
+        tags: (item.tags || []).join("; "),
+        description: item.description || "",
+        entry: getSavedEntry(item.id) || {},
+      };
+    });
 
     if (savedRecords.length === 0) {
       showToast("Chưa có mục nào được lưu để xuất");
@@ -1432,6 +1813,11 @@
       mime = "text/csv;charset=utf-8";
     }
 
+    downloadTextFile(content, filename, mime);
+    showToast(`Đã tải xuống ${filename}`);
+  }
+
+  function downloadTextFile(content, filename, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1441,7 +1827,91 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  function exportSavedJson() {
+    if (getSavedCountTotal() === 0) {
+      showToast("Chưa có mục nào được lưu để sao lưu");
+      return;
+    }
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      savedMap: state.savedMap,
+    };
+    const filename = "remote_intern_backup.json";
+    downloadTextFile(JSON.stringify(payload, null, 2), filename, "application/json;charset=utf-8");
     showToast(`Đã tải xuống ${filename}`);
+  }
+
+  async function importSavedJson(file) {
+    if (!file) return;
+    try {
+      const rawText = await file.text();
+      const parsed = JSON.parse(rawText);
+      const rawMap =
+        parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.savedMap && typeof parsed.savedMap === "object"
+          ? parsed.savedMap
+          : parsed;
+
+      if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) {
+        showToast("File JSON sao lưu không hợp lệ");
+        return;
+      }
+
+      let restoredCount = 0;
+      for (const [itemId, entry] of Object.entries(rawMap)) {
+        if (!itemId || !entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+        const status = Object.prototype.hasOwnProperty.call(STATUS_LABELS, entry.status)
+          ? entry.status
+          : "interested";
+        const note = typeof entry.note === "string" ? entry.note : "";
+        const saved = Boolean(entry.saved ?? (note.trim() || status !== "none"));
+        if (!saved && !note.trim() && status === "none") continue;
+
+        const updatedAt =
+          typeof entry.updatedAt === "number" && Number.isFinite(entry.updatedAt)
+            ? entry.updatedAt
+            : Date.now();
+        const existing = state.savedMap[itemId];
+        if (existing && (existing.updatedAt || 0) > updatedAt) {
+          continue;
+        }
+
+        const snap =
+          entry.snapshot &&
+          typeof entry.snapshot === "object" &&
+          typeof entry.snapshot.title === "string" &&
+          typeof entry.snapshot.url === "string"
+            ? {
+                kind: entry.snapshot.kind === "resources" ? "resources" : "live",
+                title: entry.snapshot.title,
+                url: entry.snapshot.url,
+                company: typeof entry.snapshot.company === "string" ? entry.snapshot.company : "",
+              }
+            : existing?.snapshot || null;
+
+        state.savedMap[itemId] = {
+          saved,
+          status,
+          note,
+          snapshot: snap,
+          updatedAt,
+        };
+        restoredCount++;
+      }
+
+      if (restoredCount === 0) {
+        showToast("File JSON không có mục mới hợp lệ để khôi phục");
+        return;
+      }
+
+      persistSavedMap();
+      renderAll();
+      showToast(`Đã khôi phục ${restoredCount} mục theo dõi`);
+    } catch (_) {
+      showToast("File JSON sao lưu không hợp lệ");
+    }
   }
 
   /* -------- Helpers & Events -------- */
@@ -1492,6 +1962,7 @@
   }
 
   function resetCurrentTabFilters() {
+    exitKanbanIfNeeded();
     state.query = "";
     state.tags = [];
     state.savedStatusFilter = "all";
@@ -1514,6 +1985,7 @@
 
   function switchTab(nextTab) {
     if (state.tab === nextTab) return;
+    exitKanbanIfNeeded();
     state.tab = nextTab;
     state.tags = [];
     state.savedStatusFilter = "all";
@@ -1566,12 +2038,22 @@
         const isAlready = state.livePreset === "saved" && !state.liveSource && !state.liveRole;
         state.liveSource = null;
         state.liveRole = null;
-        state.livePreset = isAlready ? "all" : "saved";
+        if (isAlready) {
+          state.livePreset = "all";
+          exitKanbanIfNeeded();
+        } else {
+          state.livePreset = "saved";
+        }
       } else {
         const isAlready = state.resPreset === "saved" && !state.resCategory;
         state.resCategory = null;
         state.resSubcategory = null;
-        state.resPreset = isAlready ? "all" : "saved";
+        if (isAlready) {
+          state.resPreset = "all";
+          exitKanbanIfNeeded();
+        } else {
+          state.resPreset = "saved";
+        }
       }
       state.limit = PAGE_SIZE;
       renderAll();
@@ -1584,7 +2066,9 @@
     dom.presetsList.addEventListener("click", (e) => {
       const liveBtn = e.target.closest("[data-live-preset]");
       if (liveBtn) {
-        state.livePreset = liveBtn.dataset.livePreset;
+        const nextPreset = liveBtn.dataset.livePreset;
+        if (nextPreset !== "saved") exitKanbanIfNeeded();
+        state.livePreset = nextPreset;
         state.liveSource = null;
         state.liveRole = null;
         state.limit = PAGE_SIZE;
@@ -1594,7 +2078,9 @@
       }
       const resBtn = e.target.closest("[data-res-preset]");
       if (resBtn) {
-        state.resPreset = resBtn.dataset.resPreset;
+        const nextPreset = resBtn.dataset.resPreset;
+        if (nextPreset !== "saved") exitKanbanIfNeeded();
+        state.resPreset = nextPreset;
         state.resCategory = null;
         state.resSubcategory = null;
         state.limit = PAGE_SIZE;
@@ -1606,6 +2092,7 @@
     dom.primaryFilterList.addEventListener("click", (e) => {
       const srcBtn = e.target.closest("[data-live-source]");
       if (srcBtn) {
+        exitKanbanIfNeeded();
         const src = srcBtn.dataset.liveSource;
         state.liveSource = state.liveSource === src ? null : src;
         state.livePreset = "all";
@@ -1616,6 +2103,7 @@
       }
       const catBtn = e.target.closest("[data-res-category]");
       if (catBtn) {
+        exitKanbanIfNeeded();
         state.resCategory = catBtn.dataset.resCategory;
         state.resSubcategory = catBtn.dataset.resSubcategory || null;
         state.resPreset = "all";
@@ -1628,6 +2116,7 @@
     dom.secondaryFilterList.addEventListener("click", (e) => {
       const roleBtn = e.target.closest("[data-live-role]");
       if (!roleBtn) return;
+      exitKanbanIfNeeded();
       const role = roleBtn.dataset.liveRole;
       state.liveRole = state.liveRole === role ? null : role;
       state.livePreset = "all";
@@ -1663,6 +2152,21 @@
       renderAll();
     });
 
+    dom.viewKanbanBtn.addEventListener("click", () => {
+      if (state.tab === "live") {
+        state.livePreset = "saved";
+        state.liveSource = null;
+        state.liveRole = null;
+      } else {
+        state.resPreset = "saved";
+        state.resCategory = null;
+        state.resSubcategory = null;
+      }
+      state.savedStatusFilter = "all";
+      applyView("kanban", false);
+      renderAll();
+    });
+
     dom.activeFilters.addEventListener("click", (e) => {
       if (e.target.id === "clear-all-filters-btn") {
         resetCurrentTabFilters();
@@ -1677,12 +2181,16 @@
         dom.searchInput.value = "";
       } else if (type === "liveSource") state.liveSource = null;
       else if (type === "liveRole") state.liveRole = null;
-      else if (type === "livePreset") state.livePreset = "all";
-      else if (type === "resCategory") {
+      else if (type === "livePreset") {
+        state.livePreset = "all";
+        exitKanbanIfNeeded();
+      } else if (type === "resCategory") {
         state.resCategory = null;
         state.resSubcategory = null;
-      } else if (type === "resPreset") state.resPreset = "all";
-      else if (type === "tag") state.tags = state.tags.filter((t) => t !== val);
+      } else if (type === "resPreset") {
+        state.resPreset = "all";
+        exitKanbanIfNeeded();
+      } else if (type === "tag") state.tags = state.tags.filter((t) => t !== val);
       else if (type === "desc") state.onlyWithDesc = false;
 
       state.limit = PAGE_SIZE;
@@ -1707,6 +2215,7 @@
     });
 
     dom.statInternBtn.addEventListener("click", () => {
+      exitKanbanIfNeeded();
       state.tab = "live";
       state.livePreset = "intern";
       state.liveSource = null;
@@ -1718,6 +2227,7 @@
     });
 
     dom.statFullstackBtn.addEventListener("click", () => {
+      exitKanbanIfNeeded();
       state.tab = "live";
       state.livePreset = "fullstack";
       state.liveSource = null;
@@ -1729,6 +2239,7 @@
     });
 
     dom.statStudentBtn.addEventListener("click", () => {
+      exitKanbanIfNeeded();
       state.tab = "resources";
       state.resPreset = "student_fullstack";
       state.resCategory = null;
@@ -1740,6 +2251,7 @@
     });
 
     dom.statAliveBtn.addEventListener("click", () => {
+      exitKanbanIfNeeded();
       state.tab = "resources";
       state.resPreset = "all";
       state.resCategory = null;
@@ -1774,11 +2286,50 @@
 
     dom.exportMdBtn.addEventListener("click", () => exportSaved("md"));
     dom.exportCsvBtn.addEventListener("click", () => exportSaved("csv"));
+    dom.exportJsonBtn.addEventListener("click", exportSavedJson);
+    dom.importJsonBtn.addEventListener("click", () => {
+      dom.importJsonInput.click();
+    });
+    dom.importJsonInput.addEventListener("change", async () => {
+      const file = dom.importJsonInput.files && dom.importJsonInput.files[0];
+      await importSavedJson(file);
+      dom.importJsonInput.value = "";
+    });
 
     dom.resultsContainer.addEventListener("click", (e) => {
+      const suggestBtn = e.target.closest("[data-kanban-suggest]");
+      if (suggestBtn) {
+        const kind = suggestBtn.dataset.kanbanSuggest;
+        if (kind === "intern") {
+          exitKanbanIfNeeded();
+          state.tab = "live";
+          state.livePreset = "intern";
+          state.liveSource = null;
+          state.liveRole = null;
+          state.tags = [];
+          state.sort = "newest";
+        } else if (kind === "student") {
+          exitKanbanIfNeeded();
+          state.tab = "resources";
+          state.resPreset = "student_fullstack";
+          state.resCategory = null;
+          state.resSubcategory = null;
+          state.tags = [];
+          state.sort = "relevance";
+        } else if (kind === "clear") {
+          state.query = "";
+          state.tags = [];
+          dom.searchInput.value = "";
+        }
+        state.limit = PAGE_SIZE;
+        renderAll();
+        return;
+      }
+
       const actionEl = e.target.closest("[data-action]");
       if (!actionEl) return;
       const action = actionEl.dataset.action;
+      if (action === "kanban-stage") return;
       const itemId = actionEl.dataset.id;
       const found = findItemById(itemId);
       if (!found) return;
@@ -1786,6 +2337,69 @@
       if (action === "bookmark") toggleBookmark(itemId);
       else if (action === "copy") copyUrl(found.item.url);
       else if (action === "detail") openDetailModal(itemId);
+    });
+
+    dom.resultsContainer.addEventListener("change", (e) => {
+      const stageSelect = e.target.closest('[data-action="kanban-stage"]');
+      if (!stageSelect) return;
+      const itemId = stageSelect.dataset.id;
+      if (itemId) {
+        updateItemStage(itemId, stageSelect.value);
+      }
+    });
+
+    dom.resultsContainer.addEventListener("dragstart", (e) => {
+      const card = e.target.closest(".kanban-card[data-kanban-id]");
+      if (!card) return;
+      const itemId = card.dataset.kanbanId;
+      state.draggedItemId = itemId;
+      card.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.setData("text/plain", itemId);
+        e.dataTransfer.effectAllowed = "move";
+      }
+    });
+
+    dom.resultsContainer.addEventListener("dragend", () => {
+      state.draggedItemId = null;
+      dom.resultsContainer.querySelectorAll(".kanban-card.is-dragging").forEach((el) => {
+        el.classList.remove("is-dragging");
+      });
+      dom.resultsContainer.querySelectorAll(".kanban-col.is-drag-over").forEach((el) => {
+        el.classList.remove("is-drag-over");
+      });
+    });
+
+    dom.resultsContainer.addEventListener("dragover", (e) => {
+      const col = e.target.closest(".kanban-col[data-kanban-stage]");
+      if (!col) return;
+      e.preventDefault();
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = "move";
+      }
+      col.classList.add("is-drag-over");
+    });
+
+    dom.resultsContainer.addEventListener("dragleave", (e) => {
+      const col = e.target.closest(".kanban-col[data-kanban-stage]");
+      if (!col) return;
+      if (!e.relatedTarget || !col.contains(e.relatedTarget)) {
+        col.classList.remove("is-drag-over");
+      }
+    });
+
+    dom.resultsContainer.addEventListener("drop", (e) => {
+      const col = e.target.closest(".kanban-col[data-kanban-stage]");
+      if (!col) return;
+      e.preventDefault();
+      col.classList.remove("is-drag-over");
+      const stage = col.dataset.kanbanStage;
+      const itemId =
+        state.draggedItemId || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : "");
+      state.draggedItemId = null;
+      if (itemId && stage) {
+        updateItemStage(itemId, stage);
+      }
     });
 
     dom.emptyResetBtn.addEventListener("click", resetCurrentTabFilters);
@@ -1818,13 +2432,53 @@
       if (found) copyUrl(found.item.url);
     });
 
+    dom.modalStagePills.addEventListener("click", (e) => {
+      const pill = e.target.closest("[data-stage]");
+      if (!pill || !state.activeModalItemId) return;
+      const nextStage = pill.dataset.stage;
+      dom.modalStatusSelect.value = nextStage;
+      renderModalStagePills(nextStage);
+      updateItemMeta(state.activeModalItemId, nextStage, dom.modalNoteInput.value);
+      const saved = isItemSaved(state.activeModalItemId);
+      dom.modalBookmarkBtn.textContent = saved ? "Đã lưu (Bấm để bỏ)" : "Lưu mục này";
+      dom.modalBookmarkBtn.classList.toggle("is-active", saved);
+    });
+
     dom.modalStatusSelect.addEventListener("change", () => {
       if (!state.activeModalItemId) return;
+      const nextStage = dom.modalStatusSelect.value;
+      renderModalStagePills(nextStage);
       updateItemMeta(
         state.activeModalItemId,
-        dom.modalStatusSelect.value,
+        nextStage,
         dom.modalNoteInput.value
       );
+      const saved = isItemSaved(state.activeModalItemId);
+      dom.modalBookmarkBtn.textContent = saved ? "Đã lưu (Bấm để bỏ)" : "Lưu mục này";
+      dom.modalBookmarkBtn.classList.toggle("is-active", saved);
+    });
+
+    dom.modalNoteInput.addEventListener("input", () => {
+      if (!state.activeModalItemId) return;
+      if (dom.modalSaveStatus) {
+        dom.modalSaveStatus.textContent = "Đang lưu...";
+      }
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        if (!state.activeModalItemId) return;
+        updateItemMeta(
+          state.activeModalItemId,
+          dom.modalStatusSelect.value,
+          dom.modalNoteInput.value,
+          true
+        );
+        const saved = isItemSaved(state.activeModalItemId);
+        dom.modalBookmarkBtn.textContent = saved ? "Đã lưu (Bấm để bỏ)" : "Lưu mục này";
+        dom.modalBookmarkBtn.classList.toggle("is-active", saved);
+        if (dom.modalSaveStatus) {
+          dom.modalSaveStatus.textContent = "Đã lưu ghi chú";
+        }
+      }, 250);
     });
 
     document.addEventListener("keydown", (e) => {

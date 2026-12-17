@@ -858,6 +858,16 @@ input[type="checkbox"] {
   gap: 6px;
 }
 
+.status-filter-pills[hidden],
+.saved-kanban-hint[hidden] {
+  display: none;
+}
+
+.saved-kanban-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
 .saved-toolbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1002,7 +1012,7 @@ input[type="checkbox"] {
 
 .card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -1011,7 +1021,22 @@ input[type="checkbox"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-source-meta {
+  display: inline-flex;
+  align-items: center;
   gap: 5px;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.card-source-meta .role-highlight {
+  color: var(--purple-text);
+  font-weight: 600;
 }
 
 .badge {
@@ -1087,6 +1112,22 @@ input[type="checkbox"] {
   background-color: var(--surface-inset);
   border: 1px solid var(--border);
   color: var(--text-muted);
+}
+
+.health-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.health-inline.is-dead {
+  color: var(--destructive-text);
+}
+
+.health-inline.is-blocked {
+  color: var(--amber-text);
 }
 
 .health-dot {
@@ -1383,6 +1424,240 @@ input[type="checkbox"] {
   flex-shrink: 0;
 }
 
+/* Kanban Board */
+.results-kanban {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.kanban-col {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 260px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.kanban-col.is-drag-over {
+  border-color: var(--primary);
+  background-color: var(--info-bg);
+}
+
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kanban-col-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.kanban-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.kanban-dot.is-interested { background-color: var(--primary); }
+.kanban-dot.is-applied { background-color: var(--amber); }
+.kanban-dot.is-interview { background-color: var(--purple); }
+.kanban-dot.is-offer { background-color: var(--accent); }
+
+.kanban-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.kanban-empty {
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+}
+
+.kanban-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: grab;
+  transition: border-color 150ms ease, opacity 150ms ease;
+}
+
+.kanban-card:hover {
+  border-color: var(--primary);
+}
+
+.kanban-card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.kanban-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kanban-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kanban-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kanban-card-title a {
+  color: var(--text-strong);
+}
+
+.kanban-card-title a:hover {
+  color: var(--primary);
+}
+
+.kanban-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kanban-kind-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.kanban-card-note {
+  padding: 5px 8px;
+  border-left: 2px solid var(--primary);
+  background-color: var(--surface-inset);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.kanban-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.kanban-stage-select {
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 12px;
+  max-width: 132px;
+}
+
+.kanban-other-tray {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kanban-other-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.kanban-other-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kanban-empty-board {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.kanban-empty-board h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-strong);
+}
+
+.kanban-empty-board p {
+  margin: 0 0 6px;
+  max-width: 460px;
+}
+
+.kanban-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 mark {
   background-color: var(--mark-bg);
   color: var(--mark-text);
@@ -1431,7 +1706,7 @@ mark {
   display: none;
 }
 
-/* Modal */
+/* Modal & Slide-over Drawer */
 .modal {
   position: fixed;
   inset: 0;
@@ -1442,6 +1717,12 @@ mark {
   padding: 16px;
 }
 
+.modal.drawer {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+}
+
 .modal[hidden] {
   display: none;
 }
@@ -1450,6 +1731,12 @@ mark {
   position: absolute;
   inset: 0;
   background-color: rgba(12, 16, 22, 0.72);
+}
+
+.modal.drawer .modal-backdrop {
+  background-color: rgba(12, 16, 22, 0.62);
+  backdrop-filter: blur(2px);
+  animation: drawerBackdropIn 180ms ease-out;
 }
 
 .modal-panel {
@@ -1468,6 +1755,31 @@ mark {
   gap: 14px;
 }
 
+.modal.drawer .modal-panel {
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid var(--border-strong);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+  animation: drawerSlideIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drawerSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes drawerBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .modal-header {
   display: flex;
   align-items: flex-start;
@@ -1475,8 +1787,28 @@ mark {
   gap: 12px;
 }
 
+.modal.drawer .modal-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.modal-header-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.modal-avatar-slot {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .modal-header-main {
   min-width: 0;
+  flex: 1;
 }
 
 .modal-title {
@@ -1511,6 +1843,72 @@ mark {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.modal.drawer .modal-body {
+  padding: 16px 20px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.stage-pill {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.stage-pill:hover {
+  background-color: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+.stage-pill.is-active[data-stage="interested"] {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border-color: var(--primary);
+}
+
+.stage-pill.is-active[data-stage="applied"] {
+  background-color: var(--amber-bg);
+  color: var(--amber-text);
+  border-color: var(--amber);
+}
+
+.stage-pill.is-active[data-stage="interview"] {
+  background-color: var(--purple-bg);
+  color: var(--purple-text);
+  border-color: var(--purple);
+}
+
+.stage-pill.is-active[data-stage="offer"] {
+  background-color: var(--accent-bg);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.stage-pill.is-active[data-stage="ignored"],
+.stage-pill.is-active[data-stage="none"] {
+  background-color: var(--surface-muted);
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+
+.form-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
 .modal-description {
@@ -1556,6 +1954,13 @@ mark {
   border-top: 1px solid var(--border);
 }
 
+.modal.drawer .modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background-color: var(--surface-inset);
+  flex-shrink: 0;
+}
+
 .modal-footer-left,
 .modal-footer-right {
   display: flex;
@@ -1593,6 +1998,13 @@ mark {
 
 @media (max-width: 1200px) {
   .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .kanban-board,
+  .kanban-other-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1695,6 +2107,18 @@ mark {
 
   .list-row-actions {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .kanban-board,
+  .kanban-other-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal.drawer .modal-panel {
+    width: 100vw;
+    border-left: none;
   }
 }
 
