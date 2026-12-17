@@ -1,0 +1,2713 @@
+{
+  "checkedAt": "2026-12-17T11:08:56+00:00",
+  "totalUniqueUrls": 540,
+  "probedCount": 540,
+  "summary": {
+    "alive": 482,
+    "blocked": 41,
+    "dead": 17,
+    "unknown": 0
+  },
+  "urls": {
+    "https://www.datadoghq.com/blog/pup-culture/9-ways-to-make-working-remote-work-for-you/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://ybox.vn/tuyen-dung": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://roadmap.sh/full-stack": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://summerofcode.withgoogle.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://thenextweb.com/news/tools-remote-teams": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.amanet.org/articles/acceptance-of-telecommuting-project-management-grows/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://topdev.vn/jobs/search?level=intern": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.techinterviewhandbook.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://neetcode.io/practice": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://itviec.com/it-jobs/fresher": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://fullstackopen.com/en/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.frontendmentor.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/communication-for-distributed-teams": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/SimplifyJobs/Summer2027-Internships": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://whenihavetime.com/2014/07/08/10-lessons-from-4-years-working-remotely/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.digitalocean.com/blog/currents-july2019": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/hiring-secrets-of-a-distributed-company": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://qz.com/230998/how-to-run-a-team-of-people-who-never-see-each-other": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://fellowship.mlh.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.pcworld.com/article/453170/bosses-without-borders-essential-tools-for-managing-remote-workers.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://cs50.harvard.edu/x/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://marsbased.com/blog/2015/12/07/how-to-handle-client-work-remotely-our-communication-stack": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://rdutel.medium.com/working-remotely-getting-things-done-38dcd0413733": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.theodinproject.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.outreachy.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hanselman.com/blog/30-tips-for-successful-communication-as-a-remote-worker": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tedgoas.com/blog/distributed-design/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://techcrunch.com/2014/05/19/teleport/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "http://blog.jonliv.es/blog/2015/01/14/remote-working-3-year-retrospective/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/how-working-at-home-works-for-us": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://about.gitlab.com/blog/2015/04/08/the-remote-manifesto/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/mistakes-remote-developers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.precisionnutrition.com/remote-how-to-work-the-pn-way": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://opensource.com/life/11/11/remote-worker-vs-distributed-team": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/learning-from-distributed-companies": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.cio.com/article/280749/leadership-management-six-strategies-for-managing-telecommuters.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.nytimes.com/2014/03/08/your-money/when-working-in-your-pajamas-is-more-productive.html?_r=0": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/10-secrets-to-becoming-a-great-remote-developer": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/how-to-be-healthy-remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://signalvnoise.com/posts/3641-rethinking-agile-in-an-office-less-world": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zachholman.com/posts/how-github-works/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://buffer.com/resources/my-ideal-day-as-a-programmer-taking-charge-of-your-daily-routine/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.zdnet.com/article/death-of-the-office-and-rise-of-the-telecommuter/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.virgin.com/branson-family/richard-branson-blog": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://scottberkun.com/2013/how-many-people-really-work-from-home-research-summary/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://scottberkun.com/2013/how-many-companies-are-100-distributed/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.cio.com/article/300381/telecommuting-why-coworking-is-a-hit-for-telecommuters-and-entrepreneurs.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.nytimes.com/2013/05/05/fashion/solo-workers-bond-at-shared-workspaces.html": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://glints.com/vn/opportunities/jobs/explore?keyword=intern+developer": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://globalworkplaceanalytics.com/telecommuting-statistics": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.economist.com/business/2013/03/02/corralling-the-yahoos?fsrc=scn%2Ftw%2Fte%2Fpe%2Fcorallingtheyahoos": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://signalvnoise.com/svn3/why-i-work-remotely-hint-it-has-nothing-to-do-with-productivity/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://about.gitlab.com/blog/2018/10/18/the-case-for-all-remote-companies/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hbr.org/2014/01/to-raise-productivity-let-more-employees-work-from-home": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/what-is-a-distributed-company": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://martinfowler.com/articles/remote-or-co-located.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/focus-working-remotely": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://observer.com/2014/02/phoning-it-in-3-years-of-lessons-from-running-a-remote-business/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/suggest-improvements-remotely": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://stackoverflow.blog/2013/02/01/why-we-still-believe-in-working-remotely/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.businessinsider.com/why-small-businesses-are-building-remote-workforces-2013-10": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.donedone.com/blog/five-things-ive-learned-working-remotely": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/articles/yahoo-best-buy-and-telecommuting-advice-from-a-distributed-company": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://blog.dnsimple.com/2016/10/the-villains-of-remote-work/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://whenihavetime.com/2020/07/09/10-leadership-lessons-from-10-years-working-remotely/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hbr.org/2012/08/are-you-taking-your-people-for": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.entrepreneur.com/growing-a-business/who-needs-an-office-how-to-go-100-percent-remote/242708": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.forbes.com/sites/carolinecastrillon/2021/12/27/this-is-the-future-of-remote-work-in-2021/?sh=500189961e1d": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mindtools.com/awe2ycs/managing-a-geographically-dispersed-team": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.nytimes.com/2021/07/06/technology/remote-work-for-everyone.html": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://blog.groovehq.com/being-a-remote-team": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://oduinn.com/book/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://x-team.com/blog/5-important-things-remote-company": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.youtube.com/watch?v=23oBUH270YU": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.toptal.com/remote-work-playbook": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zapier.com/blog/how-to-disagree-remote-work/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.youtube.com/watch?v=5XD2kNopsUs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.realworkfromanywhere.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://shift.infinite.red/my-remote-developer-life-ama-bb91fa7bd0bd": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://4dayweek.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://builtin.com/jobs/remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://trabajoremotochile.com/": {
+      "status": "blocked",
+      "code": 429,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://cryptocurrencyjobs.co/remote/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://products.arkency.com/async-remote/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://mentorship.lfx.linuxfoundation.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://theoatmeal.com/comics/working_home": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.toptal.com/remote/remote-work-burnout-a-cautionary-tale": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://scottberkun.com/yearwithoutpants/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zapier.com/resources/guides/remote-work": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dailyremote.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://basecamp.com/books/remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://cryptojobslist.com/remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.infoq.com/presentations/effective-remote-developer-2017/": {
+      "status": "dead",
+      "code": 405,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.paymoapp.com/blog/working-remotely/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.guru.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobs.drupal.org/home/type/telecommute-remote-3588": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://4dayjob.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://humanpages.ai": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://authenticjobs.com/?search_location=remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://realjobsfromanywhere.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://devtooljobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://crypto.jobs/?jobs=remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://foundrole.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobspresso.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hiring.lat": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://cyberjobhunt.in/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hasjob.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://clojurejobboard.com/remote-clojure-jobs.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dribbble.com/jobs?location=Anywhere": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobsbyculture.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nodesk.co/remote-jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://powertofly.com/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.toptal.com/remote/how-to-make-remote-working-work-for-you": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.diversifytech.com/job-board": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hnhiring.me/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://findjobit.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.remotebackendjobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobscollider.com/remote-jobs": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.remotefrontendjobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://streamnative.io/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://justremote.co": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/remote-es/remotes": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.higheredjobs.com/search/remote.cfm": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.golangprojects.com/golang-remote-jobs.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/remoteintech/remote-jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://rubyonremote.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://larajobs.com/?location=&remote=1": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/thatmlopsguy/remote-pt": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://aidevboard.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remotegamejobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gridnaut.site/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://wellfound.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hackerx.org/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.virtualvocations.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://landing.jobs/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remotejobassistant.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.moaijobs.com/remote-ai-jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.upwork.com": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.skipthedrive.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.workana.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nofluffjobs.com/pl/#criteria=remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.freelancermap.com/projects/remote.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.google.com/search?q=remote&ibp=htl;jobs#fpstate=tldetail&htidocid=IO0hI7dpKTSlzSKoAAAAAA%3D%3D&htin=1&htivrt=jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://slasify.com/en": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://weworkremotely.com/?utm_source=Remotees&utm_medium=Redirect&utm_campaign=Remotees": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://swissdevjobs.ch/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://devopsprojectshq.com": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remote4me.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remotejobs.lat/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.pyjobs.com/?remoteLevel[0]=1&remoteLevel[1]=2": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.workingnomads.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remote.works-hub.com": {
+      "status": "dead",
+      "code": 404,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://web3vacancy.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zuhausejobs.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://freel.ca": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://usdevjobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://slashjobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobo.pl": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remoteok.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://web3.career/remote-jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remoteindex.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://typescriptjobs.net/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://whoishiring.io/#!/search/19.41/-43.14/2/?remote=true": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remotive.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://weworkremotely.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hubbog.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://uiuxjobsboard.com/design-jobs/remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.coworkinginthesun.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.surfoffice.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://tokenjobs.io?remote=true": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tulsaremote.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.liveandworkinmaine.com/opportunity-maine": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://sun-desk.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://talentgarden.com/en/coworking": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.remote.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.remotepython.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.worldpackers.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careervault.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.nestcopenhagen.dk/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.sende.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://wheredoimoveto.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://javascript.jobs/remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dataaxy.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://interviewing.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://karat.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.adaface.com/online-assessment-platform": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://anceu.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://vuejobs.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.codility.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.bedndesk.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://skillmeter.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://mokrinhouse.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://visto.ai/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nomadhouse.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/Olshansk/interview": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/DopplerHQ/awesome-interview-questions": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://thinkvermont.com/relocate/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mailerlite.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.remoteinterview.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nodesk.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hackerrank.com/": {
+      "status": "dead",
+      "code": 500,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://europeanremote.com/alerts/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "http://www.workfromcuracao.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://em-tools.io/interview-prep": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/podcasts/drupalizeme-podcast/lessons-from-distributed-companies": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://10up.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://1password.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.common.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.affirm.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dailyremote.com/newsletter": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.meetapro.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.recurse.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.vollna.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.buildingremoteteams.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://agentfire.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://alley.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://sierraymar.exposure.co/decelerate-bali": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://newsletter.remoteur.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.15five.com/about/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remoteshoals.com/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://arkency.com/join-our-team/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tryexponent.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://mianlingai.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://untalent.org/jobs/home-based": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://distributed.blog/podcast/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://automattic.com/work-with-us/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.aha.io/company/careers/current-openings": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.bandlab.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.wideteams.com/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://airtreks.com/about/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://adevait.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.avallain.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.amazee.io/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://baremetrics.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remote.works": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://array.com/company/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://aurity.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://basecamp.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://apply.workable.com/avantstay/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.projectgetaway.com/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://smash.vc/startup-newsletter/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://medium.com/ft-remote-job/how-to-find-hidden-remote-jobs-using-google-search-12ebaa2ea8ea?source=friends_link&sk=3bc251fed25dddd4c1a024ae4dd58e30": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://slate.com/business/2011/05/long-commutes-cause-obesity-neck-pain-loneliness-divorce-stress-and-insomnia.html": {
+      "status": "alive",
+      "code": 206,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://bugfender.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remotejobsclub.com": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.baselayer.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.smily.com/company/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.axelerant.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://brave.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.buttercloud.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://buffer.com/journey": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.chef.io/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.articulate.com/about/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://ciaobambino.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.easyclimb.tech/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://authenticff.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://aurorasolar.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.okta.com/company/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://blend.com/company/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.bebanjo.com/company/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://binti.com/current-openings/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.apica.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://customer.io/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.datadoghq.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.continu.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://embedded.jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.discourse.org/team": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.docker.com/career-openings/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://crometrics.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://bilsteingroup.com/en/career/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.coursera.com/jobs/search": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.datacose.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.att.jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://labs.ceros.com/jobs/#/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.digitalocean.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.datastax.com/company/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://workat.doximity.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.eloquentix.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://app.crossover.com/x/marketplace/available-jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.cloudbees.com/products/codeship": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dotnetos.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.doit.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://consensys.io/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://lumenalta.com/remote-jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.exportdata.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://cadasta.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://findwork.dev/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.codeweavers.com/about/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.calm.com/careers": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://ghost.org/about/#careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://dnsimple.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://doist.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://about.gitlab.com/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.giantswarm.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.bluespark.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://duckduckgo.com/duckduckgo-help-pages/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://assoc.drupal.org/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://feeld.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.easycomtec.com/homeoffice/developer": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.goguardian.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.ergeon.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.assemblyai.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.etsy.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hatica.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.envato.com/about/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.elastic.co/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hashicorp.com/careers": {
+      "status": "blocked",
+      "code": 429,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.helpscout.com/company/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.getharvest.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gigster.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gitbook.gitbook.io/join-gitbook": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.heetch.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.collabora.com/careers.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.honeybadger.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.groovehq.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://factorialhr.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.instructure.com/about/careers": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.heap.io/careers/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://findify.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.intellum.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://innostax.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://testgrid.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.getkeepsafe.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hotjar.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.journy.io/about-us": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://apply.workable.com/imachines/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.khanacademy.org/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.linaro.org/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.heroku.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.github.careers/careers-home": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://lincolnloop.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.jibblegroup.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.jacksonriver.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.intevity.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gradle.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.livechat.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.igalia.com/about/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://incsub.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://manifesto.co.uk/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mailerlite.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://syde.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://logit.io/about-us/#careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.knack.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.invisionapp.com/company#jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://iterative.notion.site/Iterative-ai-is-Hiring-852cb978129645e1906e2c9a878a4d22": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.lullabot.com/jobs": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.getmaxim.ai": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.ironin.it": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://mariadb.com/about-us/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mixmax.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://canonical.com/careers/all": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://log.dog": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://launchpotato.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://judge.me/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.devinsight.ai/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.grouponcareers.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://meetedgar.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://marsbased.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.headspin.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jobs.solarwinds.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.thoughtspot.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.isostech.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mozilla.org/en-US/careers/listings/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://modlr.co/au/home": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.ninjacat.io/company/about-us": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.olark.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://inn.users.membersuite.com/community/career-center/browse-jobs/allJobs/allCities/allStates": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nozbe.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.metacareers.com/jobs/": {
+      "status": "dead",
+      "code": 400,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mapbox.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://niteo.co/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://opencraft.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.precisionnutrition.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://generalassemb.ly/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.invicti.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://apply.workable.com/patients/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.peakforce.dev": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://tri.be/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.prezly.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.netlandish.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.profinda.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://madewithlove.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://plane.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://neon.tech/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nodesource.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://onthegosystems.com:443/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://relevantbits.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://prosopo.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://particular.net/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.renofi.com/careers/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://serpapi.com/team": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.nearform.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://redoxengine.com/company/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://recurly.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.previousnext.com.au": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.redhat.com/en/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mosalingua.com/en/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://signal.org/workworkwork/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://shiphero.breezy.hr/?&remote=remote#positions": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.flexera.com/about-us/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.pleo.io/en/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.jobvite.com/support/job-seeker-support/?invalid=1": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.parse.ly/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://riak.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.sketch.com/about-us/#careers-at-sketch": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://prodperfect.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://getshogun.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://careers.spreaker.com/opportunities/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "http://static.styleseat.com/jobs/index.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.shakacode.com/career/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://sangoma.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://streamnative.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://softwaremill.com/join-us/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://parknav.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.svix.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://soshace.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.paylocity.com/careers/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://sysdig.com/careers/open-positions/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tesera.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/sourcegraph/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.taskade.com/contact": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://stackoverflow.co/company/work-here/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://surevine.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://moduscreate.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.ted.com/about/our-organization/jobs-at-ted": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.teamed.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tortugabackpacks.com/pages/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://stripe.com/blog/remote-hub": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://thermeon.com/vacancies/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://thegrid.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://transloadit.com/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.timedoctor.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://catalyte.wd1.myworkdayjobs.com/catalyte": {
+      "status": "dead",
+      "code": 500,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.toptal.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.trmlabs.com/careers": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.teamsnap.com/company/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://superorbital.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.ynab.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://toggl.com/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://block.xyz/careers/jobs?businessUnits[]=square": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zapier.com/about": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.reddit.com/r/telecommuting/?rdt=54904": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.quora.com/topic/Working-at-Home": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.taxjar.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.truelogic.io/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.quora.com/topic/Virtual-Workplace": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.quora.com/topic/Telecommuting-and-Working-Remotely": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.ziprecruiter.com/careers": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://tyk.io/current-vacancies/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.tribexyz.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://trello.com/jobs": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://workplace.stackexchange.com/questions/tagged/telecommute?sort=votes": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://remoteindian.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://freelancing.stackexchange.com/questions/tagged/remote?sort=votes": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://freelancing.stackexchange.com/questions/tagged/working-from-home?sort=votes": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://waterlilypond.co.uk/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/remotesclub/remotes": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://wemake.services/meta/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://wikimediafoundation.org/about/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.gather.town/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.careers.quora.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.hackerparadise.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gusto.com": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hellobrighten.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://floobits.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://zamphyr.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://signal.org/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://heyrobyn.ai": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://codeshare.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://pukkateam.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/gethopp/hopp": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.wheel.com/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.benkuhn.net/vc/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.invidelabs.com/developer.html": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.mumble.info/documentation/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://slack.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://thorn.org/careers": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://fleep.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.searchapi.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://twist.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/ResultadosDigitais/matrix": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://krisp.ai/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.getharvest.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.irccloud.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.skype.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://asana.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://clickup.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://git.live/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://trello.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.shortcut.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.zoom.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.atlassian.com/software/jira": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://flat.social/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nubo.email": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://whereby.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://precursorapp.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://9punto5.cl/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://eleduck.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.rocket.chat/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gitcommit.show/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://musicforprogramming.net/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://staffwatcher.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://beginthings.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.taskade.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gantt-online.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://jitsi.org": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.notion.so/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://easyretro.io": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://coffitivity.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://talky.io/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://verdedesk.vercel.app/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.smartcapitalmind.com/what-is-a-1099-contractor.htm": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://fasttool.app": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://songspace.com": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://timingapp.com/?lang=en": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.outplanr.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.fiverr.com/": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://yourtaxbase.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://wise.com/gb/business/payouts": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.regus.com/en-gb": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://liquidspace.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://miro.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://nomads.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://stackoverflow.com/jobs/companies?q=&l=&r=true": {
+      "status": "blocked",
+      "code": 403,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://elcano.tax": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/yanirs/established-remote": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://pinitto.me": {
+      "status": "dead",
+      "code": 520,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/greatghoul/remote-working": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://qotoqot.com/qbserve/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/cbovis/awesome-digital-nomads": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://syncdate.app": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.noisli.com/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://github.com/Websoft9/websoft9": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://www.vidalingua.com/amaze.php": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "http://listen.hatnote.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://crosscan.com/jobs/": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://maintainer.io": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://hitask.com/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://workfrom.co/": {
+      "status": "dead",
+      "code": null,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    },
+    "https://gitee.com": {
+      "status": "alive",
+      "code": 200,
+      "checkedAt": "2026-12-17T11:08:56+00:00"
+    }
+  }
+}

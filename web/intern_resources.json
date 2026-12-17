@@ -1,0 +1,94 @@
+{
+  "categories": [
+    {
+      "name": "Internships & Open Source Programs",
+      "items": [
+        {
+          "title": "Google Summer of Code (GSoC)",
+          "url": "https://summerofcode.withgoogle.com/",
+          "description": "Chương trình đóng góp Open Source toàn cầu của Google dành cho sinh viên và người mới, có học bổng (stipend) và mentor hướng dẫn."
+        },
+        {
+          "title": "LFX Mentorship — Linux Foundation",
+          "url": "https://mentorship.lfx.linuxfoundation.org/",
+          "description": "Thực tập từ xa cùng các dự án mã nguồn mở lớn (Kubernetes, CNCF, Linux) có trợ cấp và chứng nhận mentor."
+        },
+        {
+          "title": "MLH Fellowship",
+          "url": "https://fellowship.mlh.io/",
+          "description": "Chương trình thực tập kỹ thuật phần mềm 12 tuần theo hình thức remote dành cho sinh viên đóng góp Open Source."
+        },
+        {
+          "title": "Outreachy",
+          "url": "https://www.outreachy.org/",
+          "description": "Học bổng thực tập remote 3 tháng đóng góp vào các dự án Open Source và Open Science quốc tế."
+        },
+        {
+          "title": "SimplifyJobs Summer Internships",
+          "url": "https://github.com/SimplifyJobs/Summer2027-Internships",
+          "description": "Kho GitHub cập nhật liên tục hàng nghìn vị trí Software, Fullstack, AI/ML Internship toàn cầu (có lọc Remote)."
+        },
+        {
+          "title": "ITviec — Fresher & Intern IT Vietnam",
+          "url": "https://itviec.com/it-jobs/fresher",
+          "description": "Tìm việc làm IT Fresher và Intern tại Việt Nam (JavaScript, React, Node.js, Java, .NET, Python) có chọn Remote/Hybrid."
+        },
+        {
+          "title": "TopDev — Intern & Junior IT Vietnam",
+          "url": "https://topdev.vn/jobs/search?level=intern",
+          "description": "Cổng tuyển dụng lập trình viên Việt Nam lọc sẵn cấp bậc Intern / Thực tập sinh cho sinh viên năm 2-4."
+        },
+        {
+          "title": "YBOX.vn — Thực tập & Việc làm Sinh viên",
+          "url": "https://ybox.vn/tuyen-dung",
+          "description": "Kênh tổng hợp cơ hội thực tập, cuộc thi và việc làm bán thời gian/remote cho sinh viên tại Việt Nam."
+        },
+        {
+          "title": "Glints Vietnam — Tech Internships",
+          "url": "https://glints.com/vn/opportunities/jobs/explore?keyword=intern+developer",
+          "description": "Tìm cơ hội thực tập Software Developer / Fullstack tại Việt Nam và các startup Singapore/APAC (hỗ trợ remote)."
+        }
+      ]
+    },
+    {
+      "name": "Fullstack & Interview Prep (SV)",
+      "items": [
+        {
+          "title": "Full Stack Open — University of Helsinki",
+          "url": "https://fullstackopen.com/en/",
+          "description": "Khóa học Fullstack miễn phí chuẩn doanh nghiệp: React, Redux, Node.js, Express, MongoDB, GraphQL, TypeScript và Docker."
+        },
+        {
+          "title": "roadmap.sh — Full Stack Developer",
+          "url": "https://roadmap.sh/full-stack",
+          "description": "Lộ trình học Fullstack từng bước cho sinh viên từ HTML/CSS, JavaScript, React đến Backend, SQL/PostgreSQL và DevOps."
+        },
+        {
+          "title": "The Odin Project",
+          "url": "https://www.theodinproject.com/",
+          "description": "Giáo trình tự học Fullstack miễn phí qua các dự án thực tế (Node.js, Express, React, PostgreSQL, Ruby on Rails)."
+        },
+        {
+          "title": "NeetCode 150",
+          "url": "https://neetcode.io/practice",
+          "description": "Lộ trình 150 bài thuật toán & cấu trúc dữ liệu trọng tâm kèm video giải thích, rất sát phỏng vấn Intern/Fresher."
+        },
+        {
+          "title": "Tech Interview Handbook",
+          "url": "https://www.techinterviewhandbook.org/",
+          "description": "Cẩm nang ôn phỏng vấn kỹ thuật toàn diện (Algorithm, System Design cơ bản, Behavioral và viết CV cho sinh viên IT)."
+        },
+        {
+          "title": "Frontend Mentor",
+          "url": "https://www.frontendmentor.io/",
+          "description": "Luyện dựng giao diện từ thiết kế thực tế (HTML/CSS/React/TypeScript) để làm đẹp portfolio đi xin thực tập Fullstack."
+        },
+        {
+          "title": "CS50x — Harvard",
+          "url": "https://cs50.harvard.edu/x/",
+          "description": "Khóa nhập môn Khoa học Máy tính nền tảng (C, Python, SQL, HTML/CSS/JS, Flask) miễn phí từ Đại học Harvard."
+        }
+      ]
+    }
+  ]
+}

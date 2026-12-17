@@ -1,0 +1,67 @@
+name: Update Live Jobs & Deploy GitHub Pages
+
+on:
+  schedule:
+    # 00:00 UTC = 07:00 sáng giờ Việt Nam mỗi ngày
+    - cron: "0 0 * * *"
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - "README.md"
+      - "web/**"
+      - ".github/workflows/update_and_deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch live remote jobs and internships
+        run: python web/fetch_live_jobs.py
+
+      - name: Build initial resource dataset
+        run: python web/build_data.py
+
+      - name: Check link health (incremental cache)
+        run: python web/check_links.py --max-age-days 7 --workers 25 --timeout 5
+
+      - name: Rebuild dataset with link health metadata
+        run: python web/build_data.py
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload web artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
