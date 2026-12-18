@@ -25,20 +25,29 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Syntax check JavaScript files
         run: |
           node --check web/app.js
           node --check web/cloud_sync.js
           node --check web/supabase_config.js
+          node --check web/modules/trust_utils.js
+          node --check web/modules/saved_searches.js
+          node --check web/modules/insights_view.js
           if [ -f web/sw.js ]; then node --check web/sw.js; fi
 
       - name: Verify Python scripts compile cleanly
-        run: python -m py_compile web/fetch_live_jobs.py web/build_data.py web/check_links.py web/send_daily_alerts.py
+        run: python -m py_compile web/fetch_live_jobs.py web/build_data.py web/build_dist.py web/check_links.py web/send_daily_alerts.py
 
       - name: Verify resource dataset build
         run: python web/build_data.py
 
       - name: Dry-run daily email alert script
         run: python web/send_daily_alerts.py --dry-run
+
+      - name: Build minified static site into _site
+        run: python web/build_dist.py --out _site
+
+      - name: Run Headless Chrome E2E Smoke Test against _site
+        run: node tests/e2e_smoke.mjs --dir _site

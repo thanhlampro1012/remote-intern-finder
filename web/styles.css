@@ -3040,6 +3040,147 @@ button.insight-bar-row:hover {
   font-weight: 500;
 }
 
+.saved-searches-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.saved-searches-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.saved-searches-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.saved-search-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--surface-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 120ms ease;
+}
+
+.saved-search-chip:hover {
+  border-color: var(--primary);
+}
+
+.saved-search-apply {
+  padding: 4px 9px 4px 10px;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+
+.saved-search-apply:hover {
+  color: var(--primary);
+}
+
+.saved-search-remove {
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.saved-search-remove:hover {
+  color: var(--destructive-text);
+  background-color: var(--destructive-bg);
+}
+
+.badge-new {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+.badge-verified {
+  background-color: var(--accent-bg);
+  color: var(--accent-text);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.trust-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--surface-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.trust-banner.is-verified {
+  border-color: rgba(87, 171, 90, 0.45);
+  background-color: var(--accent-bg);
+}
+
+.trust-banner.is-warn {
+  border-color: rgba(218, 170, 63, 0.55);
+  background-color: var(--amber-bg);
+}
+
+.trust-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-strong);
+}
+
+.trust-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background-color: var(--surface);
+  color: var(--text-strong);
+  border: 1px solid var(--border);
+}
+
+.trust-banner.is-verified .trust-banner-badge {
+  color: var(--accent-text);
+  border-color: rgba(87, 171, 90, 0.5);
+}
+
+.trust-banner.is-warn .trust-banner-badge {
+  color: var(--amber-text);
+  border-color: rgba(218, 170, 63, 0.5);
+}
+
+.trust-safety-tip {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
 .footer-trust-row {
   display: flex;
   flex-wrap: wrap;

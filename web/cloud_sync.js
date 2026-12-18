@@ -3,7 +3,7 @@
 
   const OVERRIDE_STORAGE_KEY = "arj_supabase_override_v1";
   const SESSION_ID_KEY = "arj_session_id_v1";
-  const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+  const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
   const ALLOWED_EVENTS = new Set(["pageview", "tab_switch", "kanban_open", "bookmark", "search", "auth_open"]);
   const DEFAULT_ALERT_REGIONS = ["Vietnam", "APAC", "Worldwide"];
 
@@ -157,6 +157,8 @@
       const script = document.createElement("script");
       script.src = SDK_URL;
       script.async = true;
+      script.crossOrigin = "anonymous";
+      script.referrerPolicy = "no-referrer";
       script.onload = () => {
         if (window.supabase && typeof window.supabase.createClient === "function") {
           resolve(window.supabase);

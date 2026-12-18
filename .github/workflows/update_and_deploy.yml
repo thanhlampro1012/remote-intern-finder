@@ -37,6 +37,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Restore incremental link health cache
         uses: actions/cache@v4
         with:
@@ -70,17 +75,8 @@ jobs:
       - name: Rebuild dataset with link health metadata
         run: python web/build_data.py
 
-      - name: Package clean static site into _site
-        run: |
-          mkdir -p _site
-          for f in index.html 404.html styles.css app.js cloud_sync.js supabase_config.js \
-                   live_jobs.js live_jobs.json data.json data.js \
-                   favicon.svg icon-192.png icon-512.png og-image.png \
-                   manifest.webmanifest sw.js robots.txt sitemap.xml; do
-            if [ -f "web/$f" ]; then
-              cp "web/$f" "_site/$f"
-            fi
-          done
+      - name: Build & minify clean static site into _site
+        run: python web/build_dist.py --out _site
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

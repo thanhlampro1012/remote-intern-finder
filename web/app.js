@@ -148,6 +148,9 @@
     vnFriendly: false,
     hideUsAuth: false,
     onlyWithSalary: false,
+    onlyNewSinceVisit: false,
+    newCutoffTs: 0,
+    savedSearches: [],
     maxAgeDays: 0,
     // Resources tab filters
     resPreset: "all",
@@ -224,6 +227,9 @@
     dom.filterHideUsAuth = document.getElementById("filter-hide-us-auth");
     dom.wrapHasSalary = document.getElementById("wrap-has-salary");
     dom.filterHasSalary = document.getElementById("filter-has-salary");
+    dom.wrapOnlyNew = document.getElementById("wrap-only-new");
+    dom.filterOnlyNew = document.getElementById("filter-only-new");
+    dom.newJobsCountBadge = document.getElementById("new-jobs-count-badge");
     dom.wrapAgeFilter = document.getElementById("wrap-age-filter");
     dom.filterAgeSelect = document.getElementById("filter-age-select");
     dom.wrapHideDead = document.getElementById("wrap-hide-dead");
@@ -234,7 +240,10 @@
     dom.viewGridBtn = document.getElementById("view-grid-btn");
     dom.viewListBtn = document.getElementById("view-list-btn");
     dom.viewKanbanBtn = document.getElementById("view-kanban-btn");
+    dom.saveSearchBtn = document.getElementById("save-search-btn");
     dom.shareFilterBtn = document.getElementById("share-filter-btn");
+    dom.savedSearchesBar = document.getElementById("saved-searches-bar");
+    dom.savedSearchesList = document.getElementById("saved-searches-list");
 
     dom.savedToolbar = document.getElementById("saved-toolbar");
     dom.statusFilterPills = document.getElementById("status-filter-pills");
@@ -292,6 +301,7 @@
     dom.modalMetaRow = document.getElementById("modal-meta-row");
     dom.modalDescription = document.getElementById("modal-description");
     dom.modalTags = document.getElementById("modal-tags");
+    dom.modalTrustBanner = document.getElementById("modal-trust-banner");
     dom.modalStagePills = document.getElementById("modal-stage-pills");
     dom.modalAppliedDate = document.getElementById("modal-applied-date");
     dom.modalDeadlineDate = document.getElementById("modal-deadline-date");
@@ -1015,6 +1025,7 @@
       state.vnFriendly = params.get("vn") === "1";
       state.hideUsAuth = params.get("nous") === "1";
       state.onlyWithSalary = params.get("sal") === "1";
+      state.onlyNewSinceVisit = params.get("new") === "1";
       const ageVal = Number(params.get("age") || "0");
       state.maxAgeDays = [1, 7, 30].includes(ageVal) ? ageVal : 0;
     } else {
@@ -1064,6 +1075,7 @@
       if (state.vnFriendly) params.set("vn", "1");
       if (state.hideUsAuth) params.set("nous", "1");
       if (state.onlyWithSalary) params.set("sal", "1");
+      if (state.onlyNewSinceVisit) params.set("new", "1");
       if (state.maxAgeDays > 0) params.set("age", String(state.maxAgeDays));
     } else {
       if (state.resPreset !== "all") params.set("preset", state.resPreset);
@@ -1098,6 +1110,9 @@
   /* -------- Search, Formatting & Safe Highlighting -------- */
 
   function escapeHtml(str) {
+    if (window.AppTrust && typeof window.AppTrust.escapeHtml === "function") {
+      return window.AppTrust.escapeHtml(str);
+    }
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -1111,6 +1126,9 @@
   }
 
   function foldVi(str) {
+    if (window.AppTrust && typeof window.AppTrust.foldVi === "function") {
+      return window.AppTrust.foldVi(str);
+    }
     return String(str || "")
       .replace(/[đĐ]/g, (ch) => (ch === "Đ" ? "D" : "d"))
       .normalize("NFD")
@@ -1286,6 +1304,12 @@
     }
     if (state.onlyWithSalary && !(job.salary && job.salary.trim())) {
       return false;
+    }
+    if (state.onlyNewSinceVisit) {
+      const isNew = window.AppSavedSearches
+        ? window.AppSavedSearches.isJobNew(job, state.newCutoffTs)
+        : Boolean(job.publishedTs && state.newCutoffTs && job.publishedTs > state.newCutoffTs);
+      if (!isNew) return false;
     }
     if (state.maxAgeDays > 0) {
       const nowSec = Math.floor(Date.now() / 1000);
@@ -1705,10 +1729,29 @@
     if (dom.wrapVnFriendly) dom.wrapVnFriendly.hidden = !isLive || isKanban;
     if (dom.wrapHideUsAuth) dom.wrapHideUsAuth.hidden = !isLive || isKanban;
     if (dom.wrapHasSalary) dom.wrapHasSalary.hidden = !isLive || isKanban;
+    if (dom.wrapOnlyNew) dom.wrapOnlyNew.hidden = !isLive || isKanban;
     if (dom.wrapAgeFilter) dom.wrapAgeFilter.hidden = !isLive || isKanban;
     if (dom.filterVnFriendly) dom.filterVnFriendly.checked = state.vnFriendly;
     if (dom.filterHideUsAuth) dom.filterHideUsAuth.checked = state.hideUsAuth;
     if (dom.filterHasSalary) dom.filterHasSalary.checked = state.onlyWithSalary;
+    if (dom.filterOnlyNew) dom.filterOnlyNew.checked = state.onlyNewSinceVisit;
+    if (dom.newJobsCountBadge && isLive) {
+      const newCount = (state.liveData?.jobs || []).filter((j) =>
+        window.AppSavedSearches
+          ? window.AppSavedSearches.isJobNew(j, state.newCutoffTs)
+          : Boolean(j.publishedTs && state.newCutoffTs && j.publishedTs > state.newCutoffTs)
+      ).length;
+      dom.newJobsCountBadge.textContent = String(newCount);
+      dom.newJobsCountBadge.hidden = newCount === 0;
+    }
+    if (dom.saveSearchBtn) {
+      const canSave =
+        isLive &&
+        !isKanban &&
+        Boolean(window.AppSavedSearches && window.AppSavedSearches.hasActiveLiveCriteria(state));
+      dom.saveSearchBtn.hidden = !canSave;
+    }
+    renderSavedSearchesBar(isLive && !isKanban);
     if (dom.filterAgeSelect) dom.filterAgeSelect.value = String(state.maxAgeDays);
 
     dom.wrapHideDead.hidden = isLive || isKanban;
@@ -1763,6 +1806,7 @@
       if (state.vnFriendly) pills.push({ label: "Phù hợp từ VN", type: "vnFriendly" });
       if (state.hideUsAuth) pills.push({ label: "Ẩn US Work Auth", type: "hideUsAuth" });
       if (state.onlyWithSalary) pills.push({ label: "Có công khai lương", type: "onlyWithSalary" });
+      if (state.onlyNewSinceVisit) pills.push({ label: "Tin mới từ lần xem trước", type: "onlyNewSinceVisit" });
       if (state.maxAgeDays > 0) {
         const ageLabels = { 1: "24 giờ qua", 7: "7 ngày qua", 30: "30 ngày qua" };
         pills.push({ label: `Đăng: ${ageLabels[state.maxAgeDays] || `${state.maxAgeDays} ngày`}`, type: "maxAgeDays" });
@@ -1811,6 +1855,27 @@
     dom.sortSelect.value = state.sort;
     dom.searchClearBtn.hidden = state.query.length === 0;
     dom.searchKbd.hidden = state.query.length > 0;
+  }
+
+  function renderSavedSearchesBar(visible) {
+    if (!dom.savedSearchesBar || !dom.savedSearchesList) return;
+    const list = state.savedSearches || [];
+    if (!visible || list.length === 0) {
+      dom.savedSearchesBar.hidden = true;
+      dom.savedSearchesList.innerHTML = "";
+      return;
+    }
+    dom.savedSearchesBar.hidden = false;
+    dom.savedSearchesList.innerHTML = list
+      .map(
+        (entry) => `
+        <span class="saved-search-chip">
+          <button type="button" class="saved-search-apply" data-saved-search-apply="${escapeHtml(entry.id)}" title="Áp dụng bộ lọc đã lưu">${escapeHtml(entry.label)}</button>
+          <button type="button" class="saved-search-remove" data-saved-search-remove="${escapeHtml(entry.id)}" aria-label="Xóa bộ lọc ${escapeHtml(entry.label)}" title="Xóa bộ lọc này">×</button>
+        </span>
+      `
+      )
+      .join("");
   }
 
   function renderStatusBadgeHtml(savedEntry) {
@@ -2181,6 +2246,17 @@
         const safeUrl = sanitizeHttpUrl(item.url) || "#";
         const visited = state.visitedSet.has(item.id);
         const visitedBadge = visited ? `<span class="visited-tag">Đã xem</span>` : "";
+        const isNewJob =
+          isLive &&
+          !visited &&
+          (window.AppSavedSearches
+            ? window.AppSavedSearches.isJobNew(item, state.newCutoffTs)
+            : Boolean(item.publishedTs && state.newCutoffTs && item.publishedTs > state.newCutoffTs));
+        const newBadge = isNewJob ? `<span class="badge badge-new" title="Tin mới đăng gần đây">Mới</span>` : "";
+        const verifiedBadge =
+          isLive && (window.AppTrust ? window.AppTrust.isVerifiedAtsItem(item) : item.trustTier === "verified_ats")
+            ? `<span class="badge badge-verified" title="Link trực tiếp tới cổng tuyển dụng chính hãng (ATS)">ATS ✓</span>`
+            : "";
         const workAuthBadge =
           isLive && item.workAuth
             ? `<span class="badge badge-workauth" title="Lưu ý yêu cầu giấy phép lao động">${escapeHtml(item.workAuth)}</span>`
@@ -2188,7 +2264,7 @@
 
         if (!isGrid) {
           const leftBadge = isLive
-            ? `${renderLevelBadgeHtml(item.level)} ${workAuthBadge} ${statusBadge} ${visitedBadge}`
+            ? `${renderLevelBadgeHtml(item.level)} ${newBadge} ${verifiedBadge} ${workAuthBadge} ${statusBadge} ${visitedBadge}`
             : `<span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span> ${renderLinkHealthInline(item)} ${statusBadge} ${visitedBadge}`;
           const subLine = isLive
             ? `${escapeHtml(item.company)} • ${item.roleFocus ? `${escapeHtml(item.roleFocus)} · ` : ""}${escapeHtml(item.source)} • ${escapeHtml(item.location)}${item.publishedTs ? ` • ${escapeHtml(formatRelativeTime(item.publishedTs))}` : ""}`
@@ -2226,6 +2302,8 @@
         const topBadges = isLive
           ? `
             ${renderLevelBadgeHtml(item.level)}
+            ${newBadge}
+            ${verifiedBadge}
             <span class="card-source-meta">
               ${item.roleFocus ? `<span class="${item.roleFocus === "Fullstack" ? "role-highlight" : ""}">${escapeHtml(item.roleFocus)}</span><span aria-hidden="true">·</span>` : ""}
               <span>${escapeHtml(item.source)}</span>
@@ -2449,10 +2527,13 @@
 
   /* -------- Modal & Export -------- */
 
-  function buildIssueReportUrl(item) {
-    const title = encodeURIComponent(`[Dead Link / Issue] ${item.title}`);
+  function buildIssueReportUrl(item, kind) {
+    if (window.AppTrust && typeof window.AppTrust.buildSuspiciousReportUrl === "function") {
+      return window.AppTrust.buildSuspiciousReportUrl(DEFAULT_REPO_URL, item, kind);
+    }
+    const title = encodeURIComponent(`[Báo lỗi / Đáng ngờ] ${item.title}`);
     const body = encodeURIComponent(
-      `- **Mục:** ${item.title}\n- **URL:** ${item.url}\n- **Mô tả vấn đề:** Link không truy cập được / thông tin hết hạn.`
+      `- **Mục:** ${item.title}\n- **URL:** ${item.url}\n- **Mô tả vấn đề:** Link không truy cập được / tin đáng ngờ.`
     );
     return `${DEFAULT_REPO_URL}/issues/new?title=${title}&body=${body}`;
   }
@@ -2730,6 +2811,19 @@
       .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
       .join("");
 
+    if (dom.modalTrustBanner && window.AppTrust) {
+      const trust = window.AppTrust.getTrustSummary(item, kind);
+      dom.modalTrustBanner.className = `trust-banner is-${trust.tier}`;
+      dom.modalTrustBanner.innerHTML = `
+        <div class="trust-banner-head">
+          <span class="trust-banner-badge">${escapeHtml(trust.badge)}</span>
+          <span>${escapeHtml(trust.label)}</span>
+        </div>
+        <p class="trust-safety-tip">An toàn ứng tuyển: Không bao giờ đóng phí phỏng vấn, chuyển tiền đặt cọc hay cung cấp OTP / mật khẩu ngân hàng.</p>
+      `;
+      dom.modalTrustBanner.hidden = false;
+    }
+
     renderModalStagePills(currentStage);
     const snap = savedEntry?.snapshot || {};
     if (dom.modalAppliedDate) dom.modalAppliedDate.value = sanitizeDateInput(snap.appliedAt);
@@ -2768,7 +2862,7 @@
     dom.modalOpenLink.href = safeUrl || "#";
     dom.modalOpenLink.hidden = !safeUrl;
     dom.modalCopyBtn.hidden = !safeUrl;
-    dom.modalReportLink.href = safeUrl ? buildIssueReportUrl(item) : "#";
+    dom.modalReportLink.href = safeUrl ? buildIssueReportUrl(item, kind) : "#";
     dom.modalReportLink.hidden = !safeUrl || kind === "custom";
 
     dom.detailModal.hidden = false;
@@ -3233,147 +3327,20 @@
 
   function renderInsightsModal() {
     if (!dom.insightsBody) return;
-    const jobs = state.liveData?.jobs || [];
-    const total = jobs.length;
-    if (total === 0) {
-      dom.insightsBody.innerHTML = `<div class="resources-loading-state">Chưa có dữ liệu Live Jobs để phân tích.</div>`;
+    if (window.AppInsightsView && typeof window.AppInsightsView.renderInsightsHtml === "function") {
+      const rendered = window.AppInsightsView.renderInsightsHtml(state.liveData, {
+        escapeHtml,
+        sanitizeHttpUrl,
+        formatRelativeTime,
+        formatUpdatedTime,
+      });
+      if (dom.insightsSubtitle && rendered.subtitle) {
+        dom.insightsSubtitle.textContent = rendered.subtitle;
+      }
+      dom.insightsBody.innerHTML = rendered.html;
       return;
     }
-
-    const internJrCount = jobs.filter((j) => j.level === "Intern" || j.level === "Junior").length;
-    const vnFriendlyCount = jobs.filter(
-      (j) =>
-        (j.region === "Vietnam" ||
-          j.region === "Worldwide" ||
-          j.region === "APAC" ||
-          (j.tags || []).includes("Vietnam")) &&
-        !j.workAuth
-    ).length;
-    const salaryCount = jobs.filter((j) => Boolean(j.salary && j.salary.trim())).length;
-    const hiringNews = Array.isArray(state.liveData?.hiringNews) ? state.liveData.hiringNews : [];
-
-    const skipTags = new Set(["Intern", "Junior", "Worldwide", "APAC", "Vietnam"]);
-    const techCounts = {};
-    const roleCounts = {};
-    const regionCounts = {};
-    const levelCounts = {};
-
-    for (const j of jobs) {
-      roleCounts[j.roleFocus || "Software/Other"] = (roleCounts[j.roleFocus || "Software/Other"] || 0) + 1;
-      regionCounts[j.region || "Other"] = (regionCounts[j.region || "Other"] || 0) + 1;
-      levelCounts[j.level || "All Levels"] = (levelCounts[j.level || "All Levels"] || 0) + 1;
-      for (const t of j.tags || []) {
-        if (!skipTags.has(t)) {
-          techCounts[t] = (techCounts[t] || 0) + 1;
-        }
-      }
-    }
-
-    const sortEntries = (obj, limit) =>
-      Object.entries(obj)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, limit);
-
-    const renderBars = (entries, opts) => {
-      const maxVal = entries.length > 0 ? entries[0][1] : 1;
-      return entries
-        .map(([label, count]) => {
-          const pctWidth = Math.max(6, Math.round((count / maxVal) * 100));
-          const pctTotal = Math.round((count / total) * 100);
-          const barCls = opts.color ? ` is-${opts.color}` : "";
-          const inner = `
-            <div class="insight-bar-meta">
-              <span class="insight-bar-label">${escapeHtml(label)}</span>
-              <span class="insight-bar-val">${count} (${pctTotal}%)</span>
-            </div>
-            <div class="insight-bar-track"><div class="insight-bar-fill${barCls}" style="width:${pctWidth}%"></div></div>
-          `;
-          if (opts.dataAttr) {
-            return `<button type="button" class="insight-bar-row" ${opts.dataAttr}="${escapeHtml(label)}" title="Bấm để lọc theo ${escapeHtml(label)}">${inner}</button>`;
-          }
-          return `<div class="insight-bar-row">${inner}</div>`;
-        })
-        .join("");
-    };
-
-    if (dom.insightsSubtitle) {
-      const updated = state.liveData?.fetchedAt ? formatUpdatedTime(state.liveData.fetchedAt) : "";
-      const newsText = hiringNews.length > 0 ? ` và ${hiringNews.length} bản tin tuyển dụng` : "";
-      dom.insightsSubtitle.textContent = `Tổng hợp từ ${total} tin Tech đang mở${newsText}${updated ? ` (cập nhật ${updated})` : ""} — bấm vào thanh để lọc ngay`;
-    }
-
-    const newsCategoryClass = (cat) => {
-      if (cat === "Thị trường VN") return "is-vn";
-      if (cat === "SEA / APAC") return "is-apac";
-      if (cat === "Kinh nghiệm & Career") return "is-career";
-      return "is-global";
-    };
-
-    const newsSectionHtml =
-      hiringNews.length > 0
-        ? `
-      <section class="insights-news-section" aria-label="Bản tin thị trường tuyển dụng IT">
-        <div class="insights-news-header">
-          <div>
-            <h3>Bản tin Thị trường Tuyển dụng (${hiringNews.length})</h3>
-            <p class="insights-news-sub">Tổng hợp tự động từ ITviec Blog, Tech in Asia, Dev.to &amp; Hacker News</p>
-          </div>
-        </div>
-        <div class="insights-news-grid">
-          ${hiringNews
-            .map((item) => {
-              const safeUrl = sanitizeHttpUrl(item.url);
-              if (!safeUrl) return "";
-              const relTime = item.publishedTs ? formatRelativeTime(item.publishedTs) : "";
-              return `
-                <a class="news-card" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
-                  <div class="news-card-meta">
-                    <span class="news-cat-badge ${newsCategoryClass(item.category)}">${escapeHtml(item.category || "Tin tức")}</span>
-                    <span class="news-source">${escapeHtml(item.source || "")}${relTime ? ` • ${escapeHtml(relTime)}` : ""}</span>
-                  </div>
-                  <h4 class="news-card-title">${escapeHtml(item.title || "")}</h4>
-                  ${item.summary ? `<p class="news-card-summary">${escapeHtml(item.summary)}</p>` : ""}
-                </a>
-              `;
-            })
-            .join("")}
-        </div>
-      </section>
-    `
-        : "";
-
-    dom.insightsBody.innerHTML = `
-      <div class="insights-kpi-row">
-        <div class="insight-kpi"><strong>${total}</strong><span>Tổng tin Tech đang mở</span></div>
-        <div class="insight-kpi"><strong>${internJrCount} (${Math.round((internJrCount / total) * 100)}%)</strong><span>Intern &amp; Junior</span></div>
-        <div class="insight-kpi"><strong>${vnFriendlyCount}</strong><span>Phù hợp từ VN (VN/APAC/WW)</span></div>
-        <div class="insight-kpi"><strong>${salaryCount} (${Math.round((salaryCount / total) * 100)}%)</strong><span>Công khai mức lương</span></div>
-      </div>
-
-      <div class="insights-grid">
-        <section class="insight-card">
-          <h3>Top Tech Stack được tuyển nhiều</h3>
-          <div class="insight-bar-list">${renderBars(sortEntries(techCounts, 8), { dataAttr: "data-insight-tag", color: "" })}</div>
-        </section>
-
-        <section class="insight-card">
-          <h3>Mảng công việc (Role Focus)</h3>
-          <div class="insight-bar-list">${renderBars(sortEntries(roleCounts, 8), { dataAttr: "data-insight-role", color: "purple" })}</div>
-        </section>
-
-        <section class="insight-card">
-          <h3>Phân bố Khu vực (Region)</h3>
-          <div class="insight-bar-list">${renderBars(sortEntries(regionCounts, 6), { dataAttr: "data-insight-region", color: "green" })}</div>
-        </section>
-
-        <section class="insight-card">
-          <h3>Phân bố Cấp bậc (Level)</h3>
-          <div class="insight-bar-list">${renderBars(sortEntries(levelCounts, 5), { dataAttr: "", color: "amber" })}</div>
-        </section>
-      </div>
-
-      ${newsSectionHtml}
-    `;
+    dom.insightsBody.innerHTML = `<div class="resources-loading-state">Chưa có dữ liệu Live Jobs để phân tích.</div>`;
   }
 
   function openInsightsModal() {
@@ -3474,6 +3441,7 @@
       state.vnFriendly = false;
       state.hideUsAuth = false;
       state.onlyWithSalary = false;
+      state.onlyNewSinceVisit = false;
       state.maxAgeDays = 0;
       state.sort = "newest";
     } else {
@@ -3731,6 +3699,63 @@
       });
     }
 
+    if (dom.filterOnlyNew) {
+      dom.filterOnlyNew.addEventListener("change", () => {
+        state.onlyNewSinceVisit = dom.filterOnlyNew.checked;
+        state.limit = PAGE_SIZE;
+        renderAll();
+      });
+    }
+
+    if (dom.saveSearchBtn) {
+      dom.saveSearchBtn.addEventListener("click", () => {
+        if (!window.AppSavedSearches) return;
+        const presetMap = Object.fromEntries(LIVE_PRESETS.map((p) => [p.id, p.label]));
+        const res = window.AppSavedSearches.saveSearchFromState(state, "", presetMap);
+        state.savedSearches = res.list || [];
+        if (res.ok) {
+          showToast(`Đã lưu bộ lọc: ${res.entry.label}`);
+        } else if (res.reason === "duplicate") {
+          showToast(`Bộ lọc này đã có sẵn (${res.entry.label})`);
+        }
+        renderSavedSearchesBar(state.tab === "live" && state.view !== "kanban");
+      });
+    }
+
+    if (dom.savedSearchesList) {
+      dom.savedSearchesList.addEventListener("click", (e) => {
+        const rmBtn = e.target.closest("[data-saved-search-remove]");
+        if (rmBtn && window.AppSavedSearches) {
+          state.savedSearches = window.AppSavedSearches.deleteSavedSearch(rmBtn.dataset.savedSearchRemove);
+          showToast("Đã xóa bộ lọc đã lưu");
+          renderSavedSearchesBar(state.tab === "live" && state.view !== "kanban");
+          return;
+        }
+        const applyBtn = e.target.closest("[data-saved-search-apply]");
+        if (applyBtn) {
+          const entry = (state.savedSearches || []).find((x) => x.id === applyBtn.dataset.savedSearchApply);
+          if (!entry) return;
+          exitKanbanIfNeeded();
+          state.tab = "live";
+          const f = entry.filters || {};
+          state.query = f.query || "";
+          if (dom.searchInput) dom.searchInput.value = state.query;
+          state.livePreset = f.livePreset || "all";
+          state.liveSource = f.liveSource || null;
+          state.liveRole = f.liveRole || null;
+          state.vnFriendly = Boolean(f.vnFriendly);
+          state.hideUsAuth = Boolean(f.hideUsAuth);
+          state.onlyWithSalary = Boolean(f.onlyWithSalary);
+          state.onlyNewSinceVisit = Boolean(f.onlyNewSinceVisit);
+          state.maxAgeDays = Number(f.maxAgeDays) || 0;
+          state.tags = Array.isArray(f.tags) ? [...f.tags] : [];
+          state.limit = PAGE_SIZE;
+          renderAll();
+          showToast(`Đang áp dụng: ${entry.label}`);
+        }
+      });
+    }
+
     if (dom.filterAgeSelect) {
       dom.filterAgeSelect.addEventListener("change", () => {
         state.maxAgeDays = Number(dom.filterAgeSelect.value || "0") || 0;
@@ -3842,6 +3867,7 @@
       else if (type === "vnFriendly") state.vnFriendly = false;
       else if (type === "hideUsAuth") state.hideUsAuth = false;
       else if (type === "onlyWithSalary") state.onlyWithSalary = false;
+      else if (type === "onlyNewSinceVisit") state.onlyNewSinceVisit = false;
       else if (type === "maxAgeDays") state.maxAgeDays = 0;
       else if (type === "unhideAll") {
         clearHiddenItems();
@@ -4679,6 +4705,11 @@
   async function init() {
     cacheDom();
     loadPreferences();
+    if (window.AppSavedSearches) {
+      const tracker = window.AppSavedSearches.initLastVisitTracker();
+      state.newCutoffTs = tracker.newCutoffTs;
+      state.savedSearches = window.AppSavedSearches.loadSavedSearches();
+    }
     readStateFromUrl();
 
     state.liveData = await loadLiveDataset();

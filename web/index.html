@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google.com https://*.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
+  >
   <title>Remote &amp; Intern Finder — Fullstack Edition</title>
   <meta name="description" content="Cổng tìm kiếm việc làm Remote, Thực tập IT (Intern/Junior) cập nhật tự động và kho tài nguyên Awesome Remote Job.">
   <meta name="theme-color" content="#22272e">
@@ -372,6 +377,12 @@
             <span>Có lương</span>
           </label>
 
+          <label id="wrap-only-new" class="checkbox-control" for="filter-only-new" title="Chỉ hiện các tin vừa đăng kể từ lần ghé trước (hoặc 24 giờ qua)">
+            <input id="filter-only-new" type="checkbox">
+            <span>Tin mới</span>
+            <span id="new-jobs-count-badge" class="count-pill" hidden>0</span>
+          </label>
+
           <div id="wrap-age-filter" class="select-wrap">
             <label class="sr-only" for="filter-age-select">Lọc theo thời gian đăng</label>
             <select id="filter-age-select" class="select-control">
@@ -456,6 +467,19 @@
           </div>
 
           <button
+            id="save-search-btn"
+            class="btn btn-outline btn-sm"
+            type="button"
+            title="Lưu tổ hợp bộ lọc hiện tại để mở lại bằng 1 cú bấm"
+            hidden
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="btn-label">Lưu lọc</span>
+          </button>
+
+          <button
             id="share-filter-btn"
             class="btn btn-outline btn-sm"
             type="button"
@@ -471,6 +495,12 @@
             <span class="btn-label">Chia sẻ lọc</span>
           </button>
         </div>
+      </section>
+
+      <!-- Saved Searches Strip -->
+      <section id="saved-searches-bar" class="saved-searches-bar" aria-label="Bộ lọc đã lưu" hidden>
+        <span class="saved-searches-label">Bộ lọc đã lưu:</span>
+        <div id="saved-searches-list" class="saved-searches-list"></div>
       </section>
 
       <!-- Saved management bar -->
@@ -595,9 +625,9 @@
             <span>Cài làm App</span>
           </button>
         </div>
-        <div id="footer-meta-text" class="footer-meta">Remote &amp; Intern Finder — Tự động cập nhật 07:00 sáng mỗi ngày</div>
+        <div id="footer-meta-text" class="footer-meta">Remote &amp; Intern Finder — Tự động cập nhật 07:00 &amp; 19:00 mỗi ngày</div>
         <div class="footer-trust-row">
-          <span>Miễn phí · Không quảng cáo · Không cookie theo dõi · Dữ liệu Kanban bảo vệ bằng RLS</span>
+          <span>Miễn phí · Không quảng cáo · Chống scam &amp; chỉ lọc HTTPS · Dữ liệu Kanban bảo vệ bằng RLS</span>
           <button id="shortcuts-open-btn" class="link-btn" type="button">Phím tắt (?)</button>
         </div>
       </footer>
@@ -635,6 +665,7 @@
         <div id="modal-meta-row" class="modal-meta-row" hidden></div>
         <p id="modal-description" class="modal-description"></p>
         <div id="modal-tags" class="card-tags"></div>
+        <div id="modal-trust-banner" class="trust-banner" hidden></div>
 
         <div class="modal-divider"></div>
 
@@ -719,7 +750,7 @@
           <button id="modal-bookmark-btn" class="btn btn-outline btn-sm" type="button">Lưu mục này</button>
           <button id="modal-hide-btn" class="btn btn-ghost btn-sm" type="button">Ẩn tin</button>
           <button id="modal-copy-btn" class="btn btn-ghost btn-sm" type="button">Sao chép URL</button>
-          <a id="modal-report-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Báo lỗi link</a>
+          <a id="modal-report-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Báo tin đáng ngờ / hỏng</a>
         </div>
         <div class="modal-footer-right">
           <a id="modal-open-link" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">
@@ -1017,6 +1048,9 @@
   <script defer src="live_jobs.js"></script>
   <script defer src="supabase_config.js"></script>
   <script defer src="cloud_sync.js"></script>
+  <script defer src="modules/trust_utils.js"></script>
+  <script defer src="modules/saved_searches.js"></script>
+  <script defer src="modules/insights_view.js"></script>
   <script defer src="app.js"></script>
 </body>
 </html>

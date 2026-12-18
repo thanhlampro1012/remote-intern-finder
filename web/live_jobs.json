@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-18T10:01:31+00:00",
-  "totalJobs": 404,
+  "fetchedAt": "2026-12-18T10:15:22+00:00",
+  "totalJobs": 422,
   "sourceStatus": [
     {
       "name": "Vietnam/APAC ATS",
-      "count": 74,
+      "count": 95,
       "error": null
     },
     {
@@ -61,7 +61,7 @@
   "sources": [
     {
       "name": "Vietnam/APAC ATS",
-      "count": 69
+      "count": 88
     },
     {
       "name": "Jobicy",
@@ -93,7 +93,7 @@
     },
     {
       "name": "Himalayas",
-      "count": 18
+      "count": 17
     },
     {
       "name": "Arbeitnow",
@@ -107,15 +107,15 @@
   "roles": [
     {
       "name": "Software/Other",
-      "count": 174
+      "count": 184
     },
     {
       "name": "AI/ML/Data",
-      "count": 69
+      "count": 74
     },
     {
       "name": "Fullstack",
-      "count": 56
+      "count": 57
     },
     {
       "name": "Backend",
@@ -123,11 +123,11 @@
     },
     {
       "name": "QA/Security",
-      "count": 28
+      "count": 29
     },
     {
       "name": "DevOps/Cloud",
-      "count": 18
+      "count": 20
     },
     {
       "name": "Frontend",
@@ -135,7 +135,7 @@
     },
     {
       "name": "Mobile",
-      "count": 7
+      "count": 6
     },
     {
       "name": "Design/Product",
@@ -144,18 +144,18 @@
   ],
   "levels": {
     "Mid": 5,
-    "Senior": 186,
-    "All Levels": 92,
-    "Intern": 62,
-    "Junior": 59
+    "Senior": 194,
+    "All Levels": 100,
+    "Intern": 63,
+    "Junior": 60
   },
   "regions": {
-    "Europe/UK": 58,
+    "Europe/UK": 57,
     "US/NA": 152,
     "Worldwide": 50,
     "LATAM": 13,
-    "APAC": 71,
-    "Vietnam": 37,
+    "APAC": 65,
+    "Vietnam": 62,
     "Other": 23
   },
   "availableTags": [
@@ -199,6 +199,7 @@
       "publishedTs": 1797586179,
       "description": "What you will do • Sort, prioritize, track, and route issues/tickets.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-4fb0942f9eea",
       "order": 1
     },
@@ -219,6 +220,7 @@
       "publishedTs": 1797586176,
       "description": "Shape the future of defense with MANTECH! Join a team dedicated to safeguarding our nation through advanced tech and innovative solutions.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-8358af7e40b9",
       "order": 2
     },
@@ -242,6 +244,7 @@
         "JavaScript/TS",
         "Node.js"
       ],
+      "trustTier": "curated_board",
       "id": "live-4fe7585ec4d8",
       "order": 3
     },
@@ -264,6 +267,7 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-5047bfef4086",
       "order": 4
     },
@@ -286,6 +290,7 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-3c7cc5359999",
       "order": 5
     },
@@ -308,6 +313,7 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-15a751a3a275",
       "order": 6
     },
@@ -331,6 +337,7 @@
         "Fullstack",
         "Ruby/Rails"
       ],
+      "trustTier": "curated_board",
       "id": "live-de15e349563f",
       "order": 7
     },
@@ -353,6 +360,7 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-1f3445c5c081",
       "order": 8
     },
@@ -373,6 +381,7 @@
       "publishedTs": 1797585571,
       "description": "Your job Indeed is the world's largest marketplace for jobs, with a unique dataset spanning jobs, resumes, applications, and outcomes.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-66e2e5f685a7",
       "order": 9
     },
@@ -393,6 +402,7 @@
       "publishedTs": 1797585480,
       "description": "Job Title: Technical Leader II - Seismic Risk Engineering Location: Remote/Home Based Job Summary and Description: Technical Leader II - Seismic Risk Engineering Location Remote / Home-Based / Office Position Summary EPRI seeks an…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-98823906c9f9",
       "order": 10
     },
@@ -413,6 +423,7 @@
       "publishedTs": 1797585231,
       "description": "At Stearns Bank, we’re helping people, entrepreneurs, small businesses, and local communities nationwide reach their full financial potential.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1f79a28245a8",
       "order": 11
     },
@@ -433,6 +444,7 @@
       "publishedTs": 1797585021,
       "description": "Job Summary We're opening eyes, hearts and minds to the impact that a pharmacy team can have in changing lives.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-5ade35fa549c",
       "order": 12
     },
@@ -455,6 +467,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-f918eaef63bd",
       "order": 13
     },
@@ -475,30 +488,9 @@
       "publishedTs": 1797584591,
       "description": "The Opportunity We are looking for a hands-on Salesforce Technical Architect to design and deliver scalable Salesforce solutions.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-a0b47d165f5a",
       "order": 14
-    },
-    {
-      "source": "Himalayas",
-      "title": "SEMI SENIOR - Data Analyst",
-      "company": "Cívica",
-      "url": "https://himalayas.app/companies/civica-soft/jobs/semi-senior-data-analyst?utm_source=api",
-      "domain": "himalayas.app",
-      "location": "Spain",
-      "region": "Europe/UK",
-      "level": "Senior",
-      "roleFocus": "AI/ML/Data",
-      "employmentType": "Full Time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-18T09:02:28+00:00",
-      "publishedTs": 1797584548,
-      "description": "Somos Cívica Corría el año 2008. El WhatsApp no existía, los datos vivían en Excel y las nubes estaban solo en el cielo.",
-      "tags": [
-        "AI/ML/Data"
-      ],
-      "id": "live-54b1db1ecf6a",
-      "order": 15
     },
     {
       "source": "Himalayas",
@@ -517,8 +509,9 @@
       "publishedTs": 1797584522,
       "description": "RESPONSIBILITIES: As a Product Manager for Social Housing at MRI Software, LLC.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-6c67cb843f12",
-      "order": 16
+      "order": 15
     },
     {
       "source": "Himalayas",
@@ -539,8 +532,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-5784c013976d",
-      "order": 17
+      "order": 16
     },
     {
       "source": "Himalayas",
@@ -559,8 +553,9 @@
       "publishedTs": 1797584266,
       "description": "Project – the aim you’ll have Join Software Mind's new managed-service team providing L3 engineering support for ServiceNow's HR Service Delivery product.",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-6cf2eb16f4bf",
-      "order": 18
+      "order": 17
     },
     {
       "source": "Remote-First ATS",
@@ -581,8 +576,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-4beedf1dfff4",
-      "order": 19
+      "order": 18
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -604,8 +600,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-68a3457f7769",
-      "order": 20
+      "order": 19
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -626,8 +623,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3a8bdec3d520",
-      "order": 21
+      "order": 20
     },
     {
       "source": "Arbeitnow",
@@ -648,8 +646,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-44d51b206d0a",
-      "order": 22
+      "order": 21
     },
     {
       "source": "Arbeitnow",
@@ -672,8 +671,9 @@
         "Python",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-236b7745f954",
-      "order": 23
+      "order": 22
     },
     {
       "source": "Arbeitnow",
@@ -696,8 +696,9 @@
         "Ruby/Rails",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-b44cab719629",
-      "order": 24
+      "order": 23
     },
     {
       "source": "Arbeitnow",
@@ -718,8 +719,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-336a3e28834a",
-      "order": 25
+      "order": 24
     },
     {
       "source": "Arbeitnow",
@@ -738,8 +740,9 @@
       "publishedTs": 1797576929,
       "description": "<div class=\"content-intro\"><p>Grafana Labs is the company behind Grafana Cloud, the fully managed observability platform trusted by more than 10,000 organizations to ensure reliability, resolve incidents faster, and optimize telemetry at…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-0c9235651941",
-      "order": 26
+      "order": 25
     },
     {
       "source": "Arbeitnow",
@@ -758,8 +761,9 @@
       "publishedTs": 1797576929,
       "description": "<div class=\"content-intro\"><p>Grafana Labs is the company behind Grafana Cloud, the fully managed observability platform trusted by more than 10,000 organizations to ensure reliability, resolve incidents faster, and optimize telemetry at…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1075d91ace47",
-      "order": 27
+      "order": 26
     },
     {
       "source": "Arbeitnow",
@@ -780,8 +784,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-2d1d043a5c0c",
-      "order": 28
+      "order": 27
     },
     {
       "source": "Arbeitnow",
@@ -803,7 +808,32 @@
         "Fullstack",
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-34aea81385c6",
+      "order": 28
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "DevOps Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4760746005?gh_jid=4760746005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "DevOps/Cloud",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-18T06:50:01+00:00",
+      "publishedTs": 1797576601,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng DevOps/Cloud.",
+      "tags": [
+        "Vietnam",
+        "DevOps/Cloud"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-a017eaf1194e",
       "order": 29
     },
     {
@@ -826,6 +856,7 @@
         "APAC",
         "Mobile"
       ],
+      "trustTier": "verified_ats",
       "id": "live-52c0c6b38368",
       "order": 30
     },
@@ -849,6 +880,7 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-2b3a74d2be50",
       "order": 31
     },
@@ -871,6 +903,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-af7f54737b0b",
       "order": 32
     },
@@ -894,6 +927,7 @@
         "Intern",
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7134619afce4",
       "order": 33
     },
@@ -916,6 +950,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-8c04eb8e85a7",
       "order": 34
     },
@@ -936,6 +971,7 @@
       "publishedTs": 1797562136,
       "description": "Rapidly Growing Life Sciences Technology Company Ultima Genomics is a rapidly growing company that is developing ground-breaking genomics technologies. Our mission is to continuously drive the scale of genomic information to enable…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-7916a2743eb0",
       "order": 35
     },
@@ -958,6 +994,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-dbc9d2736a57",
       "order": 36
     },
@@ -980,6 +1017,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-33a229da698b",
       "order": 37
     },
@@ -1002,6 +1040,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-ef3efc40fb82",
       "order": 38
     },
@@ -1022,6 +1061,7 @@
       "publishedTs": 1797561088,
       "description": "Your wellbeing, our mission. Join a company shaping a healthier world. GET TO KNOW US At Wellhub we're revolutionizing workplace wellness. Our platform connects employees worldwide to the best partners for fitness, mindfulness, therapy…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-330dd3895986",
       "order": 39
     },
@@ -1045,6 +1085,7 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-36f63e360466",
       "order": 40
     },
@@ -1067,6 +1108,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-8ff63b2e66c4",
       "order": 41
     },
@@ -1089,6 +1131,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-0021f50a859c",
       "order": 42
     },
@@ -1109,6 +1152,7 @@
       "publishedTs": 1797561026,
       "description": "Reddit is a community of communities. It’s built on shared interests, passion, and trust, and is home to the most open and authentic conversations on the internet. Every day, Reddit users submit, vote, and comment on the topics they care…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-a56fa9f2303d",
       "order": 43
     },
@@ -1129,6 +1173,7 @@
       "publishedTs": 1797561021,
       "description": "The Position: We are seeking a proactive and highly skilled Senior Software Engineer to join our high-impact Lead Platform engineering team. This team designs and scales the mission-critical systems responsible for lead capture…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1a89c179b9db",
       "order": 44
     },
@@ -1151,6 +1196,7 @@
       "tags": [
         "JavaScript/TS"
       ],
+      "trustTier": "curated_board",
       "id": "live-b0f903c0320e",
       "order": 45
     },
@@ -1173,6 +1219,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-00fbe54df568",
       "order": 46
     },
@@ -1195,6 +1242,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-2df987844620",
       "order": 47
     },
@@ -1215,6 +1263,7 @@
       "publishedTs": 1797560945,
       "description": "Join the elite team at QDSS where our engineers are at the forefront of developing cutting-edge Aerospace, Defense, Space, and Medical Device products. Your work will make a real impact, contributing to the core of engineering solutions…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-d1f91dfdc66a",
       "order": 48
     },
@@ -1235,6 +1284,7 @@
       "publishedTs": 1797560944,
       "description": "מומחים במנועי חיפוש? מגיעים לתוצאות החיפוש הרצויות באמצעות מספר מילות מפתח בודדות? יש לכם הזדמנות להעמיד את הידע שלכם במבחן! חברת Welo Data מחפשת דוברי עברית מישראל למשרת Ads Quality Rater לאחד הפרויקטים של החברה.העבודה תתבצע בכלי מקוון…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-c94dd7a5f120",
       "order": 49
     },
@@ -1255,6 +1305,7 @@
       "publishedTs": 1797560936,
       "description": "We’re on a mission to make money work for everyone. We’re waving goodbye to the complicated and confusing ways of traditional banking. After starting as a prepaid card, our product offering has grown a lot in the last 10 years in the UK…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-f89e8d0c9b75",
       "order": 50
     },
@@ -1275,6 +1326,7 @@
       "publishedTs": 1797560922,
       "description": "About Toptal Toptal is a global network of top talent in business, design, and technology that enables companies to scale their teams, on-demand. With $200+ million in annual revenue and team members based around the globe, Toptal is the…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-e479b983f617",
       "order": 51
     },
@@ -1295,6 +1347,7 @@
       "publishedTs": 1797560905,
       "description": "Hi I’m Colin, Director of Engineering, Europe. How do you feel about software engineers writing product specs, making product decisions, and not breaking down projects into individual tickets? If that sounds exciting (even if a bit…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-0ce8f38dc8de",
       "order": 52
     },
@@ -1317,6 +1370,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-ad3b9bc9ba1a",
       "order": 53
     },
@@ -1337,6 +1391,7 @@
       "publishedTs": 1797560882,
       "description": "Meta is seeking a Software Engineer to join our engineering team. The ideal candidate will have industry experience working on a range of classification and optimization problems like payment fraud, click-through rate prediction…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-b5163d5f51dd",
       "order": 54
     },
@@ -1359,6 +1414,7 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-07222e31f836",
       "order": 55
     },
@@ -1381,6 +1437,7 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-1545768862be",
       "order": 56
     },
@@ -1401,6 +1458,7 @@
       "publishedTs": 1797544291,
       "description": "Senior Data Scientist - Research (m/f/x) Location: EU (Remote) Who You’ll Work For : At Makersite, we're pioneering the future of sustainable product development and digital collaboration. As a leading platform for product lifecycle…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-36c658b6f989",
       "order": 57
     },
@@ -1425,6 +1483,7 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-d89a2674ec16",
       "order": 58
     },
@@ -1448,6 +1507,7 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-10fa6cc81bdd",
       "order": 59
     },
@@ -1470,6 +1530,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-44fa74aa5f9b",
       "order": 60
     },
@@ -1492,6 +1553,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-9da8cd748955",
       "order": 61
     },
@@ -1515,6 +1577,7 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-54f1adee51d3",
       "order": 62
     },
@@ -1538,6 +1601,7 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-15f638332d67",
       "order": 63
     },
@@ -1560,6 +1624,7 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-dc9cd6bc41e7",
       "order": 64
     },
@@ -1582,6 +1647,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-779460047e96",
       "order": 65
     },
@@ -1604,6 +1670,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b20d30860e44",
       "order": 66
     },
@@ -1626,6 +1693,7 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-d4627e19037f",
       "order": 67
     },
@@ -1648,6 +1716,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-bc71c7452e26",
       "order": 68
     },
@@ -1671,6 +1740,7 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-6a8bb2d0943f",
       "order": 69
     },
@@ -1694,6 +1764,7 @@
         "Vietnam",
         "Mobile"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5f028cc23155",
       "order": 70
     },
@@ -1716,6 +1787,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-413db21c4343",
       "order": 71
     },
@@ -1738,6 +1810,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d39a5a8a9f04",
       "order": 72
     },
@@ -1760,6 +1833,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c8f057d149ae",
       "order": 73
     },
@@ -1782,6 +1856,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c56975f486fa",
       "order": 74
     },
@@ -1804,6 +1879,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-61fc2fbff279",
       "order": 75
     },
@@ -1826,6 +1902,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-312429bfd572",
       "order": 76
     },
@@ -1848,6 +1925,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-f88f4bf239b9",
       "order": 77
     },
@@ -1870,6 +1948,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-0e5b283cc9c9",
       "order": 78
     },
@@ -1893,6 +1972,7 @@
         "Vietnam",
         "Mobile"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c51c4910756a",
       "order": 79
     },
@@ -1915,6 +1995,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-aca14703a39c",
       "order": 80
     },
@@ -1937,6 +2018,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e9d3f55cb832",
       "order": 81
     },
@@ -1959,6 +2041,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-0db89792bd5f",
       "order": 82
     },
@@ -1981,6 +2064,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e0d0e8e8939d",
       "order": 83
     },
@@ -2005,6 +2089,7 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-cbf9df1d5d17",
       "order": 84
     },
@@ -2027,6 +2112,7 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c94ce8788563",
       "order": 85
     },
@@ -2050,6 +2136,7 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-6ccc9b56619c",
       "order": 86
     },
@@ -2072,6 +2159,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-605012856727",
       "order": 87
     },
@@ -2094,6 +2182,7 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3c6cdccfb86e",
       "order": 88
     },
@@ -2116,6 +2205,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-b6a49d5b5ee1",
       "order": 89
     },
@@ -2138,6 +2228,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-7eca70cfcc30",
       "order": 90
     },
@@ -2161,6 +2252,7 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-cb1fb2ce15ee",
       "order": 91
     },
@@ -2181,6 +2273,7 @@
       "publishedTs": 1797515738,
       "description": "Who we are Samsara (NYSE: IOT) is the pioneer of the Connected Operations™ Cloud, which is a platform that enables organizations that depend on physical operations to harness Internet of Things (IoT) data to develop actionable insights…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-6c245e9dcb2a",
       "order": 92
     },
@@ -2203,6 +2296,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-55aeec12087e",
       "order": 93
     },
@@ -2223,6 +2317,7 @@
       "publishedTs": 1797508122,
       "description": "About Felix Founded in 2019, Felix is a digital healthcare company that puts the patient in control of their own health and well-being. We’re passionate about building technology and beautiful customer experiences to make healthcare more…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-0f594be4717c",
       "order": 94
     },
@@ -2243,6 +2338,7 @@
       "publishedTs": 1797507969,
       "description": "1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-4bdf6375796a",
       "order": 95
     },
@@ -2263,6 +2359,7 @@
       "publishedTs": 1797507635,
       "description": "About the Role: We are seeking bilingual language specialists to evaluate machine-translated song lyrics. The focus is on assessing the quality and accuracy of translations from Spanish to Portuguese (BR). Project Details: Job Title…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-e37f5f963960",
       "order": 96
     },
@@ -2286,6 +2383,7 @@
         "AI/ML/Data",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-07c9c58da715",
       "order": 97
     },
@@ -2308,6 +2406,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-d1e291aa1406",
       "order": 98
     },
@@ -2328,6 +2427,7 @@
       "publishedTs": 1797507594,
       "description": "Newsweek is the global media organization that has earned audience time and trust for more than 90 years. Newsweek reaches 100 million people each month with thought-provoking news, opinion, images, graphics, and video delivered across a…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-cc6b8e590621",
       "order": 99
     },
@@ -2350,6 +2450,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-63b33fba774b",
       "order": 100
     },
@@ -2372,6 +2473,7 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-619e2ea23a44",
       "order": 101
     },
@@ -2392,6 +2494,7 @@
       "publishedTs": 1797505243,
       "description": "We're transforming the grocery industry At Instacart, we invite the world to share love through food because we believe everyone should have access to the food they love and more time to enjoy it together. Where others see a simple need…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1f0d77657457",
       "order": 102
     },
@@ -2414,6 +2517,7 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-f5db27d88a70",
       "order": 103
     },
@@ -2437,6 +2541,7 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-314e659e99ed",
       "order": 104
     },
@@ -2459,6 +2564,7 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-88ce19a0cec3",
       "order": 105
     },
@@ -2481,6 +2587,7 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-ed901079d0cd",
       "order": 106
     },
@@ -2501,6 +2608,7 @@
       "publishedTs": 1797502674,
       "description": "Hi there! Thanks for stopping by Are you actively looking for a new opportunity? Or just checking the market? Well... you might just be in the right place to join our team. We’re looking for a Senior Software Developer to join our…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-a33222defae4",
       "order": 107
     },
@@ -2521,6 +2629,7 @@
       "publishedTs": 1797502663,
       "description": "Hi there! Thanks for stopping by Are you actively looking for a new opportunity? Or just checking the market? Well… you might just be in the right place! Lightspeed Financial Services is looking for a Software Development Manager in North…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-516830970ec3",
       "order": 108
     },
@@ -2541,6 +2650,7 @@
       "publishedTs": 1797502594,
       "description": "BlackCloak’s mission is to protect corporate executives and high-profile individuals in their personal lives, mitigating risks to their families, companies, reputation, and finances. We defend our clients’ digital lives from hackers…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-574185424a62",
       "order": 109
     },
@@ -2564,6 +2674,7 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-152865293ecb",
       "order": 110
     },
@@ -2586,6 +2697,7 @@
       "tags": [
         "Java/Kotlin"
       ],
+      "trustTier": "curated_board",
       "id": "live-687734b84e7e",
       "order": 111
     },
@@ -2608,6 +2720,7 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-635c2c51dcb0",
       "order": 112
     },
@@ -2630,30 +2743,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-887153ff38cc",
       "order": 113
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Senior Software Engineer, Backend",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167600669",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Bangalore, India",
-      "region": "APAC",
-      "level": "Senior",
-      "roleFocus": "Backend",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-17T07:14:55+00:00",
-      "publishedTs": 1797491695,
-      "description": "Tuyển trực tiếp tại Grab (Bangalore, India) • Cấp bậc: Associate",
-      "tags": [
-        "APAC"
-      ],
-      "id": "live-bbb853805fd6",
-      "order": 114
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -2674,8 +2766,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-093cd89a4fb4",
-      "order": 115
+      "order": 114
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -2696,8 +2789,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8f2d639373fd",
-      "order": 116
+      "order": 115
     },
     {
       "source": "RemoteOK",
@@ -2718,30 +2812,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-b7200c4d4f3e",
-      "order": 117
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Country Platform Safety Manager, Thailand",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167592199",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Bangkok, Thailand",
-      "region": "APAC",
-      "level": "Senior",
-      "roleFocus": "Software/Other",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-17T05:21:53+00:00",
-      "publishedTs": 1797484913,
-      "description": "Tuyển trực tiếp tại Grab (Bangkok, Thailand) • Cấp bậc: Mid-Senior Level",
-      "tags": [
-        "APAC"
-      ],
-      "id": "live-4ead6a38430c",
-      "order": 118
+      "order": 116
     },
     {
       "source": "RemoteOK",
@@ -2762,8 +2835,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-a36b10218767",
-      "order": 119
+      "order": 117
     },
     {
       "source": "RemoteOK",
@@ -2784,8 +2858,9 @@
       "tags": [
         "React"
       ],
+      "trustTier": "curated_board",
       "id": "live-aebc1b05c08b",
-      "order": 120
+      "order": 118
     },
     {
       "source": "Jobicy",
@@ -2806,8 +2881,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-54f1f86f7662",
-      "order": 121
+      "order": 119
     },
     {
       "source": "Jobicy",
@@ -2829,30 +2905,9 @@
         "C#/.NET",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-9956388625a7",
-      "order": 122
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Lead Software Engineer, Streaming Data",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167585749",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Singapore, Singapore",
-      "region": "APAC",
-      "level": "Senior",
-      "roleFocus": "Software/Other",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-17T03:01:23+00:00",
-      "publishedTs": 1797476483,
-      "description": "Tuyển trực tiếp tại Grab (Singapore, Singapore) • Cấp bậc: Mid-Senior Level",
-      "tags": [
-        "APAC"
-      ],
-      "id": "live-1b5d84e64f2b",
-      "order": 123
+      "order": 120
     },
     {
       "source": "Jobicy",
@@ -2871,8 +2926,9 @@
       "publishedTs": 1797475564,
       "description": "At NerdWallet, we’re on a mission to bring clarity to all of life’s financial decisions and every great mission needs a team of exceptional Nerds. We’ve built an inclusive, flexible, and candid culture where you’re empowered to grow, take…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1e006ecac857",
-      "order": 124
+      "order": 121
     },
     {
       "source": "Jobicy",
@@ -2893,8 +2949,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-7ea67f266df4",
-      "order": 125
+      "order": 122
     },
     {
       "source": "Jobicy",
@@ -2916,8 +2973,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-f0204978f862",
-      "order": 126
+      "order": 123
     },
     {
       "source": "Jobicy",
@@ -2936,8 +2994,9 @@
       "publishedTs": 1797475443,
       "description": "At NerdWallet, we’re on a mission to bring clarity to all of life’s financial decisions and every great mission needs a team of exceptional Nerds. We’ve built an inclusive, flexible, and candid culture where you’re empowered to grow, take…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-37849eae2700",
-      "order": 127
+      "order": 124
     },
     {
       "source": "Jobicy",
@@ -2956,8 +3015,9 @@
       "publishedTs": 1797475394,
       "description": "Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and data loss by securely…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-4d8194c1607c",
-      "order": 128
+      "order": 125
     },
     {
       "source": "Jobicy",
@@ -2976,8 +3036,9 @@
       "publishedTs": 1797475383,
       "description": "Hey there! We’re Fever, the world’s leading tech platform for culture and live entertainment. Our mission? To democratize access to culture and entertainment. With our proprietary cutting-edge technology and data-driven approach, we’re…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-43151e7e1cb2",
-      "order": 129
+      "order": 126
     },
     {
       "source": "Jobicy",
@@ -2998,8 +3059,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-d8ef827f674f",
-      "order": 130
+      "order": 127
     },
     {
       "source": "Jobicy",
@@ -3018,8 +3080,9 @@
       "publishedTs": 1797475365,
       "description": "About Our Company: Headquartered in Denver, Colorado, Cologix is a leading North America network-neutral interconnection and hyperscale edge data center company. Our platform gives customers access to 45+ digital edge and Scalelogix℠…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-b0960fffd866",
-      "order": 131
+      "order": 128
     },
     {
       "source": "Jobicy",
@@ -3038,8 +3101,9 @@
       "publishedTs": 1797475363,
       "description": "Rush Street Interactive (NYSE: RSI) is a market leader in online casino and sports betting, currently operating real-money gaming with our brands: BetRivers.com, PlaySugarHouse.com, and RushBet.co. We’re building bridges between online…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-78a5f6f1dfa4",
-      "order": 132
+      "order": 129
     },
     {
       "source": "Jobicy",
@@ -3061,8 +3125,9 @@
         "Python",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-046612e0fbdb",
-      "order": 133
+      "order": 130
     },
     {
       "source": "Jobicy",
@@ -3081,8 +3146,9 @@
       "publishedTs": 1797475308,
       "description": "About the Role Our promotional features team is seeking a Senior Backend Engineer. This role is focused on developing and optimising promotional features for our gaming platforms, where performance, scalability, and cutting-edge solutions…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-195bef1a4c1a",
-      "order": 134
+      "order": 131
     },
     {
       "source": "Jobicy",
@@ -3101,8 +3167,9 @@
       "publishedTs": 1797475291,
       "description": "About the RoleWe’re looking for a Senior Software Engineer to join a newly forming team that will own one of the most specialised and business-critical domains in our technology landscape - Game Engine.This role sits at the intersection…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-43eaf24cbf27",
-      "order": 135
+      "order": 132
     },
     {
       "source": "Jobicy",
@@ -3124,8 +3191,9 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-78b2641714c6",
-      "order": 136
+      "order": 133
     },
     {
       "source": "Jobicy",
@@ -3144,8 +3212,9 @@
       "publishedTs": 1797475273,
       "description": "About Palmstreet: Palmstreet is the #1 live shopping platform for rare plants, handmade crafts, & unique goods. Founded in 2020 by Instagram and Apple veterans, Palmstreet began as a plant identification app and quickly evolved into a…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-5aee124cdd29",
-      "order": 137
+      "order": 134
     },
     {
       "source": "Jobicy",
@@ -3166,8 +3235,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-5cc4fb4ca795",
-      "order": 138
+      "order": 135
     },
     {
       "source": "Jobicy",
@@ -3186,8 +3256,9 @@
       "publishedTs": 1797475268,
       "description": "Job Title: Senior Integrations EngineerLocation Preference: 100% remote in LATAM with preference in Chile working EST Time Zone Duration: 1-Year Assignment with possibility of extensionNTT DATA is a team of more than 139,000 diverse…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-305b2661b5f0",
-      "order": 139
+      "order": 136
     },
     {
       "source": "Jobicy",
@@ -3208,8 +3279,32 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-3b5d17bca1f3",
-      "order": 140
+      "order": 137
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Software Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4586298005?gh_jid=4586298005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-17T02:27:26+00:00",
+      "publishedTs": 1797474446,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-ac93dcb594f9",
+      "order": 138
     },
     {
       "source": "SimplifyJobs",
@@ -3230,8 +3325,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-a59f7e4671e4",
-      "order": 141
+      "order": 139
     },
     {
       "source": "SimplifyNewGrad",
@@ -3252,8 +3348,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-2597502e0b3a",
-      "order": 142
+      "order": 140
     },
     {
       "source": "Remote-First ATS",
@@ -3274,8 +3371,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-ffb72434dfe9",
-      "order": 143
+      "order": 141
     },
     {
       "source": "Remote-First ATS",
@@ -3296,8 +3394,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8d51504b1905",
-      "order": 144
+      "order": 142
     },
     {
       "source": "Remote-First ATS",
@@ -3318,8 +3417,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-403ba5971f0e",
-      "order": 145
+      "order": 143
     },
     {
       "source": "SimplifyJobs",
@@ -3340,8 +3440,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-4ea6476fec88",
-      "order": 146
+      "order": 144
     },
     {
       "source": "SimplifyJobs",
@@ -3362,8 +3463,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-1df1d49b994a",
-      "order": 147
+      "order": 145
     },
     {
       "source": "SimplifyJobs",
@@ -3385,8 +3487,9 @@
         "Intern",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-f8642c9c4b02",
-      "order": 148
+      "order": 146
     },
     {
       "source": "SimplifyJobs",
@@ -3407,8 +3510,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-21c590305c1c",
-      "order": 149
+      "order": 147
     },
     {
       "source": "SimplifyNewGrad",
@@ -3429,8 +3533,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-442dbcfd069a",
-      "order": 150
+      "order": 148
     },
     {
       "source": "SimplifyNewGrad",
@@ -3452,8 +3557,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-790bc85f1c47",
-      "order": 151
+      "order": 149
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -3474,8 +3580,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-770c2c319762",
-      "order": 152
+      "order": 150
     },
     {
       "source": "SimplifyNewGrad",
@@ -3497,8 +3604,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-c813b593fb2c",
-      "order": 153
+      "order": 151
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -3520,8 +3628,9 @@
         "Fullstack",
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-a8ad801f72c9",
-      "order": 154
+      "order": 152
     },
     {
       "source": "SimplifyJobs",
@@ -3543,8 +3652,9 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e386971301fc",
-      "order": 155
+      "order": 153
     },
     {
       "source": "Jobicy",
@@ -3563,8 +3673,9 @@
       "publishedTs": 1797434612,
       "description": "1Password is growing. We’ve surpassed $500M in ARR and we’re continuing to accelerate, earning a spot on the Forbes Cloud 100 for four years in a row and teaming up with iconic partners like Oracle Red Bull Racing. About 1Password At…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-fafd1869f468",
-      "order": 156
+      "order": 154
     },
     {
       "source": "RemoteOK",
@@ -3585,8 +3696,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-4a1ba46d1942",
-      "order": 157
+      "order": 155
     },
     {
       "source": "RemoteOK",
@@ -3607,8 +3719,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-0db1786dd770",
-      "order": 158
+      "order": 156
     },
     {
       "source": "Jobicy",
@@ -3630,8 +3743,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-550acace3f80",
-      "order": 159
+      "order": 157
     },
     {
       "source": "Jobicy",
@@ -3653,8 +3767,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-f9a12d4d363d",
-      "order": 160
+      "order": 158
     },
     {
       "source": "Jobicy",
@@ -3676,8 +3791,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-8f7849454940",
-      "order": 161
+      "order": 159
     },
     {
       "source": "Jobicy",
@@ -3699,8 +3815,9 @@
         "Java/Kotlin",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-dbc76d4613d3",
-      "order": 162
+      "order": 160
     },
     {
       "source": "Jobicy",
@@ -3722,30 +3839,32 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-01ddf8ab2a3a",
-      "order": 163
+      "order": 161
     },
     {
       "source": "Vietnam/APAC ATS",
-      "title": "Senior Software Reliability Engineer (Business Ecosystem)",
+      "title": "Senior Software Engineer, Backend",
       "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167372650",
+      "url": "https://jobs.smartrecruiters.com/Grab/744000167375000",
       "domain": "jobs.smartrecruiters.com",
-      "location": "Petaling Jaya, Malaysia",
-      "region": "APAC",
+      "location": "HCMC, Vietnam",
+      "region": "Vietnam",
       "level": "Senior",
-      "roleFocus": "Software/Other",
+      "roleFocus": "Backend",
       "employmentType": "Full-time",
       "salary": "",
       "workAuth": "",
-      "publishedAt": "2026-12-16T07:59:49+00:00",
-      "publishedTs": 1797407989,
-      "description": "Tuyển trực tiếp tại Grab (Petaling Jaya, Malaysia) • Cấp bậc: Associate",
+      "publishedAt": "2026-12-16T08:15:40+00:00",
+      "publishedTs": 1797408940,
+      "description": "Tuyển trực tiếp tại Grab (HCMC, Vietnam) • Cấp bậc: Mid-Senior Level",
       "tags": [
-        "APAC"
+        "Vietnam"
       ],
-      "id": "live-9e7ff2b80df2",
-      "order": 164
+      "trustTier": "verified_ats",
+      "id": "live-e6345cc3f3c7",
+      "order": 162
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -3766,30 +3885,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-db85d42771eb",
-      "order": 165
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Lead Software Engineer, Backend",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167365872",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Bangalore, India",
-      "region": "APAC",
-      "level": "Senior",
-      "roleFocus": "Backend",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-16T06:57:09+00:00",
-      "publishedTs": 1797404229,
-      "description": "Tuyển trực tiếp tại Grab (Bangalore, India) • Cấp bậc: Executive",
-      "tags": [
-        "APAC"
-      ],
-      "id": "live-49872a311782",
-      "order": 166
+      "order": 163
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -3811,31 +3909,9 @@
         "Intern",
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-861ef01783ed",
-      "order": 167
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Senior Software Engineer, Android (Consumer Experience)",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167364599",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Jakarta, Indonesia",
-      "region": "APAC",
-      "level": "Senior",
-      "roleFocus": "Mobile",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-16T06:21:31+00:00",
-      "publishedTs": 1797402091,
-      "description": "Tuyển trực tiếp tại Grab (Jakarta, Indonesia) • Cấp bậc: Associate",
-      "tags": [
-        "APAC",
-        "Mobile"
-      ],
-      "id": "live-3e6786a27657",
-      "order": 168
+      "order": 164
     },
     {
       "source": "RemoteOK",
@@ -3856,8 +3932,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-09c7dffc28bc",
-      "order": 169
+      "order": 165
     },
     {
       "source": "RemoteOK",
@@ -3878,8 +3955,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-104fef1f5e11",
-      "order": 170
+      "order": 166
     },
     {
       "source": "Remote-First ATS",
@@ -3900,8 +3978,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5d0d8164b428",
-      "order": 171
+      "order": 167
     },
     {
       "source": "RemoteOK",
@@ -3922,8 +4001,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-1d109041ed87",
-      "order": 172
+      "order": 168
     },
     {
       "source": "RemoteOK",
@@ -3944,8 +4024,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-9c6659d5ff41",
-      "order": 173
+      "order": 169
     },
     {
       "source": "SimplifyNewGrad",
@@ -3967,8 +4048,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-fc838d79137b",
-      "order": 174
+      "order": 170
     },
     {
       "source": "Remote-First ATS",
@@ -3989,8 +4071,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e73e185c1c9a",
-      "order": 175
+      "order": 171
     },
     {
       "source": "SimplifyNewGrad",
@@ -4011,8 +4094,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-773f6917a09f",
-      "order": 176
+      "order": 172
     },
     {
       "source": "SimplifyNewGrad",
@@ -4034,8 +4118,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-11a58d138cd5",
-      "order": 177
+      "order": 173
     },
     {
       "source": "WorkingNomads",
@@ -4056,8 +4141,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-bf4761b792ce",
-      "order": 178
+      "order": 174
     },
     {
       "source": "RemoteOK",
@@ -4078,8 +4164,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-cde8e2260858",
-      "order": 179
+      "order": 175
     },
     {
       "source": "Remote-First ATS",
@@ -4100,8 +4187,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-898aceb0fbeb",
-      "order": 180
+      "order": 176
     },
     {
       "source": "Remote-First ATS",
@@ -4122,8 +4210,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b4ad4215602f",
-      "order": 181
+      "order": 177
     },
     {
       "source": "Remote-First ATS",
@@ -4146,31 +4235,9 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-396aab8d2d0e",
-      "order": 182
-    },
-    {
-      "source": "Vietnam/APAC ATS",
-      "title": "Data Scientist (Supply Planning)",
-      "company": "Grab",
-      "url": "https://jobs.smartrecruiters.com/Grab/744000167202309",
-      "domain": "jobs.smartrecruiters.com",
-      "location": "Petaling Jaya, Malaysia",
-      "region": "APAC",
-      "level": "All Levels",
-      "roleFocus": "AI/ML/Data",
-      "employmentType": "Full-time",
-      "salary": "",
-      "workAuth": "",
-      "publishedAt": "2026-12-15T12:09:24+00:00",
-      "publishedTs": 1797336564,
-      "description": "Tuyển trực tiếp tại Grab (Petaling Jaya, Malaysia) • Cấp bậc: Associate",
-      "tags": [
-        "APAC",
-        "AI/ML/Data"
-      ],
-      "id": "live-9b4fede9700e",
-      "order": 183
+      "order": 178
     },
     {
       "source": "Remote-First ATS",
@@ -4192,8 +4259,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d5c1f43f298a",
-      "order": 184
+      "order": 179
     },
     {
       "source": "WorkingNomads",
@@ -4220,8 +4288,9 @@
         "Python",
         "Go"
       ],
+      "trustTier": "curated_board",
       "id": "live-50c3aedb70f5",
-      "order": 185
+      "order": 180
     },
     {
       "source": "RemoteOK",
@@ -4240,8 +4309,9 @@
       "publishedTs": 1797324021,
       "description": "Be a member of NVIDIA dedicated to DGX Cloud's approach to reliability and incident management. We are looking for engineers with a strong background in incident management fundamentals who are interested in operating and enhancing…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-401138aff6a7",
-      "order": 186
+      "order": 181
     },
     {
       "source": "RemoteOK",
@@ -4262,8 +4332,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-2775a224de81",
-      "order": 187
+      "order": 182
     },
     {
       "source": "RemoteOK",
@@ -4284,8 +4355,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-77affdae6859",
-      "order": 188
+      "order": 183
     },
     {
       "source": "RemoteOK",
@@ -4306,8 +4378,32 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-8195a4dab481",
-      "order": 189
+      "order": 184
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior Network Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4760753005?gh_jid=4760753005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-15T03:29:10+00:00",
+      "publishedTs": 1797305350,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-eae225a86e58",
+      "order": 185
     },
     {
       "source": "SimplifyNewGrad",
@@ -4329,8 +4425,32 @@
         "Junior",
         "Java/Kotlin"
       ],
+      "trustTier": "curated_board",
       "id": "live-18b041632b6e",
-      "order": 190
+      "order": 186
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior Software Engineer - My OPSWAT Portal",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4538835005?gh_jid=4538835005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-15T03:11:31+00:00",
+      "publishedTs": 1797304291,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-0c581942400d",
+      "order": 187
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -4351,8 +4471,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8366539c873e",
-      "order": 191
+      "order": 188
     },
     {
       "source": "RemoteOK",
@@ -4373,8 +4494,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-e09aa32bf254",
-      "order": 192
+      "order": 189
     },
     {
       "source": "RemoteOK",
@@ -4395,8 +4517,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-a287324f2959",
-      "order": 193
+      "order": 190
     },
     {
       "source": "SimplifyJobs",
@@ -4417,8 +4540,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-6a6f1bbb0192",
-      "order": 194
+      "order": 191
     },
     {
       "source": "SimplifyNewGrad",
@@ -4439,8 +4563,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-4a38c18cc0a0",
-      "order": 195
+      "order": 192
     },
     {
       "source": "SimplifyNewGrad",
@@ -4462,8 +4587,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-04be9cb03d8a",
-      "order": 196
+      "order": 193
     },
     {
       "source": "SimplifyJobs",
@@ -4485,8 +4611,9 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-ae752ab2af9b",
-      "order": 197
+      "order": 194
     },
     {
       "source": "Remotive",
@@ -4513,8 +4640,9 @@
         "AI/ML/Data",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-c94b774e64a3",
-      "order": 198
+      "order": 195
     },
     {
       "source": "WorkingNomads",
@@ -4536,8 +4664,9 @@
         "APAC",
         "PHP/WordPress"
       ],
+      "trustTier": "curated_board",
       "id": "live-63a2c73a052b",
-      "order": 199
+      "order": 196
     },
     {
       "source": "RemoteOK",
@@ -4556,8 +4685,9 @@
       "publishedTs": 1797270023,
       "description": "About OnePay OnePay is the consumer fintech trusted by millions of Americans to make money better. Our financial system is broken. High fees, low rates, and too few ways to actually grow your money. Weâre fixing it. And weâre moving…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-1f2bd175c8ce",
-      "order": 200
+      "order": 197
     },
     {
       "source": "SimplifyNewGrad",
@@ -4579,8 +4709,9 @@
         "Junior",
         "Java/Kotlin"
       ],
+      "trustTier": "curated_board",
       "id": "live-8a9e0a6c7ac0",
-      "order": 201
+      "order": 198
     },
     {
       "source": "RemoteOK",
@@ -4601,8 +4732,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-71bea0a013f6",
-      "order": 202
+      "order": 199
     },
     {
       "source": "Remote-First ATS",
@@ -4624,8 +4756,9 @@
         "APAC",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b0808aa52721",
-      "order": 203
+      "order": 200
     },
     {
       "source": "Remote-First ATS",
@@ -4646,8 +4779,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-9d664de38939",
-      "order": 204
+      "order": 201
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -4669,8 +4803,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8336d4029344",
-      "order": 205
+      "order": 202
     },
     {
       "source": "SimplifyNewGrad",
@@ -4692,8 +4827,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-42cf287d0a1c",
-      "order": 206
+      "order": 203
     },
     {
       "source": "RemoteOK",
@@ -4712,8 +4848,9 @@
       "publishedTs": 1797212409,
       "description": "Who we areÂ At Twilio, weâre shaping the future of communications, all from the comfort of our homes. We deliver innovative solutions to Â hundreds of thousands of businessesÂ and empower millions of developers worldwide to craft…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-551dd7775dc9",
-      "order": 207
+      "order": 204
     },
     {
       "source": "RemoteOK",
@@ -4734,8 +4871,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-1893298e6ca8",
-      "order": 208
+      "order": 205
     },
     {
       "source": "RemoteOK",
@@ -4754,8 +4892,9 @@
       "publishedTs": 1797206409,
       "description": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-a07ced6a0c9d",
-      "order": 209
+      "order": 206
     },
     {
       "source": "RemoteOK",
@@ -4774,8 +4913,9 @@
       "publishedTs": 1797126016,
       "description": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-58be46e9ab14",
-      "order": 210
+      "order": 207
     },
     {
       "source": "RemoteOK",
@@ -4794,8 +4934,9 @@
       "publishedTs": 1797123608,
       "description": "GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-c906e0d7284b",
-      "order": 211
+      "order": 208
     },
     {
       "source": "RemoteOK",
@@ -4814,8 +4955,9 @@
       "publishedTs": 1797122409,
       "description": "About Pantheon Pantheon brings together exceptional builders who take ownership, drive meaningful impact, and shape whatâs next for the web. We help professionals create, run, and evolve the sites that matter across teams and frameworks…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-e46e4918822e",
-      "order": 212
+      "order": 209
     },
     {
       "source": "RemoteOK",
@@ -4836,8 +4978,9 @@
       "tags": [
         "Web3/Crypto"
       ],
+      "trustTier": "curated_board",
       "id": "live-3302efcbc941",
-      "order": 213
+      "order": 210
     },
     {
       "source": "Remotive",
@@ -4860,8 +5003,9 @@
         "SQL/Database",
         "PHP/WordPress"
       ],
+      "trustTier": "curated_board",
       "id": "live-4d8f49855b16",
-      "order": 214
+      "order": 211
     },
     {
       "source": "SimplifyNewGrad",
@@ -4882,8 +5026,127 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-f2783462c514",
+      "order": 212
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Staff Software Engineer - My OPSWAT Portal",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4762399005?gh_jid=4762399005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam; Ho Chi Minh City, Ho Chi Minh, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T14:50:33+00:00",
+      "publishedTs": 1797000633,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam; Ho Chi Minh City, Ho Chi Minh, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-7f76212fd51e",
+      "order": 213
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "AI-Native Software Engineer (Network Security)",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4563487005?gh_jid=4563487005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T11:44:53+00:00",
+      "publishedTs": 1796989493,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-102f0d049684",
+      "order": 214
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "AI-Native Software Engineer (Back-end, Go)",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4533753005?gh_jid=4533753005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "Backend",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T11:43:05+00:00",
+      "publishedTs": 1796989385,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Backend.",
+      "tags": [
+        "Vietnam",
+        "Go",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-0c42813a6c39",
       "order": 215
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Software Engineer C++",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4627720005?gh_jid=4627720005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T11:41:25+00:00",
+      "publishedTs": 1796989285,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-3106643dccca",
+      "order": 216
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "SDET - Secure File Gateway",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4448237005?gh_jid=4448237005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "QA/Security",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T11:40:20+00:00",
+      "publishedTs": 1796989220,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng QA/Security.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-d807aa0bf7b3",
+      "order": 217
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -4905,8 +5168,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-704fc7483701",
-      "order": 216
+      "order": 218
     },
     {
       "source": "SimplifyNewGrad",
@@ -4927,8 +5191,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-e6a4452c75e5",
-      "order": 217
+      "order": 219
     },
     {
       "source": "SimplifyNewGrad",
@@ -4950,8 +5215,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-0fc2d41ccccd",
-      "order": 218
+      "order": 220
     },
     {
       "source": "SimplifyJobs",
@@ -4972,8 +5238,79 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-e3c6aa2f6237",
-      "order": 219
+      "order": 221
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "AI Security Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4623181005?gh_jid=4623181005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T07:59:54+00:00",
+      "publishedTs": 1796975994,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-05fee2707995",
+      "order": 222
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior Agentic Software Engineer - Legal",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4741289005?gh_jid=4741289005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T07:24:32+00:00",
+      "publishedTs": 1796973872,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-ee26ca27a59a",
+      "order": 223
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior Agentic Software Engineer - Sales",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4745443005?gh_jid=4745443005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T07:20:50+00:00",
+      "publishedTs": 1796973650,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-c6897a8007d5",
+      "order": 224
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -4995,8 +5332,57 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3648e48b8e29",
-      "order": 220
+      "order": 225
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Director of AI & Data Platform",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4715360005?gh_jid=4715360005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T07:08:24+00:00",
+      "publishedTs": 1796972904,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-1587964118f1",
+      "order": 226
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior AI Native Software Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4564445005?gh_jid=4564445005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-11T07:05:34+00:00",
+      "publishedTs": 1796972734,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-d5fc4aee77e6",
+      "order": 227
     },
     {
       "source": "SimplifyJobs",
@@ -5017,8 +5403,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-34c1a2d375ec",
-      "order": 221
+      "order": 228
     },
     {
       "source": "SimplifyNewGrad",
@@ -5039,8 +5426,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-fb4e6fb53473",
-      "order": 222
+      "order": 229
     },
     {
       "source": "Remote-First ATS",
@@ -5061,8 +5449,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d6c0d89b9b7a",
-      "order": 223
+      "order": 230
     },
     {
       "source": "WorkingNomads",
@@ -5086,8 +5475,9 @@
         "JavaScript/TS",
         "Vue/Angular"
       ],
+      "trustTier": "curated_board",
       "id": "live-b4130145882d",
-      "order": 224
+      "order": 231
     },
     {
       "source": "WorkingNomads",
@@ -5109,8 +5499,9 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-32cf5a167985",
-      "order": 225
+      "order": 232
     },
     {
       "source": "WorkingNomads",
@@ -5132,8 +5523,9 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-12e10d1ac0e4",
-      "order": 226
+      "order": 233
     },
     {
       "source": "Remote-First ATS",
@@ -5155,8 +5547,9 @@
         "APAC",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c9844eb91aa0",
-      "order": 227
+      "order": 234
     },
     {
       "source": "WorkingNomads",
@@ -5177,8 +5570,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-1d2fcd179566",
-      "order": 228
+      "order": 235
     },
     {
       "source": "WorkingNomads",
@@ -5201,8 +5595,9 @@
         "SQL/Database",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-694095d9d32d",
-      "order": 229
+      "order": 236
     },
     {
       "source": "WorkingNomads",
@@ -5221,8 +5616,9 @@
       "publishedTs": 1796895925,
       "description": "About us: Talent has no borders. Proxify's mission is to connect top developers around the world with opportunities they deserve. So, it doesn't matter where you are; we are here to help you fast-track your independent career in the right…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-e7856f4fae76",
-      "order": 230
+      "order": 237
     },
     {
       "source": "WorkingNomads",
@@ -5244,8 +5640,9 @@
         "Python",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-2fc00e45e9e3",
-      "order": 231
+      "order": 238
     },
     {
       "source": "WorkingNomads",
@@ -5268,8 +5665,9 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-13333f1af61a",
-      "order": 232
+      "order": 239
     },
     {
       "source": "WorkingNomads",
@@ -5288,8 +5686,9 @@
       "publishedTs": 1796895780,
       "description": "About us: Talent has no borders. Proxify's mission is to connect top developers around the world with opportunities they deserve. So, it doesn't matter where you are; we are here to help you fast-track your independent career in the right…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-f121b218e2df",
-      "order": 233
+      "order": 240
     },
     {
       "source": "WorkingNomads",
@@ -5310,8 +5709,9 @@
       "tags": [
         "SQL/Database"
       ],
+      "trustTier": "curated_board",
       "id": "live-5744268dd726",
-      "order": 234
+      "order": 241
     },
     {
       "source": "WorkingNomads",
@@ -5330,8 +5730,9 @@
       "publishedTs": 1796895714,
       "description": "About us: Talent has no borders. Proxify's mission is to connect top developers around the world with the opportunities they deserve. So, it doesn't matter where you are; we are here to help you fast-track your independent career in the…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-9f7d4bc4da6a",
-      "order": 235
+      "order": 242
     },
     {
       "source": "WorkingNomads",
@@ -5353,8 +5754,9 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-333e0f0c7b64",
-      "order": 236
+      "order": 243
     },
     {
       "source": "WorkingNomads",
@@ -5377,8 +5779,9 @@
         "SQL/Database",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-cd581f843b50",
-      "order": 237
+      "order": 244
     },
     {
       "source": "WorkingNomads",
@@ -5400,8 +5803,9 @@
         "JavaScript/TS",
         "C#/.NET"
       ],
+      "trustTier": "curated_board",
       "id": "live-8bc3bf09a818",
-      "order": 238
+      "order": 245
     },
     {
       "source": "WorkingNomads",
@@ -5424,8 +5828,9 @@
         "Java/Kotlin",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-c5f59d66cedb",
-      "order": 239
+      "order": 246
     },
     {
       "source": "WorkingNomads",
@@ -5446,8 +5851,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-d0b7e7abd35b",
-      "order": 240
+      "order": 247
     },
     {
       "source": "WorkingNomads",
@@ -5468,8 +5874,9 @@
       "tags": [
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-594bfd6edbe7",
-      "order": 241
+      "order": 248
     },
     {
       "source": "WorkingNomads",
@@ -5494,8 +5901,9 @@
         "Node.js",
         "SQL/Database"
       ],
+      "trustTier": "curated_board",
       "id": "live-f3d3e6b237db",
-      "order": 242
+      "order": 249
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5518,8 +5926,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5e681c3e2bc0",
-      "order": 243
+      "order": 250
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5541,8 +5950,9 @@
         "Intern",
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7d2e8afd36a6",
-      "order": 244
+      "order": 251
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5564,8 +5974,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-9bf8d697a416",
-      "order": 245
+      "order": 252
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5586,8 +5997,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-344bbc976af3",
-      "order": 246
+      "order": 253
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5608,8 +6020,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d6575170c0fb",
-      "order": 247
+      "order": 254
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5631,8 +6044,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-889797abd545",
-      "order": 248
+      "order": 255
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5653,8 +6067,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d4eb63e37b11",
-      "order": 249
+      "order": 256
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5675,8 +6090,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-f26913657d69",
-      "order": 250
+      "order": 257
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5698,8 +6114,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d76fdf01b403",
-      "order": 251
+      "order": 258
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5721,8 +6138,9 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-21ec0e9c0229",
-      "order": 252
+      "order": 259
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5744,8 +6162,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-34c67c31d71b",
-      "order": 253
+      "order": 260
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5769,8 +6188,9 @@
         "JavaScript/TS",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-bafbc73d4635",
-      "order": 254
+      "order": 261
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5792,8 +6212,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-1970d6e31c8b",
-      "order": 255
+      "order": 262
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5815,8 +6236,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-98cba619dd8e",
-      "order": 256
+      "order": 263
     },
     {
       "source": "SimplifyNewGrad",
@@ -5837,8 +6259,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-db59016adaab",
-      "order": 257
+      "order": 264
     },
     {
       "source": "WorkingNomads",
@@ -5859,8 +6282,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-e674c626c603",
-      "order": 258
+      "order": 265
     },
     {
       "source": "WorkingNomads",
@@ -5881,8 +6305,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-9180404f5e41",
-      "order": 259
+      "order": 266
     },
     {
       "source": "Remote-First ATS",
@@ -5903,8 +6328,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-ab68c063467b",
-      "order": 260
+      "order": 267
     },
     {
       "source": "Remote-First ATS",
@@ -5925,8 +6351,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-6e8fd7a0d02f",
-      "order": 261
+      "order": 268
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5947,8 +6374,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3e343a3b5830",
-      "order": 262
+      "order": 269
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5969,8 +6397,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-64fb2db8427f",
-      "order": 263
+      "order": 270
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -5991,8 +6420,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7634cb4ec22a",
-      "order": 264
+      "order": 271
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6013,8 +6443,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-69110d3be655",
-      "order": 265
+      "order": 272
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6035,8 +6466,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7f2b8b91e690",
-      "order": 266
+      "order": 273
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6058,8 +6490,9 @@
         "Fullstack",
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b3e0b75ebe4d",
-      "order": 267
+      "order": 274
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6082,8 +6515,33 @@
         "Python",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-32b0bdec1c26",
-      "order": 268
+      "order": 275
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Machine Learning Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4762008005?gh_jid=4762008005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-09T09:01:30+00:00",
+      "publishedTs": 1796806890,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-4ae728813176",
+      "order": 276
     },
     {
       "source": "SimplifyNewGrad",
@@ -6104,8 +6562,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3a9775b3155c",
-      "order": 269
+      "order": 277
     },
     {
       "source": "SimplifyNewGrad",
@@ -6126,8 +6585,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-99ec803de12c",
-      "order": 270
+      "order": 278
     },
     {
       "source": "WorkingNomads",
@@ -6146,8 +6606,9 @@
       "publishedTs": 1796754525,
       "description": "For thousands of years, maps have provided humans with the knowledge they need to make decisions. As a Maps Evaluator, you will have the opportunity to provide ground truth for your town, city or country. At Peroptyx, we are looking for…",
       "tags": [],
+      "trustTier": "curated_board",
       "id": "live-b10026a116b1",
-      "order": 271
+      "order": 279
     },
     {
       "source": "Remote-First ATS",
@@ -6168,8 +6629,33 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3010c8091baa",
-      "order": 272
+      "order": 280
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "AI Native Senior Software Engineer - MD Drive",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4758966005?gh_jid=4758966005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-08T10:31:00+00:00",
+      "publishedTs": 1796725860,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng AI/ML/Data.",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-f56ef540c7a2",
+      "order": 281
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6192,8 +6678,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-dbc0dc9f4670",
-      "order": 273
+      "order": 282
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6215,8 +6702,9 @@
         "Junior",
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-affb1a52666b",
-      "order": 274
+      "order": 283
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6237,8 +6725,9 @@
       "tags": [
         "Vietnam"
       ],
+      "trustTier": "verified_ats",
       "id": "live-eeb942b393b0",
-      "order": 275
+      "order": 284
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6261,8 +6750,9 @@
         "Vietnam",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3408f7cad1ff",
-      "order": 276
+      "order": 285
     },
     {
       "source": "SimplifyNewGrad",
@@ -6283,8 +6773,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-37ab34965774",
-      "order": 277
+      "order": 286
     },
     {
       "source": "SimplifyJobs",
@@ -6305,8 +6796,58 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-ae263102a429",
-      "order": 278
+      "order": 287
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "GTM System Analyst Intern - Enterprise Platform",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4658920005?gh_jid=4658920005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Intern",
+      "roleFocus": "Software/Other",
+      "employmentType": "Internship",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-07T10:16:32+00:00",
+      "publishedTs": 1796638592,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng Software/Other.",
+      "tags": [
+        "Intern",
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-43cd16b9dbc7",
+      "order": 288
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Junior Site Reliability Engineer",
+      "company": "OPSWAT",
+      "url": "https://www.opswat.com/jobs/4034329005?gh_jid=4034329005",
+      "domain": "opswat.com",
+      "location": "Ho Chi Minh City, Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Junior",
+      "roleFocus": "DevOps/Cloud",
+      "employmentType": "Full Time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-12-07T10:16:32+00:00",
+      "publishedTs": 1796638592,
+      "description": "Tuyển dụng trực tiếp tại OPSWAT (Ho Chi Minh City, Ho Chi Minh City, Vietnam) — Mảng DevOps/Cloud.",
+      "tags": [
+        "Junior",
+        "Vietnam",
+        "DevOps/Cloud"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-59c793983d59",
+      "order": 289
     },
     {
       "source": "Remotive",
@@ -6328,8 +6869,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-6997d126f629",
-      "order": 279
+      "order": 290
     },
     {
       "source": "Remote-First ATS",
@@ -6350,8 +6892,9 @@
       "tags": [
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c56ceaee4371",
-      "order": 280
+      "order": 291
     },
     {
       "source": "Remote-First ATS",
@@ -6373,8 +6916,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-282474c0e9a8",
-      "order": 281
+      "order": 292
     },
     {
       "source": "SimplifyNewGrad",
@@ -6395,8 +6939,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8921812a8365",
-      "order": 282
+      "order": 293
     },
     {
       "source": "Remote-First ATS",
@@ -6418,8 +6963,9 @@
         "APAC",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-67407a12c6b0",
-      "order": 283
+      "order": 294
     },
     {
       "source": "Remote-First ATS",
@@ -6440,8 +6986,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-06772c603f00",
-      "order": 284
+      "order": 295
     },
     {
       "source": "SimplifyJobs",
@@ -6462,8 +7009,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-15ff5da02433",
-      "order": 285
+      "order": 296
     },
     {
       "source": "SimplifyJobs",
@@ -6486,8 +7034,9 @@
         "Java/Kotlin",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-21d065aafe0e",
-      "order": 286
+      "order": 297
     },
     {
       "source": "SimplifyJobs",
@@ -6509,8 +7058,9 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-bc80efb9e1cc",
-      "order": 287
+      "order": 298
     },
     {
       "source": "SimplifyNewGrad",
@@ -6532,8 +7082,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-4202ba29268c",
-      "order": 288
+      "order": 299
     },
     {
       "source": "WorkingNomads",
@@ -6555,8 +7106,9 @@
         "APAC",
         "Web3/Crypto"
       ],
+      "trustTier": "curated_board",
       "id": "live-1d534579c581",
-      "order": 289
+      "order": 300
     },
     {
       "source": "Remote-First ATS",
@@ -6577,8 +7129,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-dd9ba2c3c5ef",
-      "order": 290
+      "order": 301
     },
     {
       "source": "SimplifyJobs",
@@ -6599,8 +7152,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5772f99190b9",
-      "order": 291
+      "order": 302
     },
     {
       "source": "Remote-First ATS",
@@ -6621,8 +7175,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-2ee73357a2bf",
-      "order": 292
+      "order": 303
     },
     {
       "source": "Remote-First ATS",
@@ -6644,8 +7199,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-912ffbccdece",
-      "order": 293
+      "order": 304
     },
     {
       "source": "Remote-First ATS",
@@ -6667,8 +7223,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-f464cd02e1bc",
-      "order": 294
+      "order": 305
     },
     {
       "source": "SimplifyJobs",
@@ -6689,8 +7246,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-ad35fdbb40d4",
-      "order": 295
+      "order": 306
     },
     {
       "source": "Vietnam/APAC ATS",
@@ -6711,8 +7269,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e6ed09e34124",
-      "order": 296
+      "order": 307
     },
     {
       "source": "SimplifyNewGrad",
@@ -6734,8 +7293,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7241997fc482",
-      "order": 297
+      "order": 308
     },
     {
       "source": "Remotive",
@@ -6761,8 +7321,9 @@
         "AI/ML/Data",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-78cbebee66c3",
-      "order": 298
+      "order": 309
     },
     {
       "source": "WorkingNomads",
@@ -6785,8 +7346,9 @@
         "Python",
         "Go"
       ],
+      "trustTier": "curated_board",
       "id": "live-6f34178915eb",
-      "order": 299
+      "order": 310
     },
     {
       "source": "SimplifyNewGrad",
@@ -6809,8 +7371,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-98f0a8d194ae",
-      "order": 300
+      "order": 311
     },
     {
       "source": "Remote-First ATS",
@@ -6832,8 +7395,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-f4d40336cdc8",
-      "order": 301
+      "order": 312
     },
     {
       "source": "Remote-First ATS",
@@ -6855,8 +7419,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-c9aca1fe42f3",
-      "order": 302
+      "order": 313
     },
     {
       "source": "Remote-First ATS",
@@ -6879,8 +7444,9 @@
         "AI/ML/Data",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-45ffd674be3d",
-      "order": 303
+      "order": 314
     },
     {
       "source": "Remote-First ATS",
@@ -6901,8 +7467,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-200d40df8018",
-      "order": 304
+      "order": 315
     },
     {
       "source": "SimplifyJobs",
@@ -6923,8 +7490,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e3cb520c5af2",
-      "order": 305
+      "order": 316
     },
     {
       "source": "SimplifyNewGrad",
@@ -6945,8 +7513,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-8be360e78fa5",
-      "order": 306
+      "order": 317
     },
     {
       "source": "Remote-First ATS",
@@ -6968,8 +7537,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3eacccc85685",
-      "order": 307
+      "order": 318
     },
     {
       "source": "WorkingNomads",
@@ -6991,8 +7561,33 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-ef6c5aa3ce72",
-      "order": 308
+      "order": 319
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Senior/Staff Embedded Robotics AI Engineer – Embedded Platform",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000163679760",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Ho Chi Minh, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "AI/ML/Data",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-25T12:57:37+00:00",
+      "publishedTs": 1795611457,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Ho Chi Minh, Vietnam) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "Vietnam",
+        "AI/ML/Data"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-e21cad59181c",
+      "order": 320
     },
     {
       "source": "Remotive",
@@ -7013,8 +7608,9 @@
       "tags": [
         "JavaScript/TS"
       ],
+      "trustTier": "curated_board",
       "id": "live-3593fff63357",
-      "order": 309
+      "order": 321
     },
     {
       "source": "Remote-First ATS",
@@ -7036,8 +7632,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5e1e149586ad",
-      "order": 310
+      "order": 322
     },
     {
       "source": "Remotive",
@@ -7059,8 +7656,9 @@
         "Fullstack",
         "PHP/WordPress"
       ],
+      "trustTier": "curated_board",
       "id": "live-406f59ea44af",
-      "order": 311
+      "order": 323
     },
     {
       "source": "SimplifyJobs",
@@ -7081,8 +7679,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-bad9bb85ab37",
-      "order": 312
+      "order": 324
     },
     {
       "source": "SimplifyJobs",
@@ -7104,8 +7703,9 @@
         "Intern",
         "Web3/Crypto"
       ],
+      "trustTier": "verified_ats",
       "id": "live-073434c9abd1",
-      "order": 313
+      "order": 325
     },
     {
       "source": "Remote-First ATS",
@@ -7126,8 +7726,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d443ace34eb6",
-      "order": 314
+      "order": 326
     },
     {
       "source": "Remote-First ATS",
@@ -7148,8 +7749,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3ee9b8e17546",
-      "order": 315
+      "order": 327
     },
     {
       "source": "SimplifyJobs",
@@ -7171,8 +7773,9 @@
         "Fullstack",
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-1f606f86c9a7",
-      "order": 316
+      "order": 328
     },
     {
       "source": "SimplifyJobs",
@@ -7193,8 +7796,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b0440dd9d3ad",
-      "order": 317
+      "order": 329
     },
     {
       "source": "Remote-First ATS",
@@ -7216,8 +7820,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-b211a723fbda",
-      "order": 318
+      "order": 330
     },
     {
       "source": "Remote-First ATS",
@@ -7239,8 +7844,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-d094379b6676",
-      "order": 319
+      "order": 331
     },
     {
       "source": "Remote-First ATS",
@@ -7262,8 +7868,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-6cb8349a0bfb",
-      "order": 320
+      "order": 332
     },
     {
       "source": "Remote-First ATS",
@@ -7285,8 +7892,9 @@
         "APAC",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-577ec3e7deeb",
-      "order": 321
+      "order": 333
     },
     {
       "source": "SimplifyNewGrad",
@@ -7308,8 +7916,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-abc2d3891051",
-      "order": 322
+      "order": 334
     },
     {
       "source": "SimplifyJobs",
@@ -7330,8 +7939,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-d0df6f41c763",
-      "order": 323
+      "order": 335
     },
     {
       "source": "SimplifyNewGrad",
@@ -7354,8 +7964,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-57e99ad33974",
-      "order": 324
+      "order": 336
     },
     {
       "source": "SimplifyNewGrad",
@@ -7376,8 +7987,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-1445b0ef41ec",
-      "order": 325
+      "order": 337
     },
     {
       "source": "SimplifyNewGrad",
@@ -7399,8 +8011,9 @@
         "Junior",
         "Python"
       ],
+      "trustTier": "curated_board",
       "id": "live-6fe556c00b3f",
-      "order": 326
+      "order": 338
     },
     {
       "source": "Remote-First ATS",
@@ -7422,8 +8035,9 @@
         "APAC",
         "Go"
       ],
+      "trustTier": "verified_ats",
       "id": "live-381796fdaa54",
-      "order": 327
+      "order": 339
     },
     {
       "source": "SimplifyNewGrad",
@@ -7444,8 +8058,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-bcbaf08573a5",
-      "order": 328
+      "order": 340
     },
     {
       "source": "Remote-First ATS",
@@ -7467,8 +8082,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-7dfcdeeebbb7",
-      "order": 329
+      "order": 341
     },
     {
       "source": "WeWorkRemotely",
@@ -7491,8 +8107,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-4b432f4246d8",
-      "order": 330
+      "order": 342
     },
     {
       "source": "WeWorkRemotely",
@@ -7515,8 +8132,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-0bd2b0c53825",
-      "order": 331
+      "order": 343
     },
     {
       "source": "WeWorkRemotely",
@@ -7539,8 +8157,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-39cdebf93d91",
-      "order": 332
+      "order": 344
     },
     {
       "source": "WeWorkRemotely",
@@ -7562,8 +8181,9 @@
         "Fullstack",
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-c06f0c197712",
-      "order": 333
+      "order": 345
     },
     {
       "source": "WeWorkRemotely",
@@ -7585,8 +8205,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-a8733a9e94fd",
-      "order": 334
+      "order": 346
     },
     {
       "source": "WeWorkRemotely",
@@ -7607,8 +8228,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-abd1afcfe782",
-      "order": 335
+      "order": 347
     },
     {
       "source": "WeWorkRemotely",
@@ -7629,8 +8251,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-f875a4886204",
-      "order": 336
+      "order": 348
     },
     {
       "source": "WeWorkRemotely",
@@ -7652,8 +8275,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-813d0e427bad",
-      "order": 337
+      "order": 349
     },
     {
       "source": "WeWorkRemotely",
@@ -7675,8 +8299,9 @@
         "Fullstack",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-cecfa17a8e84",
-      "order": 338
+      "order": 350
     },
     {
       "source": "WeWorkRemotely",
@@ -7698,8 +8323,9 @@
         "Fullstack",
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-77669fd292d7",
-      "order": 339
+      "order": 351
     },
     {
       "source": "Remotive",
@@ -7721,8 +8347,9 @@
         "Mobile",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-a45917684fde",
-      "order": 340
+      "order": 352
     },
     {
       "source": "Remote-First ATS",
@@ -7745,8 +8372,9 @@
         "SQL/Database",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-09cdb596efb2",
-      "order": 341
+      "order": 353
     },
     {
       "source": "WeWorkRemotely",
@@ -7769,8 +8397,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-b81dd3aed153",
-      "order": 342
+      "order": 354
     },
     {
       "source": "WeWorkRemotely",
@@ -7792,8 +8421,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-ddbd699d69f5",
-      "order": 343
+      "order": 355
     },
     {
       "source": "WeWorkRemotely",
@@ -7816,8 +8446,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "curated_board",
       "id": "live-a448a3ffd448",
-      "order": 344
+      "order": 356
     },
     {
       "source": "WeWorkRemotely",
@@ -7840,8 +8471,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-b2fe972644bb",
-      "order": 345
+      "order": 357
     },
     {
       "source": "WeWorkRemotely",
@@ -7863,8 +8495,9 @@
         "Fullstack",
         "Worldwide"
       ],
+      "trustTier": "curated_board",
       "id": "live-5084da3c188c",
-      "order": 346
+      "order": 358
     },
     {
       "source": "WeWorkRemotely",
@@ -7887,8 +8520,9 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-403d0e17908a",
-      "order": 347
+      "order": 359
     },
     {
       "source": "SimplifyJobs",
@@ -7909,8 +8543,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-be60edce7a31",
-      "order": 348
+      "order": 360
     },
     {
       "source": "WorkingNomads",
@@ -7933,8 +8568,9 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-d57ccbddb520",
-      "order": 349
+      "order": 361
     },
     {
       "source": "WeWorkRemotely",
@@ -7955,8 +8591,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-272dc55cc889",
-      "order": 350
+      "order": 362
     },
     {
       "source": "WeWorkRemotely",
@@ -7977,8 +8614,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-1d1342023413",
-      "order": 351
+      "order": 363
     },
     {
       "source": "WeWorkRemotely",
@@ -8000,8 +8638,9 @@
         "Fullstack",
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-ba6a62ee3672",
-      "order": 352
+      "order": 364
     },
     {
       "source": "WeWorkRemotely",
@@ -8022,8 +8661,9 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-b5ed8c856b05",
-      "order": 353
+      "order": 365
     },
     {
       "source": "WeWorkRemotely",
@@ -8046,8 +8686,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-f5bbe8d3f237",
-      "order": 354
+      "order": 366
     },
     {
       "source": "WeWorkRemotely",
@@ -8069,8 +8710,9 @@
         "Fullstack",
         "APAC"
       ],
+      "trustTier": "curated_board",
       "id": "live-05ada2908ce2",
-      "order": 355
+      "order": 367
     },
     {
       "source": "WeWorkRemotely",
@@ -8091,8 +8733,32 @@
       "tags": [
         "Fullstack"
       ],
+      "trustTier": "curated_board",
       "id": "live-1b50d44e1dfd",
-      "order": 356
+      "order": 368
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Design Verification Engineer",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000162000969",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Da Nang, Vietnam",
+      "region": "Vietnam",
+      "level": "All Levels",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-17T06:24:09+00:00",
+      "publishedTs": 1794896649,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Da Nang, Vietnam) • Cấp bậc: Associate",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-a57403d70b0e",
+      "order": 369
     },
     {
       "source": "SimplifyJobs",
@@ -8113,8 +8779,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-679bd8f2e986",
-      "order": 357
+      "order": 370
     },
     {
       "source": "Remote-First ATS",
@@ -8137,8 +8804,9 @@
         "Worldwide",
         "DevOps/Cloud"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3442bef92d42",
-      "order": 358
+      "order": 371
     },
     {
       "source": "Remote-First ATS",
@@ -8161,8 +8829,56 @@
         "JavaScript/TS",
         "Mobile"
       ],
+      "trustTier": "verified_ats",
       "id": "live-17d99814dbef",
-      "order": 359
+      "order": 372
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Staff Product Engineer",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000161635629",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Ho Chi Minh City, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Fullstack",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-14T12:48:21+00:00",
+      "publishedTs": 1794660501,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Ho Chi Minh City, Vietnam) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "Fullstack",
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-1c8930046a95",
+      "order": 373
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Staff System Verification Engineer",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000161438009",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Ho Chi Minh, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-13T08:19:33+00:00",
+      "publishedTs": 1794557973,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Ho Chi Minh, Vietnam) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-e3dfdb2870cc",
+      "order": 374
     },
     {
       "source": "SimplifyJobs",
@@ -8183,8 +8899,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-1c61494330c5",
-      "order": 360
+      "order": 375
     },
     {
       "source": "SimplifyJobs",
@@ -8205,8 +8922,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-c86556237fc9",
-      "order": 361
+      "order": 376
     },
     {
       "source": "SimplifyNewGrad",
@@ -8227,8 +8945,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-5fa2b3dac0b3",
-      "order": 362
+      "order": 377
     },
     {
       "source": "SimplifyNewGrad",
@@ -8249,8 +8968,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-81407c7aa403",
-      "order": 363
+      "order": 378
     },
     {
       "source": "SimplifyJobs",
@@ -8271,8 +8991,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-9b98a8da8cff",
-      "order": 364
+      "order": 379
     },
     {
       "source": "SimplifyJobs",
@@ -8293,8 +9014,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-7ff25b2305b0",
-      "order": 365
+      "order": 380
     },
     {
       "source": "SimplifyJobs",
@@ -8315,8 +9037,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-976db3b016f6",
-      "order": 366
+      "order": 381
     },
     {
       "source": "SimplifyNewGrad",
@@ -8337,8 +9060,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-76d9c6e0f2de",
-      "order": 367
+      "order": 382
     },
     {
       "source": "SimplifyNewGrad",
@@ -8360,8 +9084,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-aa113c968bff",
-      "order": 368
+      "order": 383
     },
     {
       "source": "SimplifyNewGrad",
@@ -8383,8 +9108,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-f5b7d21e7552",
-      "order": 369
+      "order": 384
     },
     {
       "source": "SimplifyNewGrad",
@@ -8405,8 +9131,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-b21d2ae6d2b1",
-      "order": 370
+      "order": 385
     },
     {
       "source": "SimplifyNewGrad",
@@ -8428,8 +9155,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-8cd69942b8a8",
-      "order": 371
+      "order": 386
     },
     {
       "source": "Remote-First ATS",
@@ -8451,8 +9179,9 @@
         "Worldwide",
         "SQL/Database"
       ],
+      "trustTier": "verified_ats",
       "id": "live-5c60f8740530",
-      "order": 372
+      "order": 387
     },
     {
       "source": "Remote-First ATS",
@@ -8473,8 +9202,9 @@
       "tags": [
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-53df71000b41",
-      "order": 373
+      "order": 388
     },
     {
       "source": "Remote-First ATS",
@@ -8495,8 +9225,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-a7cfeb838525",
-      "order": 374
+      "order": 389
     },
     {
       "source": "SimplifyNewGrad",
@@ -8517,8 +9248,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-1606962990da",
-      "order": 375
+      "order": 390
     },
     {
       "source": "SimplifyJobs",
@@ -8540,8 +9272,9 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "curated_board",
       "id": "live-4b2b7c7ac510",
-      "order": 376
+      "order": 391
     },
     {
       "source": "Remote-First ATS",
@@ -8564,8 +9297,9 @@
         "SQL/Database",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-9dddbdddfe93",
-      "order": 377
+      "order": 392
     },
     {
       "source": "SimplifyNewGrad",
@@ -8586,8 +9320,32 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-eefc46389255",
-      "order": 378
+      "order": 393
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Principal Timing Design Engineer",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000160599949",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Phú Mỹ, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-09T12:21:41+00:00",
+      "publishedTs": 1794226901,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Phú Mỹ, Vietnam) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-fd9c7f846b3b",
+      "order": 394
     },
     {
       "source": "Remote-First ATS",
@@ -8609,8 +9367,32 @@
         "Worldwide",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-8fbb9942953b",
-      "order": 379
+      "order": 395
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Sr Principal Engineer of SoC/MCU Architecture",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000159807676",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Kodaira, Japan",
+      "region": "APAC",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-11-05T08:57:34+00:00",
+      "publishedTs": 1793869054,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Kodaira, Japan) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "APAC"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-6fbeaeefa209",
+      "order": 396
     },
     {
       "source": "SimplifyJobs",
@@ -8631,8 +9413,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "curated_board",
       "id": "live-164217987ecf",
-      "order": 380
+      "order": 397
     },
     {
       "source": "SimplifyNewGrad",
@@ -8653,8 +9436,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-dd2143583219",
-      "order": 381
+      "order": 398
     },
     {
       "source": "SimplifyJobs",
@@ -8676,8 +9460,9 @@
         "Intern",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-4514391f914d",
-      "order": 382
+      "order": 399
     },
     {
       "source": "SimplifyNewGrad",
@@ -8698,8 +9483,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-e05a6a5e020f",
-      "order": 383
+      "order": 400
     },
     {
       "source": "SimplifyJobs",
@@ -8721,8 +9507,9 @@
         "Intern",
         "APAC"
       ],
+      "trustTier": "verified_ats",
       "id": "live-672ada710670",
-      "order": 384
+      "order": 401
     },
     {
       "source": "SimplifyJobs",
@@ -8743,8 +9530,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-047310a0e322",
-      "order": 385
+      "order": 402
     },
     {
       "source": "SimplifyJobs",
@@ -8766,8 +9554,32 @@
         "Intern",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-a6e1cb396961",
-      "order": 386
+      "order": 403
+    },
+    {
+      "source": "Vietnam/APAC ATS",
+      "title": "Sr EDA Engineer",
+      "company": "Renesas Vietnam",
+      "url": "https://jobs.smartrecruiters.com/RenesasElectronics/744000157703277",
+      "domain": "jobs.smartrecruiters.com",
+      "location": "Ho Chi Minh, Vietnam",
+      "region": "Vietnam",
+      "level": "Senior",
+      "roleFocus": "Software/Other",
+      "employmentType": "Full-time",
+      "salary": "",
+      "workAuth": "",
+      "publishedAt": "2026-10-26T01:32:55+00:00",
+      "publishedTs": 1792978375,
+      "description": "Tuyển trực tiếp tại Renesas Vietnam (Ho Chi Minh, Vietnam) • Cấp bậc: Mid-Senior Level",
+      "tags": [
+        "Vietnam"
+      ],
+      "trustTier": "verified_ats",
+      "id": "live-ae2e601fce37",
+      "order": 404
     },
     {
       "source": "SimplifyJobs",
@@ -8789,8 +9601,9 @@
         "Intern",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-9983cf89689e",
-      "order": 387
+      "order": 405
     },
     {
       "source": "Remote-First ATS",
@@ -8811,8 +9624,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-4accbc04b97d",
-      "order": 388
+      "order": 406
     },
     {
       "source": "Remote-First ATS",
@@ -8833,8 +9647,9 @@
       "tags": [
         "Worldwide"
       ],
+      "trustTier": "verified_ats",
       "id": "live-0c7969c7642b",
-      "order": 389
+      "order": 407
     },
     {
       "source": "SimplifyJobs",
@@ -8855,8 +9670,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3d1a348819b6",
-      "order": 390
+      "order": 408
     },
     {
       "source": "SimplifyNewGrad",
@@ -8877,8 +9693,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-16207da12381",
-      "order": 391
+      "order": 409
     },
     {
       "source": "Remote-First ATS",
@@ -8900,8 +9717,9 @@
         "APAC",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3276b5fd6a7b",
-      "order": 392
+      "order": 410
     },
     {
       "source": "SimplifyNewGrad",
@@ -8923,8 +9741,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-16d29ab45632",
-      "order": 393
+      "order": 411
     },
     {
       "source": "SimplifyJobs",
@@ -8946,8 +9765,9 @@
         "Intern",
         "Java/Kotlin"
       ],
+      "trustTier": "verified_ats",
       "id": "live-54084d9f0252",
-      "order": 394
+      "order": 412
     },
     {
       "source": "SimplifyNewGrad",
@@ -8968,8 +9788,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "curated_board",
       "id": "live-591f7bdbeb9d",
-      "order": 395
+      "order": 413
     },
     {
       "source": "SimplifyNewGrad",
@@ -8991,8 +9812,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-baa5be427c8a",
-      "order": 396
+      "order": 414
     },
     {
       "source": "SimplifyNewGrad",
@@ -9014,8 +9836,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-621361361a8f",
-      "order": 397
+      "order": 415
     },
     {
       "source": "SimplifyNewGrad",
@@ -9036,8 +9859,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3cd7035b50e9",
-      "order": 398
+      "order": 416
     },
     {
       "source": "SimplifyNewGrad",
@@ -9058,8 +9882,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-3e165dc3fffb",
-      "order": 399
+      "order": 417
     },
     {
       "source": "SimplifyNewGrad",
@@ -9080,8 +9905,9 @@
       "tags": [
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-944488f742cd",
-      "order": 400
+      "order": 418
     },
     {
       "source": "SimplifyJobs",
@@ -9102,8 +9928,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-51f9590855e0",
-      "order": 401
+      "order": 419
     },
     {
       "source": "SimplifyNewGrad",
@@ -9125,8 +9952,9 @@
         "Junior",
         "AI/ML/Data"
       ],
+      "trustTier": "verified_ats",
       "id": "live-02116143c7b6",
-      "order": 402
+      "order": 420
     },
     {
       "source": "SimplifyNewGrad",
@@ -9148,8 +9976,9 @@
         "Fullstack",
         "Junior"
       ],
+      "trustTier": "verified_ats",
       "id": "live-fc2fc46ca3f9",
-      "order": 403
+      "order": 421
     },
     {
       "source": "SimplifyJobs",
@@ -9170,8 +9999,9 @@
       "tags": [
         "Intern"
       ],
+      "trustTier": "verified_ats",
       "id": "live-a4eb320d3b1d",
-      "order": 404
+      "order": 422
     }
   ],
   "hiringNews": [

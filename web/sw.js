@@ -1,8 +1,11 @@
-const CACHE_NAME = "remote-intern-finder-v4";
+const CACHE_NAME = "remote-intern-finder-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./modules/trust_utils.js",
+  "./modules/saved_searches.js",
+  "./modules/insights_view.js",
   "./app.js",
   "./cloud_sync.js",
   "./supabase_config.js",

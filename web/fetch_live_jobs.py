@@ -20,8 +20,8 @@ WEB_DIR = Path(__file__).resolve().parent
 OUT_JSON_PATH = WEB_DIR / "live_jobs.json"
 OUT_JS_PATH = WEB_DIR / "live_jobs.js"
 
-USER_AGENT = "Mozilla/5.0 (compatible; AwesomeRemoteInternFinder/2.1; +https://github.com/thanhlampro1012/remote-intern-finder)"
-MAX_TOTAL_JOBS = 440
+USER_AGENT = "Mozilla/5.0 (compatible; AwesomeRemoteInternFinder/2.2; +https://github.com/thanhlampro1012/remote-intern-finder)"
+MAX_TOTAL_JOBS = 460
 MAX_JOB_AGE_DAYS = 60
 MAX_SIMPLIFY_AGE_DAYS = 120
 MAX_NEWS_ITEMS = 10
@@ -190,6 +190,49 @@ NON_EN_TITLE_RE = re.compile(
     r"[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af])",
     re.I,
 )
+NON_EN_DESC_RE = re.compile(
+    r"\b(somos\s+una?\s+empresa|buscamos\s+un|nuestro\s+equipo|requisitos\s+m[ií]nimos|corr[ií]a\s+el\s+a[nñ]o|"
+    r"[uü]ber\s+uns|deine\s+aufgaben|wir\s+suchen|ihr\s+profil|nous\s+recherchons|votre\s+profil|poste\s+bas[eé])\b",
+    re.I,
+)
+SCAM_JOB_RE = re.compile(
+    r"\b(upfront\s+fee|registration\s+fee|training\s+fee|send\s+money|wire\s+transfer|crypto\s+deposit|"
+    r"gift\s+card|pay\s+to\s+apply|guaranteed\s+income|mlm|pyramid\s+scheme|check\s+cashing|"
+    r"telegram\s+(?:interview|recruiter|only)|whatsapp\s+(?:interview|recruiter|only)|cashapp|venmo\s+payment)\b",
+    re.I,
+)
+SHORTENER_DOMAINS = {
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "rb.gy",
+    "cutt.ly",
+    "shorturl.at",
+}
+VERIFIED_ATS_HOST_SUFFIXES = (
+    "greenhouse.io",
+    "smartrecruiters.com",
+    "ashbyhq.com",
+    "lever.co",
+    "myworkdayjobs.com",
+    "workday.com",
+    "icims.com",
+    "bamboohr.com",
+    "breezy.hr",
+    "recruitee.com",
+    "rippling.com",
+    "careers.google.com",
+    "careers.microsoft.com",
+    "amazon.jobs",
+    "metacareers.com",
+    "apple.com",
+    "stripe.com",
+    "careers.datadoghq.com",
+    "careers.airbnb.com",
+)
 BAD_CHARS_RE = re.compile(r"[\ufffd\u0000-\u0008\u000b\u000c\u000e-\u001f\u200b-\u200d\ufeff]")
 US_CITIZEN_RE = re.compile(r"\b(u\.?s\.?\s+citizenship|u\.?s\.?\s+citizen\s+only|security\s+clearance)\b", re.I)
 NO_SPONSOR_RE = re.compile(r"\b(does\s+not\s+offer\s+sponsorship|no\s+(?:visa\s+)?sponsorship|without\s+(?:visa\s+)?sponsorship)\b", re.I)
@@ -211,6 +254,25 @@ def detect_work_auth(location_text: str, description: str, existing: str = "") -
     if US_ONLY_AUTH_RE.search(haystack):
         return "Chỉ tuyển tại Mỹ (US Only)"
     return ""
+
+
+def is_safe_job_url(url: str) -> bool:
+    if not url or not url.startswith("https://"):
+        return False
+    host = extract_domain(url)
+    if not host or "." not in host or host in SHORTENER_DOMAINS:
+        return False
+    return True
+
+
+def detect_trust_tier(source: str, domain: str) -> str:
+    if source in {"Vietnam/APAC ATS", "Remote-First ATS"}:
+        return "verified_ats"
+    host = (domain or "").lower()
+    for suffix in VERIFIED_ATS_HOST_SUFFIXES:
+        if host == suffix or host.endswith("." + suffix):
+            return "verified_ats"
+    return "curated_board"
 
 
 def clean_text(raw: str) -> str:
@@ -626,12 +688,14 @@ def fetch_simplify_new_grad() -> tuple[list[dict], str | None]:
 def fetch_vn_apac_ats() -> tuple[list[dict], str | None]:
     """Fetch real Vietnam & APAC engineering/internship roles from public Greenhouse & SmartRecruiters boards."""
     gh_boards = [
+        ("opswat", "OPSWAT", 18, False),
         ("axon", "Axon", 18, False),
         ("worldquant", "WorldQuant", 12, False),
         ("agoda", "Agoda", 18, False),
     ]
     sr_boards = [
         ("BoschGroup", "Bosch Vietnam", "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=Vietnam&limit=40", 18),
+        ("RenesasElectronics", "Renesas Vietnam", "https://api.smartrecruiters.com/v1/companies/RenesasElectronics/postings?q=Vietnam&limit=25", 14),
         ("Grab", "Grab", "https://api.smartrecruiters.com/v1/companies/Grab/postings?limit=40", 12),
     ]
 
@@ -762,7 +826,7 @@ def fetch_vn_apac_ats() -> tuple[list[dict], str | None]:
         )
         return out[:limit]
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=7) as pool:
         futs = []
         for slug, label, lim, allow_g in gh_boards:
             futs.append((label, pool.submit(fetch_gh_one, slug, label, lim, allow_g)))
@@ -776,7 +840,7 @@ def fetch_vn_apac_ats() -> tuple[list[dict], str | None]:
 
     if not jobs and errors:
         return [], "; ".join(errors[:2])
-    return jobs[:75], None
+    return jobs[:95], None
 
 
 def fetch_remote_first_ats() -> tuple[list[dict], str | None]:
@@ -1624,8 +1688,13 @@ def build_live_dataset() -> dict:
         job["location"] = clean_text(job.get("location", ""))
         job["description"] = clean_text(job.get("description", ""))
         job["workAuth"] = detect_work_auth(job["location"], job["description"], str(job.get("workAuth") or ""))
-        if not job["title"] or NON_EN_TITLE_RE.search(job["title"]):
+        if not job["title"] or NON_EN_TITLE_RE.search(job["title"]) or NON_EN_DESC_RE.search(job["description"]):
             continue
+        if SCAM_JOB_RE.search(f"{job['title']} {job['description']}"):
+            continue
+        if not is_safe_job_url(job.get("url", "")):
+            continue
+        job["trustTier"] = detect_trust_tier(job.get("source", ""), job.get("domain", ""))
 
         # Freshness guard: skip expired postings
         pub_ts = int(job.get("publishedTs") or 0)
