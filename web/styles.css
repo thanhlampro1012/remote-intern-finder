@@ -2044,6 +2044,11 @@ mark {
   font-weight: 600;
 }
 
+.auth-provider-btn[hidden],
+.auth-divider[hidden] {
+  display: none;
+}
+
 .auth-divider {
   display: flex;
   align-items: center;

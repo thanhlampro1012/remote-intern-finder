@@ -96,3 +96,29 @@ create policy "alert_subscriptions_delete_own"
 grant select, insert, update, delete
   on table public.saved_items, public.alert_subscriptions
   to authenticated;
+
+create table if not exists public.page_events (
+  id bigint generated always as identity primary key,
+  session_id text not null check (char_length(session_id) between 8 and 64),
+  event_type text not null check (event_type in ('pageview', 'tab_switch', 'kanban_open', 'bookmark', 'search', 'auth_open')),
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_page_events_created
+  on public.page_events (created_at desc);
+
+create index if not exists idx_page_events_type_created
+  on public.page_events (event_type, created_at desc);
+
+alter table public.page_events enable row level security;
+
+drop policy if exists "page_events_insert_public" on public.page_events;
+create policy "page_events_insert_public"
+  on public.page_events
+  for insert
+  to anon, authenticated
+  with check (char_length(session_id) between 8 and 64);
+
+grant usage, select on sequence public.page_events_id_seq to anon, authenticated;
+grant insert on table public.page_events to anon, authenticated;

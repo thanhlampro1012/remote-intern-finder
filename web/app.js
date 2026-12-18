@@ -236,6 +236,7 @@
     dom.authSetupMsg = document.getElementById("auth-setup-msg");
     dom.authPanelLogin = document.getElementById("auth-panel-login");
     dom.authGithubBtn = document.getElementById("auth-github-btn");
+    dom.authGithubDivider = document.getElementById("auth-github-divider");
     dom.authMagicForm = document.getElementById("auth-magic-form");
     dom.authEmailInput = document.getElementById("auth-email-input");
     dom.authMagicSubmitBtn = document.getElementById("auth-magic-submit-btn");
@@ -505,6 +506,9 @@
         updatedAt: Date.now(),
       };
       showToast("Đã lưu vào danh sách theo dõi");
+      if (window.CloudSync) {
+        window.CloudSync.trackEvent("bookmark", { kind: found?.kind || "unknown" });
+      }
     }
     persistSavedMap();
     if (window.CloudSync && window.CloudSync.isSignedIn()) {
@@ -2063,6 +2067,10 @@
     dom.authPanelLogin.hidden = !configured || Boolean(user);
     dom.authPanelAccount.hidden = !configured || !user;
 
+    const githubEnabled = window.CloudSync.isGithubAuthEnabled();
+    if (dom.authGithubBtn) dom.authGithubBtn.hidden = !githubEnabled;
+    if (dom.authGithubDivider) dom.authGithubDivider.hidden = !githubEnabled;
+
     if (dom.authChangeConfigBtn) {
       dom.authChangeConfigBtn.hidden = !window.CloudSync.hasLocalOverride();
     }
@@ -2154,6 +2162,9 @@
       state.sort = "newest";
     } else if (nextTab === "resources" && state.sort === "newest") {
       state.sort = "relevance";
+    }
+    if (window.CloudSync) {
+      window.CloudSync.trackEvent("tab_switch", { tab: nextTab });
     }
     renderAll();
   }
@@ -2324,6 +2335,9 @@
       }
       state.savedStatusFilter = "all";
       applyView("kanban", false);
+      if (window.CloudSync) {
+        window.CloudSync.trackEvent("kanban_open", { savedCount: getSavedCountTotal() });
+      }
       renderAll();
     });
 
@@ -2834,6 +2848,19 @@
     updateAuthButtonHeader();
 
     if (window.CloudSync) {
+      let sentInSession = false;
+      try {
+        sentInSession = sessionStorage.getItem("arj_pv_sent_v1") === "1";
+        if (!sentInSession) sessionStorage.setItem("arj_pv_sent_v1", "1");
+      } catch (_) {}
+      if (!sentInSession) {
+        let refHost = "";
+        try {
+          if (document.referrer) refHost = new URL(document.referrer).hostname;
+        } catch (_) {}
+        window.CloudSync.trackEvent("pageview", { tab: state.tab, ref: refHost });
+      }
+
       window.CloudSync.init({
         onAuthChange: (user) => {
           renderAuthModalState();

@@ -2,7 +2,9 @@
   "use strict";
 
   const OVERRIDE_STORAGE_KEY = "arj_supabase_override_v1";
+  const SESSION_ID_KEY = "arj_session_id_v1";
   const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+  const ALLOWED_EVENTS = new Set(["pageview", "tab_switch", "kanban_open", "bookmark", "search", "auth_open"]);
 
   let sdkLoadPromise = null;
   let client = null;
@@ -60,6 +62,56 @@
 
   function hasLocalOverride() {
     return getLocalOverride() !== null;
+  }
+
+  function isGithubAuthEnabled() {
+    return Boolean(window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.enableGithubAuth);
+  }
+
+  function getOrCreateSessionId() {
+    try {
+      const existing = sessionStorage.getItem(SESSION_ID_KEY);
+      if (existing && existing.length >= 8 && existing.length <= 64) {
+        return existing;
+      }
+      const generated =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(SESSION_ID_KEY, generated);
+      return generated;
+    } catch (_) {
+      return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+  }
+
+  function trackEvent(eventType, payload) {
+    if (!ALLOWED_EVENTS.has(eventType)) return;
+    if (window.location.protocol === "file:") return;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return;
+
+    const cfg = getEffectiveConfig();
+    if (cfg.source === "none") return;
+
+    const sessionId = getOrCreateSessionId();
+    try {
+      fetch(`${cfg.url}/rest/v1/page_events`, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${cfg.anonKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          session_id: sessionId,
+          event_type: eventType,
+          payload: payload && typeof payload === "object" ? payload : {},
+        }),
+      }).catch(() => {});
+    } catch (_) {}
   }
 
   function ensureSdkLoaded() {
@@ -400,6 +452,7 @@
     init,
     isConfigured,
     hasLocalOverride,
+    isGithubAuthEnabled,
     getEffectiveConfig,
     getUser: () => currentUser,
     isSignedIn: () => Boolean(currentUser),
@@ -413,5 +466,6 @@
     deleteItem,
     loadAlertSubscription,
     saveAlertSubscription,
+    trackEvent,
   };
 })();
