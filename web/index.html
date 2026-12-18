@@ -6,7 +6,12 @@
   <title>Remote &amp; Intern Finder — Fullstack Edition</title>
   <meta name="description" content="Cổng tìm kiếm việc làm Remote, Thực tập IT (Intern/Junior) cập nhật tự động và kho tài nguyên Awesome Remote Job.">
   <meta name="theme-color" content="#22272e">
+  <link rel="canonical" href="https://thanhlampro1012.github.io/remote-intern-finder/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://thanhlampro1012.github.io/remote-intern-finder/">
   <meta property="og:title" content="Remote &amp; Intern Finder — Fullstack Edition">
@@ -20,8 +25,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Remote & Intern Finder",
+    "url": "https://thanhlampro1012.github.io/remote-intern-finder/",
+    "description": "Cổng tìm kiếm việc làm Remote Tech, Thực tập IT (Intern/Junior) cập nhật hằng ngày kèm bảng Kanban theo dõi ứng tuyển.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "vi",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "VND"
+    }
+  }
+  </script>
 </head>
 <body>
+  <noscript>
+    <div class="noscript-banner">
+      Remote &amp; Intern Finder cần JavaScript để lọc việc làm, tìm kiếm và đồng bộ bảng Kanban. Vui lòng bật JavaScript trên trình duyệt.
+    </div>
+  </noscript>
   <a class="skip-link" href="#results-section">Chuyển đến kết quả tìm kiếm</a>
 
   <header class="topbar" role="banner">
@@ -93,11 +120,14 @@
           class="btn btn-outline saved-header-btn"
           type="button"
           aria-pressed="false"
+          title="Mở bảng Kanban theo dõi ứng tuyển"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            <rect x="3" y="3" width="5" height="18" rx="1"></rect>
+            <rect x="10" y="3" width="5" height="12" rx="1"></rect>
+            <rect x="17" y="3" width="4" height="15" rx="1"></rect>
           </svg>
-          <span class="btn-label">Đã lưu</span>
+          <span class="btn-label">Kanban</span>
           <span id="saved-count-badge" class="count-pill">0</span>
         </button>
 
@@ -191,7 +221,23 @@
           </button>
         </div>
 
-        <div id="tab-meta-info" class="tab-meta-info"></div>
+        <div class="subnav-right">
+          <button
+            id="insights-open-btn"
+            class="insights-trigger-btn"
+            type="button"
+            aria-label="Mở phân tích thị trường Tech"
+            title="Xem biểu đồ xu hướng Tech Stack, cấp bậc và khu vực từ dữ liệu tuyển dụng"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Thị trường Tech</span>
+          </button>
+          <div id="tab-meta-info" class="tab-meta-info"></div>
+        </div>
       </div>
     </nav>
   </header>
@@ -227,6 +273,21 @@
     </aside>
 
     <main id="main-content" class="main-content" tabindex="-1">
+      <!-- Upcoming Interview / Deadline Reminder Banner -->
+      <section id="reminder-banner" class="reminder-banner" aria-label="Nhắc lịch phỏng vấn và hạn nộp sắp tới" hidden>
+        <div class="reminder-banner-main">
+          <span class="reminder-banner-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span>Sắp tới:</span>
+          </span>
+          <div id="reminder-banner-list" class="reminder-items"></div>
+        </div>
+        <button id="reminder-dismiss-btn" class="reminder-dismiss-btn" type="button" aria-label="Ẩn thông báo nhắc lịch" title="Ẩn tạm thông báo này">×</button>
+      </section>
+
       <!-- Compact Stats Strip -->
       <section id="hero-stats" class="hero-stats" aria-label="Tổng quan nhanh">
         <button id="stat-intern-btn" class="stat-card" type="button">
@@ -296,6 +357,31 @@
         </div>
 
         <div class="status-controls">
+          <label id="wrap-vn-friendly" class="checkbox-control" for="filter-vn-friendly" title="Chỉ hiện tin Việt Nam / APAC / Worldwide và loại tin yêu cầu US Work Auth">
+            <input id="filter-vn-friendly" type="checkbox">
+            <span>Phù hợp từ VN</span>
+          </label>
+
+          <label id="wrap-hide-us-auth" class="checkbox-control" for="filter-hide-us-auth" title="Ẩn các tin yêu cầu Quốc tịch Mỹ hoặc Không hỗ trợ Visa">
+            <input id="filter-hide-us-auth" type="checkbox">
+            <span>Ẩn US Work Auth</span>
+          </label>
+
+          <label id="wrap-has-salary" class="checkbox-control" for="filter-has-salary">
+            <input id="filter-has-salary" type="checkbox">
+            <span>Có lương</span>
+          </label>
+
+          <div id="wrap-age-filter" class="select-wrap">
+            <label class="sr-only" for="filter-age-select">Lọc theo thời gian đăng</label>
+            <select id="filter-age-select" class="select-control">
+              <option value="0">Mọi thời điểm</option>
+              <option value="1">24 giờ qua</option>
+              <option value="7">7 ngày qua</option>
+              <option value="30">30 ngày qua</option>
+            </select>
+          </div>
+
           <label id="wrap-hide-dead" class="checkbox-control" for="hide-dead-links" hidden>
             <input id="hide-dead-links" type="checkbox" checked>
             <span>Ẩn link hỏng</span>
@@ -368,6 +454,22 @@
               <span>Kanban</span>
             </button>
           </div>
+
+          <button
+            id="share-filter-btn"
+            class="btn btn-outline btn-sm"
+            type="button"
+            title="Sao chép đường dẫn kèm bộ lọc hiện tại để chia sẻ"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span class="btn-label">Chia sẻ lọc</span>
+          </button>
         </div>
       </section>
 
@@ -379,44 +481,47 @@
           <span id="saved-kanban-hint" class="saved-kanban-hint" hidden>Kéo thả thẻ hoặc chọn trạng thái để cập nhật tiến độ (gộp cả Live &amp; Tài nguyên)</span>
         </div>
         <div class="saved-toolbar-actions">
-          <button id="export-md-btn" class="btn btn-outline btn-sm" type="button">
+          <button id="add-custom-job-btn" class="btn btn-primary btn-sm" type="button" title="Tự thêm vị trí bạn ứng tuyển ngoài danh sách (TopCV, ITviec, LinkedIn...)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            <span>Xuất Markdown</span>
+            <span>Thêm job ngoài</span>
           </button>
-          <button id="export-csv-btn" class="btn btn-outline btn-sm" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Xuất CSV</span>
-          </button>
-          <button id="export-json-btn" class="btn btn-outline btn-sm" type="button" title="Sao lưu toàn bộ trạng thái Kanban &amp; ghi chú ra file JSON">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-              <polyline points="17 21 17 13 7 13 7 21"></polyline>
-              <polyline points="7 3 7 8 15 8"></polyline>
-            </svg>
-            <span>Sao lưu JSON</span>
-          </button>
-          <button id="import-json-btn" class="btn btn-outline btn-sm" type="button" title="Khôi phục danh sách đã sao lưu từ file JSON">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Khôi phục JSON</span>
-          </button>
+
+          <div class="dropdown-wrap">
+            <button
+              id="export-menu-btn"
+              class="btn btn-outline btn-sm"
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="export-menu-panel"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Xuất / Sao lưu</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="export-menu-panel" class="dropdown-menu" role="menu" hidden>
+              <button id="export-md-btn" class="dropdown-item" type="button" role="menuitem">Xuất danh sách Markdown (.md)</button>
+              <button id="export-csv-btn" class="dropdown-item" type="button" role="menuitem">Xuất bảng Excel / CSV (.csv)</button>
+              <div class="dropdown-divider" role="separator"></div>
+              <button id="export-json-btn" class="dropdown-item" type="button" role="menuitem">Sao lưu toàn bộ JSON</button>
+              <button id="import-json-btn" class="dropdown-item" type="button" role="menuitem">Khôi phục từ file JSON...</button>
+            </div>
+          </div>
           <input id="import-json-input" type="file" accept="application/json,.json" hidden>
         </div>
       </section>
 
       <!-- Tag Filter Bar -->
-      <section class="tag-bar" aria-label="Lọc theo Tag và Tech Stack">
+      <section id="tag-bar" class="tag-bar" aria-label="Lọc theo Tag và Tech Stack">
         <div class="tag-bar-header">
           <button
             id="tag-bar-toggle"
@@ -459,7 +564,15 @@
             <line x1="8" y1="11" x2="14" y2="11"></line>
           </svg>
           <h3>Không tìm thấy kết quả phù hợp</h3>
-          <p>Thử rút ngắn từ khóa, bỏ bớt tag hoặc chuyển sang chế độ Tất cả.</p>
+          <p>Thử rút ngắn từ khóa, bỏ bớt tag hoặc chọn nhanh gợi ý bên dưới:</p>
+          <div id="empty-quick-suggestions" class="empty-quick-chips" role="group" aria-label="Gợi ý tìm kiếm nhanh">
+            <button type="button" class="chip" data-quick-query="intern">Intern</button>
+            <button type="button" class="chip" data-quick-query="fullstack">Fullstack</button>
+            <button type="button" class="chip" data-quick-query="react">React</button>
+            <button type="button" class="chip" data-quick-query="node">Node.js</button>
+            <button type="button" class="chip" data-quick-query="python">Python</button>
+            <button type="button" class="chip" data-quick-query="vietnam">Vietnam</button>
+          </div>
           <button id="empty-reset-btn" class="btn btn-primary" type="button">Đặt lại bộ lọc</button>
         </div>
 
@@ -468,8 +581,34 @@
           <button id="show-all-btn" class="btn btn-ghost" type="button">Hiện tất cả</button>
         </div>
       </section>
+
+      <!-- App Footer & Data Source Health -->
+      <footer id="app-footer" class="app-footer" aria-label="Trạng thái nguồn dữ liệu">
+        <div class="footer-top">
+          <div id="footer-source-pills" class="footer-sources"></div>
+          <button id="pwa-install-btn" class="btn btn-outline btn-sm" type="button" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Cài làm App</span>
+          </button>
+        </div>
+        <div id="footer-meta-text" class="footer-meta">Remote &amp; Intern Finder — Tự động cập nhật 07:00 sáng mỗi ngày</div>
+        <div class="footer-trust-row">
+          <span>Miễn phí · Không quảng cáo · Không cookie theo dõi · Dữ liệu Kanban bảo vệ bằng RLS</span>
+          <button id="shortcuts-open-btn" class="link-btn" type="button">Phím tắt (?)</button>
+        </div>
+      </footer>
     </main>
   </div>
+
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Detail / Saved Note Slide-over Drawer -->
   <div id="detail-modal" class="modal drawer" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
@@ -500,16 +639,36 @@
         <div class="modal-divider"></div>
 
         <div class="form-field">
-          <label class="form-label" for="modal-status-select">Trạng thái theo dõi</label>
-          <div id="modal-stage-pills" class="stage-pills" role="group" aria-label="Chọn nhanh trạng thái theo dõi"></div>
-          <select id="modal-status-select" class="select-control full-width">
-            <option value="none">Chưa phân loại</option>
-            <option value="interested">Quan tâm</option>
-            <option value="applied">Đã nộp CV</option>
-            <option value="interview">Phỏng vấn</option>
-            <option value="offer">Offer</option>
-            <option value="ignored">Bỏ qua</option>
-          </select>
+          <span class="form-label" id="modal-stage-label">Trạng thái theo dõi</span>
+          <div id="modal-stage-pills" class="stage-pills" role="group" aria-labelledby="modal-stage-label"></div>
+        </div>
+
+        <div class="date-fields-grid">
+          <div class="form-field">
+            <label class="form-label" for="modal-applied-date">Ngày nộp CV</label>
+            <input id="modal-applied-date" class="input-control input-sm" type="date">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="modal-deadline-date">Hạn nộp (Deadline)</label>
+            <input id="modal-deadline-date" class="input-control input-sm" type="date">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="modal-interview-date">Lịch phỏng vấn</label>
+            <input id="modal-interview-date" class="input-control input-sm" type="date">
+          </div>
+        </div>
+
+        <div id="modal-ics-row" class="date-ics-row" hidden>
+          <button id="modal-export-ics-btn" class="btn btn-outline btn-sm" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Thêm vào Lịch (.ics)</span>
+          </button>
+          <span class="form-hint">Mở bằng Google Calendar / Apple Calendar (nhắc trước 1 giờ)</span>
         </div>
 
         <div class="form-field">
@@ -522,11 +681,43 @@
           ></textarea>
           <span id="modal-save-status" class="form-hint" aria-live="polite">Ghi chú được lưu tự động trên trình duyệt.</span>
         </div>
+
+        <details id="modal-checklist-panel" class="drawer-accordion" hidden>
+          <summary class="drawer-accordion-summary">
+            <span>Checklist chuẩn bị ứng tuyển</span>
+            <span id="modal-checklist-progress" class="count-pill">0/5</span>
+          </summary>
+          <div class="drawer-accordion-body">
+            <div class="checklist-bar-track" aria-hidden="true">
+              <div id="modal-checklist-bar" class="checklist-bar-fill" style="width: 0%"></div>
+            </div>
+            <div id="modal-checklist-items" class="checklist-items"></div>
+          </div>
+        </details>
+
+        <details id="modal-email-panel" class="drawer-accordion" hidden>
+          <summary class="drawer-accordion-summary">
+            <span>Mẫu thư ứng tuyển / Cold Email nhanh</span>
+            <span class="form-hint">Tự điền tên vị trí &amp; công ty</span>
+          </summary>
+          <div class="drawer-accordion-body">
+            <div class="email-template-toolbar">
+              <div class="view-toggle" role="group" aria-label="Chọn ngôn ngữ mẫu thư">
+                <button id="modal-email-lang-vi" class="view-btn is-active" type="button" aria-pressed="true">Tiếng Việt</button>
+                <button id="modal-email-lang-en" class="view-btn" type="button" aria-pressed="false">English</button>
+              </div>
+              <button id="modal-email-copy-btn" class="btn btn-primary btn-sm" type="button">Sao chép mẫu thư</button>
+            </div>
+            <label class="sr-only" for="modal-email-preview">Nội dung mẫu thư ứng tuyển</label>
+            <textarea id="modal-email-preview" class="textarea-control email-preview-box" rows="8"></textarea>
+          </div>
+        </details>
       </div>
 
       <div class="modal-footer">
         <div class="modal-footer-left">
           <button id="modal-bookmark-btn" class="btn btn-outline btn-sm" type="button">Lưu mục này</button>
+          <button id="modal-hide-btn" class="btn btn-ghost btn-sm" type="button">Ẩn tin</button>
           <button id="modal-copy-btn" class="btn btn-ghost btn-sm" type="button">Sao chép URL</button>
           <a id="modal-report-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Báo lỗi link</a>
         </div>
@@ -651,6 +842,18 @@
                 <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Backend"><span>Backend</span></label>
                 <label class="auth-check-item"><input type="checkbox" name="alert-role" value="Mobile"><span>Mobile</span></label>
                 <label class="auth-check-item"><input type="checkbox" name="alert-role" value="AI/ML/Data"><span>AI/ML/Data</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-role" value="DevOps/Cloud"><span>DevOps/Cloud</span></label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="form-label">Khu vực ưu tiên</span>
+              <div class="auth-check-grid">
+                <label class="auth-check-item"><input type="checkbox" name="alert-region" value="Vietnam" checked><span>Vietnam</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-region" value="APAC" checked><span>APAC</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-region" value="Worldwide" checked><span>Worldwide</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-region" value="Europe/UK"><span>Europe/UK</span></label>
+                <label class="auth-check-item"><input type="checkbox" name="alert-region" value="US/NA"><span>US/NA</span></label>
               </div>
             </div>
 
@@ -667,13 +870,153 @@
     </div>
   </div>
 
-  <!-- Live Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <!-- Custom Job Modal -->
+  <div id="custom-job-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="custom-job-title-heading" hidden>
+    <div id="custom-job-backdrop" class="modal-backdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-header">
+        <div class="modal-header-main">
+          <span class="badge">Kanban Cá Nhân</span>
+          <h2 id="custom-job-title-heading" class="modal-title">Thêm cơ hội tự nhập</h2>
+          <p class="modal-domain">Quản lý chung các vị trí nộp trên TopCV, ITviec, LinkedIn... trên cùng bảng Kanban</p>
+        </div>
+        <button id="custom-job-close-btn" class="icon-btn" type="button" aria-label="Đóng hộp thoại thêm job">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
 
-  <script src="data.js"></script>
-  <script src="live_jobs.js"></script>
-  <script src="supabase_config.js"></script>
-  <script src="cloud_sync.js"></script>
-  <script src="app.js"></script>
+      <form id="custom-job-form" class="modal-body">
+        <div class="form-field">
+          <label class="form-label" for="custom-job-title">Vị trí ứng tuyển *</label>
+          <input id="custom-job-title" class="input-control" type="text" placeholder="VD: Fullstack Intern (React / Node.js)" required maxlength="140">
+        </div>
+
+        <div class="form-two-col">
+          <div class="form-field">
+            <label class="form-label" for="custom-job-company">Công ty / Nguồn *</label>
+            <input id="custom-job-company" class="input-control" type="text" placeholder="VD: VNG, Shopee, TopCV..." required maxlength="100">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="custom-job-stage">Trạng thái ban đầu</label>
+            <select id="custom-job-stage" class="select-control full-width">
+              <option value="interested">Quan tâm</option>
+              <option value="applied" selected>Đã nộp CV</option>
+              <option value="interview">Phỏng vấn</option>
+              <option value="offer">Offer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="custom-job-url">Link tin tuyển dụng (tùy chọn)</label>
+          <input id="custom-job-url" class="input-control" type="url" placeholder="https://itviec.com/...">
+        </div>
+
+        <div class="date-fields-grid">
+          <div class="form-field">
+            <label class="form-label" for="custom-job-applied-date">Ngày nộp CV</label>
+            <input id="custom-job-applied-date" class="input-control input-sm" type="date">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="custom-job-deadline-date">Hạn nộp</label>
+            <input id="custom-job-deadline-date" class="input-control input-sm" type="date">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="custom-job-interview-date">Lịch phỏng vấn</label>
+            <input id="custom-job-interview-date" class="input-control input-sm" type="date">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="custom-job-note">Ghi chú (tùy chọn)</label>
+          <textarea id="custom-job-note" class="textarea-control" rows="3" placeholder="VD: Đã gửi CV tiếng Anh bản v2, vòng 1 làm test thuật toán..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="custom-job-cancel-btn" class="btn btn-ghost btn-sm" type="button">Hủy</button>
+          <button id="custom-job-submit-btn" class="btn btn-primary btn-sm" type="submit">Thêm vào Kanban</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Market Insights Modal -->
+  <div id="insights-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="insights-modal-title" hidden>
+    <div id="insights-backdrop" class="modal-backdrop"></div>
+    <div class="modal-panel is-wide" role="document">
+      <div class="modal-header">
+        <div class="modal-header-main">
+          <span class="badge">Market Insights &amp; News</span>
+          <h2 id="insights-modal-title" class="modal-title">Thị trường Tech &amp; Bản tin Tuyển dụng</h2>
+          <p id="insights-subtitle" class="modal-domain">Tổng hợp xu hướng tuyển dụng Live và tin tức thị trường IT mới nhất</p>
+        </div>
+        <button id="insights-close-btn" class="icon-btn" type="button" aria-label="Đóng bảng phân tích thị trường">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="insights-body" class="modal-body insights-body"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" hidden>
+    <div id="shortcuts-backdrop" class="modal-backdrop"></div>
+    <div class="modal-panel" role="document">
+      <div class="modal-header">
+        <div class="modal-header-main">
+          <span class="badge">Keyboard</span>
+          <h2 id="shortcuts-modal-title" class="modal-title">Phím tắt thao tác nhanh</h2>
+          <p class="modal-domain">Dùng bàn phím để tìm kiếm và điều hướng nhanh hơn</p>
+        </div>
+        <button id="shortcuts-close-btn" class="icon-btn" type="button" aria-label="Đóng bảng phím tắt">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-list">
+          <div class="shortcut-row">
+            <span>Tập trung vào ô tìm kiếm nhanh</span>
+            <span class="shortcut-keys"><kbd>/</kbd> hoặc <kbd>Ctrl</kbd>+<kbd>K</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Mở / đóng nhanh bảng Kanban</span>
+            <span class="shortcut-keys"><kbd>K</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Mở bảng hướng dẫn phím tắt này</span>
+            <span class="shortcut-keys"><kbd>?</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Đóng hộp thoại / Xóa từ khóa đang gõ</span>
+            <span class="shortcut-keys"><kbd>Esc</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Di chuyển giữa các nút bên trong hộp thoại</span>
+            <span class="shortcut-keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-undo-btn" class="toast-undo-btn" type="button" hidden>Hoàn tác</button>
+  </div>
+
+  <script defer src="live_jobs.js"></script>
+  <script defer src="supabase_config.js"></script>
+  <script defer src="cloud_sync.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>

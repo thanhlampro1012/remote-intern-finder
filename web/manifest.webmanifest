@@ -1,0 +1,31 @@
+{
+  "name": "Remote & Intern Finder — Fullstack Edition",
+  "short_name": "RemoteFinder",
+  "description": "Tìm thực tập IT (Intern/Junior), việc làm Remote Tech cập nhật mỗi sáng và bảng Kanban theo dõi ứng tuyển.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#22272e",
+  "theme_color": "#22272e",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,23 +1,44 @@
-name: Ruby
+name: Verify Web App & Data Pipeline
 
 on:
   push:
-    branches: [ '*' ]
+    branches:
+      - master
+      - main
   pull_request:
-    branches: [ '*' ]
+    branches:
+      - master
+      - main
 
 jobs:
-  build:
-
+  verify:
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v6
-    - name: Set up Ruby 2.6
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '2.6'
-    - name: Checks
-      run: |
-        gem install awesome_bot
-        awesome_bot README.md --allow-ssl -a 301,302,307,308,429,502,403 -w xbmc/xbmc,swiftui/fruta,shift.infinite.red,skipthedrive.com
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check JavaScript files
+        run: |
+          node --check web/app.js
+          node --check web/cloud_sync.js
+          node --check web/supabase_config.js
+          if [ -f web/sw.js ]; then node --check web/sw.js; fi
+
+      - name: Verify Python scripts compile cleanly
+        run: python -m py_compile web/fetch_live_jobs.py web/build_data.py web/check_links.py web/send_daily_alerts.py
+
+      - name: Verify resource dataset build
+        run: python web/build_data.py
+
+      - name: Dry-run daily email alert script
+        run: python web/send_daily_alerts.py --dry-run

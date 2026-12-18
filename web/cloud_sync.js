@@ -5,6 +5,7 @@
   const SESSION_ID_KEY = "arj_session_id_v1";
   const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
   const ALLOWED_EVENTS = new Set(["pageview", "tab_switch", "kanban_open", "bookmark", "search", "auth_open"]);
+  const DEFAULT_ALERT_REGIONS = ["Vietnam", "APAC", "Worldwide"];
 
   let sdkLoadPromise = null;
   let client = null;
@@ -25,6 +26,22 @@
     } catch (_) {
       return false;
     }
+  }
+
+  function isMissingColumnError(err, colName) {
+    if (!err) return false;
+    const code = String(err.code || "");
+    const msg = String(err.message || err.details || "").toLowerCase();
+    return (
+      code === "PGRST204" ||
+      code === "42703" ||
+      (colName && msg.includes(colName.toLowerCase()) && (msg.includes("column") || msg.includes("schema cache")))
+    );
+  }
+
+  function isTombstoneEntry(entry) {
+    if (!entry || typeof entry !== "object") return false;
+    return Boolean(entry.deleted || entry.snapshot?.deleted);
   }
 
   function getLocalOverride() {
@@ -85,6 +102,21 @@
     }
   }
 
+  function sanitizePayload(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return {};
+    const safe = {};
+    let keys = 0;
+    for (const [k, v] of Object.entries(payload)) {
+      if (keys >= 8) break;
+      const cleanKey = String(k).slice(0, 32);
+      if (typeof v === "string") safe[cleanKey] = v.slice(0, 120);
+      else if (typeof v === "number" && Number.isFinite(v)) safe[cleanKey] = v;
+      else if (typeof v === "boolean") safe[cleanKey] = v;
+      keys++;
+    }
+    return safe;
+  }
+
   function trackEvent(eventType, payload) {
     if (!ALLOWED_EVENTS.has(eventType)) return;
     if (window.location.protocol === "file:") return;
@@ -95,6 +127,7 @@
     if (cfg.source === "none") return;
 
     const sessionId = getOrCreateSessionId();
+    const safePayload = sanitizePayload(payload);
     try {
       fetch(`${cfg.url}/rest/v1/page_events`, {
         method: "POST",
@@ -108,7 +141,7 @@
         body: JSON.stringify({
           session_id: sessionId,
           event_type: eventType,
-          payload: payload && typeof payload === "object" ? payload : {},
+          payload: safePayload,
         }),
       }).catch(() => {});
     } catch (_) {}
@@ -272,6 +305,53 @@
     notifyAuthChange(null);
   }
 
+  function toRemoteRow(userId, itemId, entry) {
+    const updatedIso = new Date(Number(entry.updatedAt) || Date.now()).toISOString();
+    if (isTombstoneEntry(entry)) {
+      return {
+        user_id: userId,
+        item_id: itemId,
+        saved: false,
+        status: "none",
+        note: "",
+        snapshot: { deleted: true },
+        updated_at: updatedIso,
+      };
+    }
+    return {
+      user_id: userId,
+      item_id: itemId,
+      saved: Boolean(entry.saved),
+      status: entry.status || "none",
+      note: entry.note || "",
+      snapshot: entry.snapshot || null,
+      updated_at: updatedIso,
+    };
+  }
+
+  function fromRemoteRow(row) {
+    const parsedTs = Date.parse(row.updated_at);
+    const updatedAt = Number.isFinite(parsedTs) ? parsedTs : 0;
+    const deleted = Boolean(row.snapshot && row.snapshot.deleted === true);
+    if (deleted) {
+      return {
+        deleted: true,
+        saved: false,
+        status: "none",
+        note: "",
+        snapshot: { deleted: true },
+        updatedAt,
+      };
+    }
+    return {
+      saved: Boolean(row.saved),
+      status: row.status || "interested",
+      note: typeof row.note === "string" ? row.note : "",
+      snapshot: row.snapshot || null,
+      updatedAt,
+    };
+  }
+
   async function syncNow(localSavedMap) {
     if (!client || !currentUser || isSyncing) {
       return localSavedMap;
@@ -288,14 +368,7 @@
       const remoteRows = Array.isArray(data) ? data : [];
       const remoteById = {};
       for (const row of remoteRows) {
-        const parsedTs = Date.parse(row.updated_at);
-        remoteById[row.item_id] = {
-          saved: Boolean(row.saved),
-          status: row.status || "interested",
-          note: typeof row.note === "string" ? row.note : "",
-          snapshot: row.snapshot || null,
-          updatedAt: Number.isFinite(parsedTs) ? parsedTs : 0,
-        };
+        remoteById[row.item_id] = fromRemoteRow(row);
       }
 
       const merged = {};
@@ -311,15 +384,7 @@
 
         if (localEntry && !remoteEntry) {
           merged[itemId] = localEntry;
-          toPush.push({
-            user_id: currentUser.id,
-            item_id: itemId,
-            saved: Boolean(localEntry.saved),
-            status: localEntry.status || "none",
-            note: localEntry.note || "",
-            snapshot: localEntry.snapshot || null,
-            updated_at: new Date(localEntry.updatedAt || Date.now()).toISOString(),
-          });
+          toPush.push(toRemoteRow(currentUser.id, itemId, localEntry));
         } else if (!localEntry && remoteEntry) {
           merged[itemId] = remoteEntry;
         } else if (localEntry && remoteEntry) {
@@ -329,15 +394,7 @@
             merged[itemId] = remoteEntry;
           } else {
             merged[itemId] = localEntry;
-            toPush.push({
-              user_id: currentUser.id,
-              item_id: itemId,
-              saved: Boolean(localEntry.saved),
-              status: localEntry.status || "none",
-              note: localEntry.note || "",
-              snapshot: localEntry.snapshot || null,
-              updated_at: new Date(localTs || Date.now()).toISOString(),
-            });
+            toPush.push(toRemoteRow(currentUser.id, itemId, localEntry));
           }
         }
       }
@@ -366,18 +423,10 @@
     if (!client || !currentUser || !entry) return;
     notifySyncState("syncing", "Đang lưu Cloud...");
     try {
-      const { error } = await client.from("saved_items").upsert(
-        {
-          user_id: currentUser.id,
-          item_id: itemId,
-          saved: Boolean(entry.saved),
-          status: entry.status || "none",
-          note: entry.note || "",
-          snapshot: entry.snapshot || null,
-          updated_at: new Date(entry.updatedAt || Date.now()).toISOString(),
-        },
-        { onConflict: "user_id,item_id" }
-      );
+      const row = toRemoteRow(currentUser.id, itemId, entry);
+      const { error } = await client
+        .from("saved_items")
+        .upsert(row, { onConflict: "user_id,item_id" });
       if (error) throw error;
       notifySyncState("synced", "Đã đồng bộ Cloud");
     } catch (err) {
@@ -385,20 +434,20 @@
     }
   }
 
-  async function deleteItem(itemId) {
+  async function markDeleted(itemId, updatedAt) {
     if (!client || !currentUser || !itemId) return;
-    notifySyncState("syncing", "Đang cập nhật Cloud...");
-    try {
-      const { error } = await client
-        .from("saved_items")
-        .delete()
-        .eq("user_id", currentUser.id)
-        .eq("item_id", itemId);
-      if (error) throw error;
-      notifySyncState("synced", "Đã đồng bộ Cloud");
-    } catch (err) {
-      notifySyncState("error", err?.message || "Chưa xóa được trên Cloud");
-    }
+    await upsertItem(itemId, {
+      deleted: true,
+      saved: false,
+      status: "none",
+      note: "",
+      snapshot: { deleted: true },
+      updatedAt: updatedAt || Date.now(),
+    });
+  }
+
+  async function deleteItem(itemId) {
+    return markDeleted(itemId, Date.now());
   }
 
   async function loadAlertSubscription() {
@@ -406,22 +455,39 @@
       enabled: false,
       levels: ["Intern", "Junior"],
       roles: ["Fullstack"],
+      regions: [...DEFAULT_ALERT_REGIONS],
       keywords: "",
+      legacySchema: false,
     };
     if (!client || !currentUser) return defaults;
-    const { data, error } = await client
+
+    let res = await client
       .from("alert_subscriptions")
-      .select("enabled, levels, roles, keywords, last_sent_at")
+      .select("enabled, levels, roles, regions, keywords, last_sent_at")
       .eq("user_id", currentUser.id)
       .maybeSingle();
-    if (error) throw error;
-    if (!data) return defaults;
+
+    let legacySchema = false;
+    if (res.error && isMissingColumnError(res.error, "regions")) {
+      legacySchema = true;
+      res = await client
+        .from("alert_subscriptions")
+        .select("enabled, levels, roles, keywords, last_sent_at")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+    }
+
+    if (res.error) throw res.error;
+    const data = res.data;
+    if (!data) return { ...defaults, legacySchema };
     return {
       enabled: Boolean(data.enabled),
       levels: Array.isArray(data.levels) ? data.levels : ["Intern", "Junior"],
       roles: Array.isArray(data.roles) ? data.roles : ["Fullstack"],
+      regions: Array.isArray(data.regions) ? data.regions : [...DEFAULT_ALERT_REGIONS],
       keywords: typeof data.keywords === "string" ? data.keywords : "",
       lastSentAt: data.last_sent_at || null,
+      legacySchema,
     };
   }
 
@@ -432,7 +498,7 @@
     if (!currentUser.email) {
       throw new Error("Tài khoản hiện tại chưa có địa chỉ email.");
     }
-    const payload = {
+    const basePayload = {
       user_id: currentUser.id,
       email: currentUser.email,
       enabled: Boolean(prefs.enabled),
@@ -441,11 +507,26 @@
       keywords: String(prefs.keywords || "").trim(),
       updated_at: new Date().toISOString(),
     };
-    const { error } = await client
+    const regions =
+      Array.isArray(prefs.regions) && prefs.regions.length > 0
+        ? prefs.regions
+        : [...DEFAULT_ALERT_REGIONS];
+
+    const fullPayload = { ...basePayload, regions };
+    let { error } = await client
       .from("alert_subscriptions")
-      .upsert(payload, { onConflict: "user_id" });
+      .upsert(fullPayload, { onConflict: "user_id" });
+
+    if (error && isMissingColumnError(error, "regions")) {
+      const fallback = await client
+        .from("alert_subscriptions")
+        .upsert(basePayload, { onConflict: "user_id" });
+      if (fallback.error) throw fallback.error;
+      return { ...basePayload, regions, legacySchema: true };
+    }
+
     if (error) throw error;
-    return payload;
+    return { ...fullPayload, legacySchema: false };
   }
 
   window.CloudSync = {
@@ -463,6 +544,7 @@
     signOut,
     syncNow,
     upsertItem,
+    markDeleted,
     deleteItem,
     loadAlertSubscription,
     saveAlertSubscription,

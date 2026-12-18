@@ -16,21 +16,25 @@ Tất cả phần mã nguồn, database, bảo mật RLS và tự động hóa c
 
 ---
 
-## Phần 1 — Bắt buộc làm (30 giây) để đăng nhập Email hoạt động
+## Phần 1 — Bắt buộc làm (1 phút) để đăng nhập Email & nâng cấp DB mới hoạt động
 
-Nếu chưa làm bước này, người dùng bấm link đăng nhập trong email sẽ bị chuyển về `localhost:3000` bị lỗi.
+1. **Cập nhật Schema mới (nếu bạn đã chạy bản SQL cũ trước đó):**
+   - Mở [Supabase SQL Editor](https://supabase.com/dashboard/project/ooskgorrxymxtsnwbqfr/sql/new) → dán toàn bộ nội dung file `supabase/schema.sql` rồi bấm **Run**.
+   - Script này chạy lại hoàn toàn an toàn (không mất dữ liệu cũ), bổ sung 2 cột `regions` & `sent_job_ids` cho bảng `alert_subscriptions` (lọc khu vực + chống gửi trùng email mỗi sáng) và giới hạn kích thước `payload` trên bảng `page_events`.
 
-1. Mở: https://supabase.com/dashboard/project/ooskgorrxymxtsnwbqfr/auth/url-configuration
-2. Ở ô **Site URL**, dán đúng:
-   ```text
-   https://thanhlampro1012.github.io/remote-intern-finder/
-   ```
-3. Ở mục **Redirect URLs**, bấm **Add URL** và thêm:
-   ```text
-   https://thanhlampro1012.github.io/remote-intern-finder/
-   ```
-   *(Tùy chọn: thêm thêm `http://localhost:8765/` nếu bạn còn test đăng nhập ở máy cá nhân).*
-4. Bấm **Save**.
+2. **Cấu hình Redirect URL cho đăng nhập Magic Link:**
+   Nếu chưa làm bước này, người dùng bấm link đăng nhập trong email sẽ bị chuyển về `localhost:3000` bị lỗi.
+   - Mở: https://supabase.com/dashboard/project/ooskgorrxymxtsnwbqfr/auth/url-configuration
+   - Ở ô **Site URL**, dán đúng:
+     ```text
+     https://thanhlampro1012.github.io/remote-intern-finder/
+     ```
+   - Ở mục **Redirect URLs**, bấm **Add URL** và thêm:
+     ```text
+     https://thanhlampro1012.github.io/remote-intern-finder/
+     ```
+     *(Tùy chọn: thêm thêm `http://localhost:8765/` nếu bạn còn test đăng nhập ở máy cá nhân).*
+   - Bấm **Save**.
 
 ---
 
@@ -77,9 +81,10 @@ Nếu chưa làm bước này, người dùng bấm link đăng nhập trong ema
 ## Phần 4 — Checklist test nghiệm thu trước khi chia sẻ (2 phút)
 
 - [ ] Mở https://thanhlampro1012.github.io/remote-intern-finder/ trên laptop và điện thoại → bấm **Đăng nhập** → nhập Email nhận Magic Link → bấm link xác nhận quay lại đúng web.
-- [ ] Lưu 1–2 job → mở **Kanban** → kéo 1 thẻ sang **Đã nộp CV** → bấm **Chi tiết** ghi 1 dòng chú thích.
-- [ ] Mở trình duyệt khác / tab ẩn danh → đăng nhập lại đúng email đó → thấy thẻ Kanban và ghi chú đồng bộ về đầy đủ.
-- [ ] Bật **Nhận email tóm tắt job mới lúc 07:00 sáng** → bấm **Lưu cài đặt Email** → vào https://github.com/thanhlampro1012/remote-intern-finder/actions → chọn **Update Live Jobs & Deploy GitHub Pages** → bấm **Run workflow** → kiểm tra hộp thư xem nhận được email chưa.
+- [ ] Gõ tìm kiếm không dấu (`thuc tap`, `viet nam`) kiểm tra highlight đúng từ có dấu; bấm **Lưu** 1 job → mở **Kanban** → thử **+ Thêm job ngoài**, kéo thẻ sang **Đã nộp CV** (kiểm tra tự điền ngày nộp CV & thống kê phễu) → mở **Chi tiết** đặt hạn nộp / lịch phỏng vấn và ghi chú.
+- [ ] Thử bấm bỏ lưu 1 mục có ghi chú → xác nhận xóa thành công và không bị hồi sinh sau khi đồng bộ Cloud trên trình duyệt khác.
+- [ ] Kiểm tra mục **Tuyển tại Việt Nam**, **Junior / New Grad**, bộ lọc **Ẩn US Work Auth** và mở **Thị trường Tech** xem biểu đồ + **Bản tin Thị trường Tuyển dụng**.
+- [ ] Bật **Nhận email tóm tắt job mới lúc 07:00 sáng** → chọn **Khu vực ưu tiên** (`Vietnam`, `APAC`, `Worldwide`) → bấm **Lưu cài đặt Email** → vào https://github.com/thanhlampro1012/remote-intern-finder/actions → chọn **Update Live Jobs & Deploy GitHub Pages** → bấm **Run workflow** → kiểm tra hộp thư xem nhận được email kèm link hủy đăng ký chưa.
 
 ---
 

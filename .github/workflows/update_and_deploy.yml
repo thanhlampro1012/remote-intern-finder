@@ -2,8 +2,10 @@ name: Update Live Jobs & Deploy GitHub Pages
 
 on:
   schedule:
-    # 00:00 UTC = 07:00 sáng giờ Việt Nam mỗi ngày
+    # 00:00 UTC = 07:00 sáng giờ VN (cập nhật job + gửi email)
     - cron: "0 0 * * *"
+    # 12:00 UTC = 19:00 tối giờ VN (chỉ làm mới job & bản tin thị trường)
+    - cron: "0 12 * * *"
   push:
     branches:
       - master
@@ -35,11 +37,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore incremental link health cache
+        uses: actions/cache@v4
+        with:
+          path: web/link_health.json
+          key: link-health-v2-${{ github.run_id }}
+          restore-keys: |
+            link-health-v2-
+
       - name: Fetch live remote jobs and internships
         run: python web/fetch_live_jobs.py
 
       - name: Send daily job alert emails
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * *') || github.event_name == 'workflow_dispatch'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -54,19 +64,31 @@ jobs:
       - name: Build initial resource dataset
         run: python web/build_data.py
 
-      - name: Check link health (incremental cache)
+      - name: Check link health (incremental 7-day cache)
         run: python web/check_links.py --max-age-days 7 --workers 25 --timeout 5
 
       - name: Rebuild dataset with link health metadata
         run: python web/build_data.py
 
+      - name: Package clean static site into _site
+        run: |
+          mkdir -p _site
+          for f in index.html 404.html styles.css app.js cloud_sync.js supabase_config.js \
+                   live_jobs.js live_jobs.json data.json data.js \
+                   favicon.svg icon-192.png icon-512.png og-image.png \
+                   manifest.webmanifest sw.js robots.txt sitemap.xml; do
+            if [ -f "web/$f" ]; then
+              cp "web/$f" "_site/$f"
+            fi
+          done
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload web artifact
+      - name: Upload clean static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: _site
 
   deploy:
     environment:

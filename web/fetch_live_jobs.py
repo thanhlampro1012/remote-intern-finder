@@ -1,33 +1,41 @@
 #!/usr/bin/env python3
-"""Fetch live remote jobs and tech internships from public free APIs into web/live_jobs.json & web/live_jobs.js."""
+"""Fetch live remote jobs and tech internships from public free APIs/RSS into web/live_jobs.json & web/live_jobs.js."""
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 WEB_DIR = Path(__file__).resolve().parent
 OUT_JSON_PATH = WEB_DIR / "live_jobs.json"
 OUT_JS_PATH = WEB_DIR / "live_jobs.js"
 
-USER_AGENT = "AwesomeRemoteInternFinder/1.0 (+https://github.com/thanhlampro1012/remote-intern-finder)"
-MAX_TOTAL_JOBS = 280
+USER_AGENT = "Mozilla/5.0 (compatible; AwesomeRemoteInternFinder/2.1; +https://github.com/thanhlampro1012/remote-intern-finder)"
+MAX_TOTAL_JOBS = 440
+MAX_JOB_AGE_DAYS = 60
+MAX_SIMPLIFY_AGE_DAYS = 120
+MAX_NEWS_ITEMS = 10
 
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
+ALNUM_RE = re.compile(r"[^a-z0-9]+")
 
 INTERN_RE = re.compile(
-    r"\b(intern(?:ship)?s?|co-?op|student|trainee|apprentice|working student|werkstudent)\b",
+    r"\b(intern(?:ship)?s?|co-?op|student|trainee|apprentice|working student|werkstudent|praktikum)\b",
     re.I,
 )
 JUNIOR_RE = re.compile(
-    r"\b(junior|jr\.?|fresher|entry[- ]level|new\s+grad(?:uate)?|graduate|associate)\b",
+    r"\b(junior|jr\.?|fresher|entry[- ]level|new\s+grad(?:uate)?|graduate|associate\s+(?:software|engineer|developer))\b",
     re.I,
 )
 SENIOR_RE = re.compile(
@@ -65,7 +73,52 @@ QA_SEC_RE = re.compile(
     re.I,
 )
 DESIGN_PROD_RE = re.compile(
-    r"\b(product\s+manager|product\s+designer|ux|ui/ux|figma|graphic\s+designer)\b",
+    r"\b(product\s+manager|product\s+designer|ux|ui/ux|figma|design\s+systems)\b",
+    re.I,
+)
+
+TECH_POSITIVE_RE = re.compile(
+    r"\b(software|engineer|developer|programmer|coder|full[- ]?stack|front[- ]?end|back[- ]?end|"
+    r"devops|sre|cloud|platform|infrastructure|data\s+scientist|data\s+engineer|data\s+analyst|"
+    r"machine\s+learning|ai\s+engineer|ml\s+engineer|llm|nlp|qa|sdet|test\s+automation|"
+    r"cybersecurity|security\s+engineer|appsec|pentest|mobile|ios|android|flutter|react|vue|"
+    r"angular|node\.?js|python|golang|rust|java|kotlin|typescript|javascript|php|laravel|"
+    r"ruby|rails|\.net|dotnet|c\+\+|embedded|firmware|blockchain|solidity|web3|architect|"
+    r"product\s+designer|ui/ux|ux\s+designer|technical\s+product|tech\s+lead|cto|"
+    r"database|dba|systems\s+engineer|network\s+engineer|site\s+reliability|it\s+support|helpdesk)\b",
+    re.I,
+)
+
+NON_TECH_REJECT_RE = re.compile(
+    r"\b(call\s*center|account\s+executive|sales\s+(?:rep|manager|director|development|executive|specialist)|"
+    r"vertriebsmanager|vertrieb|business\s+development|bd\s+manager|recruiter|talent\s+acquisition|"
+    r"customer\s+(?:support|service|success|care)|atenci[oó]n|asesor(?:a)?|telemarketing|cold\s+call|"
+    r"copywriter|content\s+writer|social\s+media|seo\s+specialist|growth\s+marketer|marketing\s+manager|"
+    r"human\s+resources|hr\s+(?:manager|generalist|partner)|accountant|bookkeeper|payroll|"
+    r"legal\s+counsel|paralegal|attorney|lawyer|nurse|therapist|physician|pharmacist|"
+    r"teacher|tutor|instructor|housekeeper|executive\s+assistant|virtual\s+assistant|"
+    r"founders?\s+associate|operations\s+coordinator|supply\s+chain|logistics|prop\s+trading|"
+    r"mechanical|manufacturing|production\s+planner|chemical|civil\s+engineer|electrical\s+design|"
+    r"pcb\s+layout|hardware\s+electronic|ip\s+design\s+verification|analog\s+ic|ic\s+layout|"
+    r"ai\s+data\s+rater|data\s+rater|ai\s+trainer|visual\s+evaluator|search\s+quality\s+rater|"
+    r"procurement|purchasing|merchandising|warehouse|facility|facilities|ehs|safety\s+officer|"
+    r"accounting|finance\s+intern|tax\s+intern|audit\s+intern|communications\s+intern)\b",
+    re.I,
+)
+
+STRICT_TECH_TITLE_RE = re.compile(
+    r"\b(software|developer|programmer|full[- ]?stack|front[- ]?end|back[- ]?end|"
+    r"devops|sre|sdet|qa\s+engineer|data\s+scientist|data\s+engineer|ml\s+engineer|ai\s+engineer|"
+    r"security\s+engineer|cloud\s+engineer|platform\s+engineer|mobile\s+engineer|systems\s+engineer|"
+    r"network\s+engineer|embedded\s+software|firmware\s+engineer|web\s+developer|architect|tech\s+lead|"
+    r"autosar|cybersecurity|machine\s+learning|computer\s+vision)\b",
+    re.I,
+)
+
+NEWS_RELEVANT_RE = re.compile(
+    r"\b(hiring|who\s+is\s+hiring|job\s+market|layoff|layoffs|intern(?:ship)?|remote\s+work|salary|salaries|"
+    r"career|interview|developer\s+jobs|tech\s+jobs|engineer|tuy[eể]n\s+d[uụ]ng|vi[eệ]c\s+l[aà]m|"
+    r"l[uươ]ơng|th[uự]c\s+t[aậ]p|nh[aâ]n\s+s[uự]|vietnam|vi[eệ]t\s+nam|ai\s+talent|new\s+grad|fresher)\b",
     re.I,
 )
 
@@ -89,20 +142,100 @@ TECH_TAG_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("Web3/Crypto", re.compile(r"\b(web3|crypto|blockchain|solidity)\b", re.I)),
 ]
 
+WORLDWIDE_RE = re.compile(
+    r"\b(worldwide|anywhere(?:\s+in\s+the\s+world)?|global(?:ly)?|remote\s+only|everywhere|international|all\s+countries)\b",
+    re.I,
+)
+VIETNAM_RE = re.compile(
+    r"\b(vietnam|vi[eệ]t\s*nam|hanoi|ha\s+noi|ho\s+chi\s+minh|hcmc|saigon|da\s+nang)\b",
+    re.I,
+)
+APAC_RE = re.compile(
+    r"\b(apac|asia(?:-pacific)?|vietnam|vi[eệ]t\s*nam|singapore|australia|new\s+zealand|"
+    r"japan|tokyo|korea|seoul|taiwan|china|hong\s+kong|india|philippines|indonesia|"
+    r"malaysia|thailand|sydney|melbourne|bangalore|bengaluru|sea|southeast\s+asia)\b",
+    re.I,
+)
+EUROPE_RE = re.compile(
+    r"\b(europe(?:an)?|emea|eu|uk|united\s+kingdom|britain|england|scotland|ireland|dublin|"
+    r"germany|deutschland|berlin|munich|m[uü]nchen|hamburg|frankfurt|stuttgart|cologne|k[oö]ln|"
+    r"homeoffice|france|paris|lyon|spain|madrid|barcelona|poland|warsaw|krakow|netherlands|"
+    r"amsterdam|austria|vienna|switzerland|zurich|sweden|stockholm|norway|denmark|finland|"
+    r"portugal|lisbon|italy|milan|rome|belgium|czech|prague|romania|bucharest|estonia|ukraine|greece|hungary)\b",
+    re.I,
+)
+US_NA_RE = re.compile(
+    r"\b(usa|u\.s\.a?\.?|united\s+states|us\s+only|us\s+remote|remote\s*[-–—]\s*us|remote\s+in\s+us|"
+    r"canada|toronto|vancouver|montreal|ottawa|north\s+america|americas|new\s+york|san\s+francisco|"
+    r"seattle|austin|boston|chicago|los\s+angeles|bay\s+area|silicon\s+valley|washington\s+d\.?c\.?|"
+    r"california|texas|florida|massachusetts|virginia|colorado|georgia|illinois|new\s+jersey)\b",
+    re.I,
+)
+US_STATE_RE = re.compile(
+    r"(?:,\s*|\bRemote\s*[-–(]\s*)(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b"
+)
+LATAM_RE = re.compile(
+    r"\b(latam|latin\s+america|south\s+america|brazil|brasil|mexico|m[eé]xico|argentina|"
+    r"colombia|chile|peru|per[uú]|uruguay|ecuador|costa\s+rica|panama|venezuela)\b",
+    re.I,
+)
+
+KEEP_QUERY_KEYS = {"id", "job_id", "gh_jid", "jid", "posting", "position"}
+
+NON_EN_TITLE_RE = re.compile(
+    r"(?:\b(?:desarrollador(?:/a)?|ingeniero(?:/a)?|remoto|architekt(?:in)?|praktikum|praktikant(?:in)?|"
+    r"werkstudent(?:in)?|entwickler(?:in)?|vertrieb\w*|berater(?:in)?|sachbearbeiter|d[eé]veloppeur|"
+    r"ing[eé]nieur|mobiles\s+arbeiten|homeoffice|agentes\s+ia|para\s+empresa|desde\s+casa)\b|"
+    r"\(\s*(?:m\s*[/|]\s*w\s*[/|]\s*d|w\s*[/|]\s*m\s*[/|]\s*d|f\s*[/|]\s*m\s*[/|]\s*d|gn|all\s+genders)\s*\)|"
+    r"[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af])",
+    re.I,
+)
+BAD_CHARS_RE = re.compile(r"[\ufffd\u0000-\u0008\u000b\u000c\u000e-\u001f\u200b-\u200d\ufeff]")
+US_CITIZEN_RE = re.compile(r"\b(u\.?s\.?\s+citizenship|u\.?s\.?\s+citizen\s+only|security\s+clearance)\b", re.I)
+NO_SPONSOR_RE = re.compile(r"\b(does\s+not\s+offer\s+sponsorship|no\s+(?:visa\s+)?sponsorship|without\s+(?:visa\s+)?sponsorship)\b", re.I)
+US_ONLY_AUTH_RE = re.compile(
+    r"\b(u\.?s\.?\s+only|united\s+states\s+only|remote\s*[-–—(]\s*u\.?s\.?\s+only|"
+    r"u\.?s\.?\s+work\s+authorization|authorized\s+to\s+work\s+in\s+the\s+u\.?s\.?|must\s+reside\s+in\s+the\s+u\.?s\.?)\b",
+    re.I,
+)
+
+
+def detect_work_auth(location_text: str, description: str, existing: str = "") -> str:
+    if existing:
+        return existing
+    haystack = f"{location_text} {description}"
+    if US_CITIZEN_RE.search(haystack):
+        return "Yêu cầu Quốc tịch Mỹ"
+    if NO_SPONSOR_RE.search(haystack):
+        return "Không hỗ trợ Visa"
+    if US_ONLY_AUTH_RE.search(haystack):
+        return "Chỉ tuyển tại Mỹ (US Only)"
+    return ""
+
+
+def clean_text(raw: str) -> str:
+    if not raw:
+        return ""
+    text = html.unescape(str(raw))
+    text = BAD_CHARS_RE.sub(" ", text)
+    return WS_RE.sub(" ", text).strip()
+
+
+def fetch_text(url: str, timeout: int = 18, accept: str = "application/json,application/xml,text/xml,*/*") -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
 
 def fetch_json(url: str, timeout: int = 18) -> dict | list:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read().decode("utf-8", errors="replace")
-    return json.loads(raw)
+    return json.loads(fetch_text(url, timeout=timeout, accept="application/json"))
 
 
-def strip_html(raw_html: str, max_len: int = 220) -> str:
+def strip_html(raw_html: str, max_len: int = 240) -> str:
     if not raw_html:
         return ""
     text = HTML_TAG_RE.sub(" ", raw_html)
-    text = html.unescape(text)
-    text = WS_RE.sub(" ", text).strip()
+    text = clean_text(text)
     if len(text) > max_len:
         text = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(",.;:-") + "…"
     return text
@@ -115,6 +248,50 @@ def extract_domain(url: str) -> str:
     if host.startswith("www."):
         host = host[4:]
     return host
+
+
+def normalize_url_key(url: str) -> str:
+    parsed = urlparse(url.strip())
+    scheme = (parsed.scheme or "https").lower()
+    netloc = parsed.netloc.lower()
+    if netloc.startswith("www."):
+        netloc = netloc[4:]
+    path = parsed.path.rstrip("/") or "/"
+    kept_params = [
+        (k.lower(), v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        if k.lower() in KEEP_QUERY_KEYS
+    ]
+    kept_params.sort()
+    query = urlencode(kept_params)
+    return urlunparse((scheme, netloc, path, "", query, ""))
+
+
+def stable_live_id(url: str) -> str:
+    digest = hashlib.sha1(normalize_url_key(url).encode("utf-8")).hexdigest()[:12]
+    return f"live-{digest}"
+
+
+def normalize_pair_part(text: str) -> str:
+    return ALNUM_RE.sub(" ", (text or "").lower()).strip()
+
+
+def is_tech_job(title: str, category: str = "", raw_tags: list[str] | None = None) -> bool:
+    title_str = clean_text(title or "")
+    if not title_str:
+        return False
+    if NON_EN_TITLE_RE.search(title_str):
+        return False
+    # Reject obvious non-tech roles unless title clearly states an engineering/dev role
+    if NON_TECH_REJECT_RE.search(title_str) and not STRICT_TECH_TITLE_RE.search(title_str):
+        return False
+    haystack = f"{title_str} {category} {' '.join(raw_tags or [])}"
+    if TECH_POSITIVE_RE.search(haystack):
+        return True
+    for _, pattern in TECH_TAG_RULES:
+        if pattern.search(title_str):
+            return True
+    return False
 
 
 def detect_level(title: str, seniority_list: list[str] | None = None, forced: str | None = None) -> str:
@@ -158,32 +335,40 @@ def detect_role_focus(title: str, category: str = "", raw_tags: list[str] | None
 
 
 def detect_region(location_text: str) -> str:
-    loc = (location_text or "").strip().lower()
-    if not loc or any(k in loc for k in ("worldwide", "anywhere", "global", "remote only", "everywhere")):
+    raw = (location_text or "").strip()
+    loc = raw.lower()
+    if not loc or loc in {"remote", "anywhere", "worldwide", "global"} or WORLDWIDE_RE.search(loc):
         return "Worldwide"
-    if loc == "remote":
-        return "Worldwide"
-    if any(k in loc for k in ("apac", "asia", "vietnam", "singapore", "australia", "japan", "india", "philippines", "indonesia")):
+    if VIETNAM_RE.search(loc):
+        return "Vietnam"
+    if APAC_RE.search(loc):
         return "APAC"
-    if any(k in loc for k in ("europe", "emea", "eu", "uk", "united kingdom", "germany", "france", "spain", "poland", "netherlands", "berlin", "london", "munich", "austria", "switzerland")):
+    if EUROPE_RE.search(loc):
         return "Europe/UK"
-    if any(k in loc for k in ("usa", "u.s.", "united states", "us ", "canada", "north america", "americas", "ny", "ca", "tx", "wa", "ma", "remote in usa", "remote - us")):
+    if US_NA_RE.search(loc) or US_STATE_RE.search(raw):
         return "US/NA"
-    if any(k in loc for k in ("latam", "latin america", "brazil", "mexico", "argentina", "colombia", "chile")):
+    if LATAM_RE.search(loc):
         return "LATAM"
-    # US state codes like ", CA" or ", NY"
-    if re.search(r",\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b", location_text or ""):
-        return "US/NA"
     return "Other"
 
 
-def compute_job_tags(title: str, description: str, raw_tags: list[str], level: str, role_focus: str, region: str) -> list[str]:
+def compute_job_tags(
+    title: str,
+    description: str,
+    raw_tags: list[str],
+    level: str,
+    role_focus: str,
+    region: str,
+    location_text: str = "",
+) -> list[str]:
     haystack = f"{title} {description} {' '.join(raw_tags)}"
     tags: list[str] = []
     if role_focus == "Fullstack":
         tags.append("Fullstack")
     if level in {"Intern", "Junior"}:
         tags.append(level)
+    if region == "Vietnam" or VIETNAM_RE.search(f"{location_text} {title}"):
+        tags.append("Vietnam")
     if region in {"Worldwide", "APAC"}:
         tags.append(region)
     for tag, pattern in TECH_TAG_RULES:
@@ -194,8 +379,18 @@ def compute_job_tags(title: str, description: str, raw_tags: list[str], level: s
 
 def parse_iso_ts(iso_str: str) -> int:
     try:
-        clean = iso_str.replace("Z", "+00:00")
+        clean = iso_str.strip().replace("Z", "+00:00")
         dt = datetime.fromisoformat(clean)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except Exception:
+        return 0
+
+
+def parse_rfc2822_ts(date_str: str) -> int:
+    try:
+        dt = parsedate_to_datetime(date_str)
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
         return int(dt.timestamp())
@@ -210,14 +405,23 @@ def ts_to_iso(ts: int) -> str:
 
 
 def fetch_simplify_internships() -> tuple[list[dict], str | None]:
-    url = "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json"
-    try:
-        raw = fetch_json(url, timeout=20)
-    except Exception as exc:
-        return [], str(exc)
+    now_year = datetime.now(timezone.utc).year
+    candidate_years = [now_year + 1, now_year]
+    raw = None
+    last_err = None
 
-    if not isinstance(raw, list):
-        return [], "Unexpected JSON structure"
+    for yr in candidate_years:
+        url = f"https://raw.githubusercontent.com/SimplifyJobs/Summer{yr}-Internships/dev/.github/scripts/listings.json"
+        try:
+            data = fetch_json(url, timeout=20)
+            if isinstance(data, list) and len(data) > 0:
+                raw = data
+                break
+        except Exception as exc:
+            last_err = str(exc)
+
+    if raw is None:
+        return [], last_err or "Could not fetch SimplifyJobs listings"
 
     allowed_cats = {"Software", "Data Science, AI & Machine Learning", "Product Management", "Hardware", "Quant"}
     active = [
@@ -226,18 +430,19 @@ def fetch_simplify_internships() -> tuple[list[dict], str | None]:
         if item.get("active") and item.get("is_visible") and item.get("url") and item.get("category") in allowed_cats
     ]
 
-    # Prioritize Remote internships first, then Software / Fullstack / newest
-    def priority_key(it: dict) -> tuple[int, int, int]:
+    def priority_key(it: dict) -> tuple[int, int, int, int]:
         locs = " ".join(it.get("locations") or []).lower()
+        spons = str(it.get("sponsorship") or "").lower()
         is_remote = 1 if "remote" in locs else 0
+        no_us_lock = 0 if ("does not offer" in spons or "u.s. citizenship" in spons) else 1
         is_sw = 1 if it.get("category") == "Software" else 0
         ts = int(it.get("date_posted") or it.get("date_updated") or 0)
-        return (is_remote, is_sw, ts)
+        return (is_remote, no_us_lock, is_sw, ts)
 
     active.sort(key=priority_key, reverse=True)
 
     jobs: list[dict] = []
-    for it in active[:100]:
+    for it in active[:60]:
         job_url = str(it.get("url", "")).strip()
         if not job_url.startswith(("http://", "https://")):
             continue
@@ -248,11 +453,21 @@ def fetch_simplify_internships() -> tuple[list[dict], str | None]:
         if len(locs) > 3:
             location_text += f" (+{len(locs) - 3})"
         terms = ", ".join(it.get("terms") or [])
-        sponsorship = it.get("sponsorship") or ""
+        sponsorship = str(it.get("sponsorship") or "").strip()
+
+        work_auth = ""
+        spons_lower = sponsorship.lower()
+        if "u.s. citizenship" in spons_lower:
+            work_auth = "Yêu cầu Quốc tịch Mỹ"
+        elif "does not offer" in spons_lower:
+            work_auth = "Không hỗ trợ Visa"
+
         desc_parts = [f"Chương trình thực tập {terms}".strip()]
         if it.get("category"):
             desc_parts.append(f"Mảng: {it['category']}")
-        if sponsorship and sponsorship != "Other":
+        if work_auth:
+            desc_parts.append(work_auth)
+        elif sponsorship and sponsorship != "Other":
             desc_parts.append(f"Sponsorship: {sponsorship}")
         description = " • ".join(desc_parts)
 
@@ -260,7 +475,15 @@ def fetch_simplify_internships() -> tuple[list[dict], str | None]:
         level = "Intern"
         role_focus = detect_role_focus(title, str(it.get("category", "")), [])
         region = detect_region(location_text)
-        tags = compute_job_tags(title, description, [str(it.get("category", ""))], level, role_focus, region)
+        tags = compute_job_tags(
+            title,
+            description,
+            [str(it.get("category", ""))],
+            level,
+            role_focus,
+            region,
+            location_text,
+        )
 
         jobs.append(
             {
@@ -275,6 +498,7 @@ def fetch_simplify_internships() -> tuple[list[dict], str | None]:
                 "roleFocus": role_focus,
                 "employmentType": "Internship",
                 "salary": "",
+                "workAuth": work_auth,
                 "publishedAt": ts_to_iso(ts),
                 "publishedTs": ts,
                 "description": description,
@@ -284,13 +508,683 @@ def fetch_simplify_internships() -> tuple[list[dict], str | None]:
     return jobs, None
 
 
-def fetch_remotive() -> tuple[list[dict], str | None]:
-    url = "https://remotive.com/api/remote-jobs?category=software-dev&limit=80"
+def fetch_simplify_new_grad() -> tuple[list[dict], str | None]:
+    url = "https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/.github/scripts/listings.json"
+    try:
+        raw = fetch_json(url, timeout=22)
+    except Exception as exc:
+        return [], str(exc)
+
+    if not isinstance(raw, list):
+        return [], "Unexpected JSON structure"
+
+    allowed_cats = {
+        "Software",
+        "Software Engineering",
+        "AI/ML/Data",
+        "Data Science, AI & Machine Learning",
+        "Product Management",
+        "Hardware",
+        "Quant",
+        "Quantitative Finance",
+    }
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    cutoff_ts = now_ts - MAX_SIMPLIFY_AGE_DAYS * 86400
+
+    active: list[dict] = []
+    for item in raw:
+        if not (item.get("active") and item.get("is_visible") and item.get("url")):
+            continue
+        cat = str(item.get("category") or "")
+        title = str(item.get("title") or "")
+        if cat not in allowed_cats and not is_tech_job(title, cat, [cat]):
+            continue
+        if not is_tech_job(title, cat, [cat]):
+            continue
+        ts = int(item.get("date_posted") or item.get("date_updated") or 0)
+        if ts > 0 and ts < cutoff_ts:
+            continue
+        active.append(item)
+
+    def priority_key(it: dict) -> tuple[int, int, int, int]:
+        locs = " ".join(it.get("locations") or []).lower()
+        spons = str(it.get("sponsorship") or "").lower()
+        is_remote_or_apac = 1 if ("remote" in locs or APAC_RE.search(locs) or VIETNAM_RE.search(locs)) else 0
+        no_us_lock = 0 if ("does not offer" in spons or "u.s. citizenship" in spons) else 1
+        is_sw = 1 if "software" in str(it.get("category") or "").lower() else 0
+        ts = int(it.get("date_posted") or it.get("date_updated") or 0)
+        return (is_remote_or_apac, no_us_lock, is_sw, ts)
+
+    active.sort(key=priority_key, reverse=True)
+
+    jobs: list[dict] = []
+    for it in active[:60]:
+        job_url = str(it.get("url", "")).strip()
+        if not job_url.startswith(("http://", "https://")):
+            continue
+        title = str(it.get("title", "")).strip()
+        company = str(it.get("company_name", "")).strip()
+        locs = [str(x).strip() for x in (it.get("locations") or []) if str(x).strip()]
+        location_text = ", ".join(locs[:3]) if locs else "Remote / Check listing"
+        if len(locs) > 3:
+            location_text += f" (+{len(locs) - 3})"
+        sponsorship = str(it.get("sponsorship") or "").strip()
+
+        work_auth = ""
+        spons_lower = sponsorship.lower()
+        if "u.s. citizenship" in spons_lower:
+            work_auth = "Yêu cầu Quốc tịch Mỹ"
+        elif "does not offer" in spons_lower:
+            work_auth = "Không hỗ trợ Visa"
+
+        desc_parts = ["Vị trí New Grad / Junior Tech"]
+        if it.get("category"):
+            desc_parts.append(f"Mảng: {it['category']}")
+        if work_auth:
+            desc_parts.append(work_auth)
+        elif sponsorship and sponsorship != "Other":
+            desc_parts.append(f"Sponsorship: {sponsorship}")
+        description = " • ".join(desc_parts)
+
+        ts = int(it.get("date_posted") or it.get("date_updated") or 0)
+        level = "Junior"
+        role_focus = detect_role_focus(title, str(it.get("category", "")), [])
+        region = detect_region(location_text)
+        tags = compute_job_tags(
+            title,
+            description,
+            [str(it.get("category", "")), "New Grad"],
+            level,
+            role_focus,
+            region,
+            location_text,
+        )
+
+        jobs.append(
+            {
+                "source": "SimplifyNewGrad",
+                "title": title,
+                "company": company,
+                "url": job_url,
+                "domain": extract_domain(job_url),
+                "location": location_text,
+                "region": region,
+                "level": level,
+                "roleFocus": role_focus,
+                "employmentType": "Full Time (New Grad)",
+                "salary": "",
+                "workAuth": work_auth,
+                "publishedAt": ts_to_iso(ts),
+                "publishedTs": ts,
+                "description": description,
+                "tags": tags,
+            }
+        )
+    return jobs, None
+
+
+def fetch_vn_apac_ats() -> tuple[list[dict], str | None]:
+    """Fetch real Vietnam & APAC engineering/internship roles from public Greenhouse & SmartRecruiters boards."""
+    gh_boards = [
+        ("axon", "Axon", 18, False),
+        ("worldquant", "WorldQuant", 12, False),
+        ("agoda", "Agoda", 18, False),
+    ]
+    sr_boards = [
+        ("BoschGroup", "Bosch Vietnam", "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings?q=Vietnam&limit=40", 18),
+        ("Grab", "Grab", "https://api.smartrecruiters.com/v1/companies/Grab/postings?limit=40", 12),
+    ]
+
+    jobs: list[dict] = []
+    errors: list[str] = []
+
+    def fetch_gh_one(slug: str, company_label: str, limit: int, allow_global: bool) -> list[dict]:
+        raw = fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", timeout=18)
+        out: list[dict] = []
+        for it in raw.get("jobs", []):
+            title = clean_text(str(it.get("title") or ""))
+            loc_obj = it.get("location")
+            location_text = clean_text(loc_obj.get("name", "") if isinstance(loc_obj, dict) else str(loc_obj or ""))
+            if not title or not location_text:
+                continue
+            region = detect_region(location_text)
+            if region not in {"Vietnam", "APAC"} and not (allow_global and region == "Worldwide"):
+                continue
+            if not is_tech_job(title, "", []):
+                continue
+            job_url = str(it.get("absolute_url") or "").strip()
+            if not job_url.startswith(("http://", "https://")):
+                continue
+            ts = parse_iso_ts(str(it.get("updated_at") or it.get("first_published") or ""))
+            level = detect_level(title)
+            role_focus = detect_role_focus(title, "", [])
+            desc = f"Tuyển dụng trực tiếp tại {company_label} ({location_text}) — Mảng {role_focus}."
+            tags = compute_job_tags(title, desc, [company_label, role_focus], level, role_focus, region, location_text)
+            out.append(
+                {
+                    "source": "Vietnam/APAC ATS",
+                    "title": title,
+                    "company": company_label,
+                    "url": job_url,
+                    "domain": extract_domain(job_url),
+                    "location": location_text,
+                    "region": region,
+                    "level": level,
+                    "roleFocus": role_focus,
+                    "employmentType": "Internship" if level == "Intern" else "Full Time",
+                    "salary": "",
+                    "workAuth": "",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "description": desc,
+                    "tags": tags,
+                }
+            )
+        out.sort(
+            key=lambda j: (
+                1 if j["region"] == "Vietnam" else 0,
+                1 if j["level"] in {"Intern", "Junior"} else 0,
+                j["publishedTs"],
+            ),
+            reverse=True,
+        )
+        return out[:limit]
+
+    def fetch_sr_one(identifier: str, company_label: str, url: str, limit: int) -> list[dict]:
+        raw = fetch_json(url, timeout=18)
+        out: list[dict] = []
+        for it in raw.get("content", []):
+            title = clean_text(str(it.get("name") or ""))
+            pid = str(it.get("id") or "").strip()
+            if not title or not pid:
+                continue
+            loc = it.get("location") if isinstance(it.get("location"), dict) else {}
+            city = str(loc.get("city") or "").strip()
+            country = str(loc.get("country") or "").strip().lower()
+            full_loc = clean_text(str(loc.get("fullLocation") or ""))
+            if country == "vn":
+                location_text = f"{city}, Vietnam" if city else "Vietnam"
+            elif full_loc:
+                location_text = full_loc.replace(", ,", ",")
+            else:
+                location_text = f"{city} {country.upper()}".strip() or "APAC"
+
+            region = "Vietnam" if country == "vn" else detect_region(location_text)
+            if region not in {"Vietnam", "APAC", "Worldwide"}:
+                continue
+
+            exp_label = str((it.get("experienceLevel") or {}).get("label") or "")
+            dept_label = str((it.get("department") or {}).get("label") or "")
+            emp_label = str((it.get("typeOfEmployment") or {}).get("label") or "Full Time")
+            if not is_tech_job(title, dept_label, [dept_label]):
+                continue
+
+            comp_id = str((it.get("company") or {}).get("identifier") or identifier)
+            job_url = f"https://jobs.smartrecruiters.com/{comp_id}/{pid}"
+            ts = parse_iso_ts(str(it.get("releasedDate") or ""))
+            level = detect_level(title, [exp_label])
+            role_focus = detect_role_focus(title, dept_label, [dept_label])
+            desc_parts = [f"Tuyển trực tiếp tại {company_label} ({location_text})"]
+            if exp_label:
+                desc_parts.append(f"Cấp bậc: {exp_label}")
+            if dept_label:
+                desc_parts.append(f"Bộ phận: {dept_label}")
+            desc = " • ".join(desc_parts)
+            tags = compute_job_tags(title, desc, [dept_label, exp_label, role_focus], level, role_focus, region, location_text)
+
+            out.append(
+                {
+                    "source": "Vietnam/APAC ATS",
+                    "title": title,
+                    "company": company_label,
+                    "url": job_url,
+                    "domain": "jobs.smartrecruiters.com",
+                    "location": location_text,
+                    "region": region,
+                    "level": level,
+                    "roleFocus": role_focus,
+                    "employmentType": "Internship" if level == "Intern" else emp_label,
+                    "salary": "",
+                    "workAuth": "",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "description": desc,
+                    "tags": tags,
+                }
+            )
+        out.sort(
+            key=lambda j: (
+                1 if j["region"] == "Vietnam" else 0,
+                1 if j["level"] in {"Intern", "Junior"} else 0,
+                j["publishedTs"],
+            ),
+            reverse=True,
+        )
+        return out[:limit]
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = []
+        for slug, label, lim, allow_g in gh_boards:
+            futs.append((label, pool.submit(fetch_gh_one, slug, label, lim, allow_g)))
+        for ident, label, url, lim in sr_boards:
+            futs.append((label, pool.submit(fetch_sr_one, ident, label, url, lim)))
+        for label, fut in futs:
+            try:
+                jobs.extend(fut.result())
+            except Exception as exc:
+                errors.append(f"{label}: {exc}")
+
+    if not jobs and errors:
+        return [], "; ".join(errors[:2])
+    return jobs[:75], None
+
+
+def fetch_remote_first_ats() -> tuple[list[dict], str | None]:
+    """Fetch remote-first tech jobs (Worldwide/APAC) from public Greenhouse & Ashby boards."""
+    gh_remote = [
+        ("canonical", "Canonical", 20),
+        ("gitlab", "GitLab", 16),
+        ("grafanalabs", "Grafana Labs", 10),
+    ]
+    ashby_remote = [
+        ("supabase", "Supabase", 12),
+        ("posthog", "PostHog", 8),
+        ("linear", "Linear", 8),
+    ]
+
+    jobs: list[dict] = []
+    errors: list[str] = []
+
+    def fetch_gh_remote(slug: str, company_label: str, limit: int) -> list[dict]:
+        raw = fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", timeout=18)
+        out: list[dict] = []
+        for it in raw.get("jobs", []):
+            title = clean_text(str(it.get("title") or ""))
+            loc_obj = it.get("location")
+            location_text = clean_text(loc_obj.get("name", "") if isinstance(loc_obj, dict) else str(loc_obj or "")) or "Worldwide"
+            if not title or not is_tech_job(title, "", []):
+                continue
+            loc_low = location_text.lower()
+            region = detect_region(location_text)
+            # Keep Remote Worldwide / APAC / Vietnam or explicitly global remote
+            is_open_remote = region in {"Worldwide", "APAC", "Vietnam"} or (
+                "remote" in loc_low and not US_NA_RE.search(loc_low) and not EUROPE_RE.search(loc_low)
+            )
+            if not is_open_remote:
+                continue
+            if region == "Other" and "remote" in loc_low:
+                region = "Worldwide"
+            job_url = str(it.get("absolute_url") or "").strip()
+            if not job_url.startswith(("http://", "https://")):
+                continue
+            ts = parse_iso_ts(str(it.get("updated_at") or it.get("first_published") or ""))
+            level = detect_level(title)
+            role_focus = detect_role_focus(title, "", [])
+            desc = f"Công ty Remote-First {company_label} ({location_text}) — Mảng {role_focus}."
+            tags = compute_job_tags(title, desc, [company_label, role_focus], level, role_focus, region, location_text)
+            out.append(
+                {
+                    "source": "Remote-First ATS",
+                    "title": title,
+                    "company": company_label,
+                    "url": job_url,
+                    "domain": extract_domain(job_url),
+                    "location": location_text,
+                    "region": region,
+                    "level": level,
+                    "roleFocus": role_focus,
+                    "employmentType": "Internship" if level == "Intern" else "Full Time",
+                    "salary": "",
+                    "workAuth": "",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "description": desc,
+                    "tags": tags,
+                }
+            )
+        out.sort(
+            key=lambda j: (
+                1 if j["level"] in {"Intern", "Junior"} else 0,
+                1 if j["region"] in {"Vietnam", "APAC", "Worldwide"} else 0,
+                j["publishedTs"],
+            ),
+            reverse=True,
+        )
+        return out[:limit]
+
+    def fetch_ashby_remote(slug: str, company_label: str, limit: int) -> list[dict]:
+        raw = fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}", timeout=18)
+        out: list[dict] = []
+        for it in raw.get("jobs", []):
+            if it.get("isListed") is False:
+                continue
+            title = clean_text(str(it.get("title") or ""))
+            dept = clean_text(str(it.get("department") or ""))
+            team = clean_text(str(it.get("team") or ""))
+            if not title or not is_tech_job(title, f"{dept} {team}", [dept, team]):
+                continue
+            location_text = clean_text(str(it.get("location") or "")) or "Remote"
+            is_remote = bool(it.get("isRemote")) or "remote" in location_text.lower()
+            region = detect_region(location_text)
+            if not is_remote and region not in {"Vietnam", "APAC", "Worldwide"}:
+                continue
+            if is_remote and region == "Other":
+                region = "Worldwide"
+            job_url = str(it.get("jobUrl") or it.get("applyUrl") or "").strip()
+            if not job_url.startswith(("http://", "https://")):
+                continue
+            ts = parse_iso_ts(str(it.get("publishedAt") or ""))
+            level = detect_level(title)
+            role_focus = detect_role_focus(title, f"{dept} {team}", [dept, team])
+            plain = strip_html(str(it.get("descriptionPlain") or ""), max_len=220)
+            desc = plain or f"Công ty Remote-First {company_label} ({location_text}) — {dept or role_focus}."
+            tags = compute_job_tags(title, desc, [dept, team, role_focus], level, role_focus, region, location_text)
+            emp_type = str(it.get("employmentType") or "Full Time").replace("FullTime", "Full Time")
+            out.append(
+                {
+                    "source": "Remote-First ATS",
+                    "title": title,
+                    "company": company_label,
+                    "url": job_url,
+                    "domain": extract_domain(job_url),
+                    "location": location_text,
+                    "region": region,
+                    "level": level,
+                    "roleFocus": role_focus,
+                    "employmentType": "Internship" if level == "Intern" else emp_type,
+                    "salary": "",
+                    "workAuth": "",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "description": desc,
+                    "tags": tags,
+                }
+            )
+        out.sort(
+            key=lambda j: (
+                1 if j["region"] in {"Vietnam", "APAC", "Worldwide"} else 0,
+                1 if j["level"] in {"Intern", "Junior"} else 0,
+                j["publishedTs"],
+            ),
+            reverse=True,
+        )
+        return out[:limit]
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = []
+        for slug, label, lim in gh_remote:
+            futs.append((label, pool.submit(fetch_gh_remote, slug, label, lim)))
+        for slug, label, lim in ashby_remote:
+            futs.append((label, pool.submit(fetch_ashby_remote, slug, label, lim)))
+        for label, fut in futs:
+            try:
+                jobs.extend(fut.result())
+            except Exception as exc:
+                errors.append(f"{label}: {exc}")
+
+    if not jobs and errors:
+        return [], "; ".join(errors[:2])
+    return jobs[:65], None
+
+
+def fetch_workingnomads() -> tuple[list[dict], str | None]:
+    url = "https://www.workingnomads.com/api/exposed_jobs/"
     try:
         raw = fetch_json(url, timeout=20)
     except Exception as exc:
         return [], str(exc)
 
+    if not isinstance(raw, list):
+        return [], "Unexpected JSON structure"
+
+    jobs: list[dict] = []
+    for it in raw:
+        if not isinstance(it, dict):
+            continue
+        job_url = str(it.get("url") or "").strip()
+        if not job_url.startswith(("http://", "https://")):
+            continue
+        title = clean_text(str(it.get("title") or ""))
+        company = clean_text(str(it.get("company_name") or ""))
+        cat = clean_text(str(it.get("category_name") or ""))
+        raw_tags = [t.strip() for t in str(it.get("tags") or "").split(",") if t.strip()]
+        if not is_tech_job(title, cat, raw_tags):
+            continue
+
+        location_text = clean_text(str(it.get("location") or "")) or "Worldwide"
+        description = strip_html(str(it.get("description") or ""))
+        ts = parse_iso_ts(str(it.get("pub_date") or ""))
+        level = detect_level(title, raw_tags)
+        role_focus = detect_role_focus(title, cat, raw_tags)
+        region = detect_region(location_text)
+        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region, location_text)
+
+        jobs.append(
+            {
+                "source": "WorkingNomads",
+                "title": title,
+                "company": company or "WorkingNomads",
+                "url": job_url,
+                "domain": extract_domain(job_url),
+                "location": location_text,
+                "region": region,
+                "level": level,
+                "roleFocus": role_focus,
+                "employmentType": "Full Time",
+                "salary": "",
+                "workAuth": "",
+                "publishedAt": ts_to_iso(ts),
+                "publishedTs": ts,
+                "description": description,
+                "tags": tags,
+            }
+        )
+    jobs.sort(
+        key=lambda j: (
+            1 if j["region"] in {"Vietnam", "APAC", "Worldwide"} else 0,
+            j["publishedTs"],
+        ),
+        reverse=True,
+    )
+    return jobs[:35], None
+
+
+def fetch_jobicy() -> tuple[list[dict], str | None]:
+    url = "https://jobicy.com/api/v2/remote-jobs?count=60&industry=dev"
+    try:
+        raw = fetch_json(url, timeout=20)
+    except Exception as exc:
+        return [], str(exc)
+
+    items = raw.get("jobs", []) if isinstance(raw, dict) else []
+    jobs: list[dict] = []
+    for it in items:
+        job_url = str(it.get("url") or "").strip()
+        if not job_url.startswith(("http://", "https://")):
+            continue
+        title = html.unescape(str(it.get("jobTitle") or "").strip())
+        company = html.unescape(str(it.get("companyName") or "").strip())
+        industries = [html.unescape(str(x)) for x in (it.get("jobIndustry") or []) if str(x).strip()]
+        if not is_tech_job(title, " ".join(industries), industries):
+            continue
+
+        geo = html.unescape(str(it.get("jobGeo") or "").strip()) or "Worldwide"
+        if geo.lower() in {"anywhere", "worldwide", "anywhere in the world"}:
+            geo = "Worldwide"
+        job_level_raw = str(it.get("jobLevel") or "").strip()
+        job_types = [str(x).strip() for x in (it.get("jobType") or []) if str(x).strip()]
+        description = strip_html(str(it.get("jobExcerpt") or it.get("jobDescription") or ""))
+        ts = parse_iso_ts(str(it.get("pubDate") or ""))
+
+        salary_str = ""
+        min_sal = it.get("salaryMin")
+        max_sal = it.get("salaryMax")
+        cur = str(it.get("salaryCurrency") or "USD").strip()
+        try:
+            if min_sal and max_sal and float(min_sal) > 0 and float(max_sal) > 0:
+                salary_str = f"{cur} {int(float(min_sal)):,} - {int(float(max_sal)):,}"
+            elif min_sal and float(min_sal) > 0:
+                salary_str = f"From {cur} {int(float(min_sal)):,}"
+        except Exception:
+            salary_str = ""
+
+        level = detect_level(title, [job_level_raw] + job_types)
+        role_focus = detect_role_focus(title, " ".join(industries), industries)
+        region = detect_region(geo)
+        tags = compute_job_tags(title, description, industries, level, role_focus, region, geo)
+
+        jobs.append(
+            {
+                "source": "Jobicy",
+                "title": title,
+                "company": company,
+                "url": job_url,
+                "domain": extract_domain(job_url),
+                "location": geo,
+                "region": region,
+                "level": level,
+                "roleFocus": role_focus,
+                "employmentType": ", ".join(job_types) if job_types else "Full Time",
+                "salary": salary_str,
+                "workAuth": "",
+                "publishedAt": ts_to_iso(ts),
+                "publishedTs": ts,
+                "description": description,
+                "tags": tags,
+            }
+        )
+    return jobs[:60], None
+
+
+def fetch_remoteok() -> tuple[list[dict], str | None]:
+    url = "https://remoteok.com/api"
+    try:
+        raw = fetch_json(url, timeout=20)
+    except Exception as exc:
+        return [], str(exc)
+
+    if not isinstance(raw, list):
+        return [], "Unexpected JSON structure"
+
+    jobs: list[dict] = []
+    for it in raw:
+        if not isinstance(it, dict) or not it.get("position"):
+            continue
+        job_url = str(it.get("url") or it.get("apply_url") or "").strip()
+        if not job_url.startswith(("http://", "https://")):
+            continue
+        title = html.unescape(str(it.get("position") or "").strip())
+        company = html.unescape(str(it.get("company") or "").strip())
+        raw_tags = [str(t).strip() for t in (it.get("tags") or []) if str(t).strip()]
+        if not is_tech_job(title, "", raw_tags):
+            continue
+
+        location_text = html.unescape(str(it.get("location") or "").strip()) or "Worldwide"
+        description = strip_html(str(it.get("description") or ""))
+        ts = int(it.get("epoch") or 0) or parse_iso_ts(str(it.get("date") or ""))
+
+        salary_str = ""
+        min_sal = it.get("salary_min")
+        max_sal = it.get("salary_max")
+        try:
+            if min_sal and max_sal and int(min_sal) > 0 and int(max_sal) > 0:
+                salary_str = f"USD {int(min_sal):,} - {int(max_sal):,}"
+            elif min_sal and int(min_sal) > 0:
+                salary_str = f"From USD {int(min_sal):,}"
+        except Exception:
+            salary_str = ""
+
+        level = detect_level(title, raw_tags)
+        role_focus = detect_role_focus(title, "", raw_tags)
+        region = detect_region(location_text)
+        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region, location_text)
+
+        jobs.append(
+            {
+                "source": "RemoteOK",
+                "title": title,
+                "company": company,
+                "url": job_url,
+                "domain": extract_domain(job_url),
+                "location": location_text,
+                "region": region,
+                "level": level,
+                "roleFocus": role_focus,
+                "employmentType": "Full Time",
+                "salary": salary_str,
+                "workAuth": "",
+                "publishedAt": ts_to_iso(ts),
+                "publishedTs": ts,
+                "description": description,
+                "tags": tags,
+            }
+        )
+    return jobs[:65], None
+
+
+def fetch_weworkremotely() -> tuple[list[dict], str | None]:
+    url = "https://weworkremotely.com/categories/remote-programming-jobs.rss"
+    try:
+        xml_text = fetch_text(url, timeout=20, accept="application/rss+xml,application/xml,text/xml")
+        root = ET.fromstring(xml_text)
+    except Exception as exc:
+        return [], str(exc)
+
+    jobs: list[dict] = []
+    for item in root.findall("./channel/item"):
+        job_url = (item.findtext("link") or "").strip()
+        if not job_url.startswith(("http://", "https://")):
+            continue
+        raw_title = html.unescape((item.findtext("title") or "").strip())
+        if ":" in raw_title:
+            company_part, title_part = raw_title.split(":", 1)
+            company = company_part.strip()
+            title = title_part.strip()
+        else:
+            company = "WeWorkRemotely"
+            title = raw_title
+        if not title:
+            continue
+
+        category = (item.findtext("category") or "Programming").strip()
+        if not is_tech_job(title, category, [category]):
+            continue
+
+        raw_region = (item.findtext("region") or "").strip() or "Worldwide"
+        if raw_region.lower() in {"anywhere in the world", "worldwide", "anywhere"}:
+            raw_region = "Worldwide"
+        description = strip_html(item.findtext("description") or "")
+        ts = parse_rfc2822_ts((item.findtext("pubDate") or "").strip())
+
+        level = detect_level(title)
+        role_focus = detect_role_focus(title, category, [category])
+        region = detect_region(raw_region)
+        tags = compute_job_tags(title, description, [category], level, role_focus, region, raw_region)
+
+        jobs.append(
+            {
+                "source": "WeWorkRemotely",
+                "title": title,
+                "company": company,
+                "url": job_url,
+                "domain": extract_domain(job_url),
+                "location": raw_region,
+                "region": region,
+                "level": level,
+                "roleFocus": role_focus,
+                "employmentType": "Full Time",
+                "salary": "",
+                "workAuth": "",
+                "publishedAt": ts_to_iso(ts),
+                "publishedTs": ts,
+                "description": description,
+                "tags": tags,
+            }
+        )
+    return jobs[:55], None
+
+
+def fetch_remotive() -> tuple[list[dict], str | None]:
     tech_cats = {
         "Software Development",
         "Information Technology",
@@ -300,24 +1194,44 @@ def fetch_remotive() -> tuple[list[dict], str | None]:
         "Product",
         "Design",
     }
+    raw_items: list[dict] = []
+    last_err = None
+    for url in (
+        "https://remotive.com/api/remote-jobs?category=software-dev&limit=80",
+        "https://remotive.com/api/remote-jobs?limit=80",
+    ):
+        try:
+            raw = fetch_json(url, timeout=20)
+            batch = raw.get("jobs", []) if isinstance(raw, dict) else []
+            raw_items.extend(batch)
+            if len(raw_items) >= 25:
+                break
+        except Exception as exc:
+            last_err = str(exc)
+
+    if not raw_items and last_err:
+        return [], last_err
+
     jobs: list[dict] = []
-    for it in raw.get("jobs", []):
+    for it in raw_items:
         cat = str(it.get("category", ""))
         title = str(it.get("title", "")).strip()
-        if cat not in tech_cats and not FULLSTACK_RE.search(title):
+        raw_tags = [str(t) for t in (it.get("tags") or []) if str(t).strip()]
+        if cat not in tech_cats and not is_tech_job(title, cat, raw_tags):
+            continue
+        if not is_tech_job(title, cat, raw_tags):
             continue
         job_url = str(it.get("url", "")).strip()
         if not job_url.startswith(("http://", "https://")):
             continue
         company = str(it.get("company_name", "")).strip()
         location_text = str(it.get("candidate_required_location", "")).strip() or "Worldwide"
-        raw_tags = [str(t) for t in (it.get("tags") or []) if str(t).strip()]
         description = strip_html(str(it.get("description", "")))
         ts = parse_iso_ts(str(it.get("publication_date", "")))
         level = detect_level(title)
         role_focus = detect_role_focus(title, cat, raw_tags)
         region = detect_region(location_text)
-        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region)
+        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region, location_text)
 
         jobs.append(
             {
@@ -332,49 +1246,68 @@ def fetch_remotive() -> tuple[list[dict], str | None]:
                 "roleFocus": role_focus,
                 "employmentType": str(it.get("job_type", "")).replace("_", " ").title() or "Full Time",
                 "salary": str(it.get("salary", "")).strip(),
+                "workAuth": "",
                 "publishedAt": ts_to_iso(ts),
                 "publishedTs": ts,
                 "description": description,
                 "tags": tags,
             }
         )
-    return jobs[:80], None
+    return jobs[:55], None
 
 
 def fetch_himalayas() -> tuple[list[dict], str | None]:
-    url = "https://himalayas.app/jobs/api?limit=80"
-    try:
-        raw = fetch_json(url, timeout=20)
-    except Exception as exc:
-        return [], str(exc)
+    raw_items: list[dict] = []
+    last_err = None
+    # Himalayas free API returns 20 items per page; paginate 4 pages for better tech yield
+    for offset in (0, 20, 40, 60):
+        url = f"https://himalayas.app/jobs/api?limit=20&offset={offset}"
+        try:
+            raw = fetch_json(url, timeout=18)
+            batch = raw.get("jobs", []) if isinstance(raw, dict) else []
+            if not batch:
+                break
+            raw_items.extend(batch)
+        except Exception as exc:
+            last_err = str(exc)
+            break
+
+    if not raw_items and last_err:
+        return [], last_err
 
     jobs: list[dict] = []
-    for it in raw.get("jobs", []):
+    for it in raw_items:
         job_url = str(it.get("applicationLink") or it.get("guid") or "").strip()
         if not job_url.startswith(("http://", "https://")):
             continue
         title = str(it.get("title", "")).strip()
         company = str(it.get("companyName", "")).strip()
+        raw_cats = [str(c) for c in (it.get("categories") or []) if str(c).strip()]
+        if not is_tech_job(title, " ".join(raw_cats), raw_cats):
+            continue
+
         locs = [str(x).strip() for x in (it.get("locationRestrictions") or []) if str(x).strip()]
         location_text = ", ".join(locs) if locs else "Worldwide"
-        raw_cats = [str(c) for c in (it.get("categories") or []) if str(c).strip()]
         description = strip_html(str(it.get("excerpt") or it.get("description") or ""))
 
         salary_str = ""
         min_sal = it.get("minSalary")
         max_sal = it.get("maxSalary")
         cur = it.get("currency") or "USD"
-        if min_sal and max_sal:
-            salary_str = f"{cur} {int(float(min_sal)):,} - {int(float(max_sal)):,}"
-        elif min_sal:
-            salary_str = f"From {cur} {int(float(min_sal)):,}"
+        try:
+            if min_sal and max_sal:
+                salary_str = f"{cur} {int(float(min_sal)):,} - {int(float(max_sal)):,}"
+            elif min_sal:
+                salary_str = f"From {cur} {int(float(min_sal)):,}"
+        except Exception:
+            salary_str = ""
 
         ts = int(it.get("pubDate") or 0)
         seniority = [str(s) for s in (it.get("seniority") or [])]
         level = detect_level(title, seniority)
         role_focus = detect_role_focus(title, " ".join(raw_cats), raw_cats)
         region = detect_region(location_text)
-        tags = compute_job_tags(title, description, raw_cats, level, role_focus, region)
+        tags = compute_job_tags(title, description, raw_cats, level, role_focus, region, location_text)
 
         jobs.append(
             {
@@ -389,13 +1322,14 @@ def fetch_himalayas() -> tuple[list[dict], str | None]:
                 "roleFocus": role_focus,
                 "employmentType": str(it.get("employmentType", "")).strip() or "Full Time",
                 "salary": salary_str,
+                "workAuth": "",
                 "publishedAt": ts_to_iso(ts),
                 "publishedTs": ts,
                 "description": description,
                 "tags": tags,
             }
         )
-    return jobs[:70], None
+    return jobs[:50], None
 
 
 def fetch_arbeitnow() -> tuple[list[dict], str | None]:
@@ -417,6 +1351,8 @@ def fetch_arbeitnow() -> tuple[list[dict], str | None]:
             continue
         company = str(it.get("company_name", "")).strip()
         raw_tags = [str(t) for t in (it.get("tags") or []) if str(t).strip()]
+        if not is_tech_job(title, "", raw_tags):
+            continue
         job_types = [str(t) for t in (it.get("job_types") or []) if str(t).strip()]
         description = strip_html(str(it.get("description", "")))
         ts = int(it.get("created_at") or 0)
@@ -424,7 +1360,9 @@ def fetch_arbeitnow() -> tuple[list[dict], str | None]:
         level = detect_level(title, job_types)
         role_focus = detect_role_focus(title, "", raw_tags)
         region = detect_region(location_text or "Europe")
-        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region)
+        if region == "Other":
+            region = "Europe/UK"
+        tags = compute_job_tags(title, description, raw_tags, level, role_focus, region, location_text)
 
         jobs.append(
             {
@@ -433,34 +1371,224 @@ def fetch_arbeitnow() -> tuple[list[dict], str | None]:
                 "company": company,
                 "url": job_url,
                 "domain": extract_domain(job_url),
-                "location": location_text or "Remote",
+                "location": location_text or "Remote (Europe)",
                 "region": region,
                 "level": level,
                 "roleFocus": role_focus,
                 "employmentType": ", ".join(job_types) if job_types else "Full Time",
                 "salary": "",
+                "workAuth": "",
                 "publishedAt": ts_to_iso(ts),
                 "publishedTs": ts,
                 "description": description,
                 "tags": tags,
             }
         )
-    return jobs[:60], None
+    return jobs[:40], None
+
+
+def stable_news_id(url: str) -> str:
+    digest = hashlib.sha1(normalize_url_key(url).encode("utf-8")).hexdigest()[:10]
+    return f"news-{digest}"
+
+
+def fetch_hiring_news() -> tuple[list[dict], list[dict]]:
+    """Fetch curated tech hiring & market news from free public RSS/JSON feeds."""
+    status: list[dict] = []
+    all_items: list[dict] = []
+
+    def fetch_itviec_rss() -> list[dict]:
+        xml_text = fetch_text("https://itviec.com/blog/feed/", timeout=18, accept="application/rss+xml,application/xml,text/xml")
+        root = ET.fromstring(xml_text)
+        out: list[dict] = []
+        for item in root.findall("./channel/item")[:10]:
+            title = clean_text(item.findtext("title") or "")
+            link = (item.findtext("link") or "").strip()
+            if not title or not link.startswith(("http://", "https://")):
+                continue
+            summary = strip_html(item.findtext("description") or "", max_len=170)
+            ts = parse_rfc2822_ts((item.findtext("pubDate") or "").strip())
+            out.append(
+                {
+                    "title": title,
+                    "url": link,
+                    "source": "ITviec Blog",
+                    "category": "Thị trường VN",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "summary": summary,
+                }
+            )
+        return out[:4]
+
+    def fetch_devto_career() -> list[dict]:
+        out: list[dict] = []
+        seen: set[str] = set()
+        for url in (
+            "https://dev.to/api/articles?tag=career&per_page=8&top=30",
+            "https://dev.to/api/articles?tag=hiring&per_page=8&top=30",
+        ):
+            data = fetch_json(url, timeout=16)
+            if not isinstance(data, list):
+                continue
+            for it in data:
+                link = str(it.get("url") or "").strip()
+                title = clean_text(str(it.get("title") or ""))
+                if not title or not link.startswith(("http://", "https://")) or link in seen:
+                    continue
+                if int(it.get("positive_reactions_count") or 0) < 3:
+                    continue
+                summary = clean_text(str(it.get("description") or ""))[:170]
+                if not NEWS_RELEVANT_RE.search(f"{title} {summary}"):
+                    continue
+                seen.add(link)
+                ts = parse_iso_ts(str(it.get("published_at") or it.get("created_at") or ""))
+                out.append(
+                    {
+                        "title": title,
+                        "url": link,
+                        "source": "Dev.to",
+                        "category": "Kinh nghiệm & Career",
+                        "publishedAt": ts_to_iso(ts),
+                        "publishedTs": ts,
+                        "summary": summary,
+                    }
+                )
+        out.sort(key=lambda x: x["publishedTs"], reverse=True)
+        return out[:3]
+
+    def fetch_hn_hiring_news() -> list[dict]:
+        url = "https://hn.algolia.com/api/v1/search_by_date?query=hiring&tags=story&hitsPerPage=18&numericFilters=points>25"
+        data = fetch_json(url, timeout=16)
+        out: list[dict] = []
+        for hit in data.get("hits", []):
+            title = clean_text(str(hit.get("title") or ""))
+            oid = str(hit.get("objectID") or "").strip()
+            link = str(hit.get("url") or "").strip() or (f"https://news.ycombinator.com/item?id={oid}" if oid else "")
+            if not title or not link.startswith(("http://", "https://")):
+                continue
+            if not NEWS_RELEVANT_RE.search(title):
+                continue
+            pts = int(hit.get("points") or 0)
+            comments = int(hit.get("num_comments") or 0)
+            ts = parse_iso_ts(str(hit.get("created_at") or ""))
+            out.append(
+                {
+                    "title": title,
+                    "url": link,
+                    "source": "Hacker News",
+                    "category": "Global Tech",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "summary": f"{pts} điểm • {comments} bình luận thảo luận trên Hacker News.",
+                }
+            )
+        out.sort(key=lambda x: x["publishedTs"], reverse=True)
+        return out[:3]
+
+    def fetch_tia_news() -> list[dict]:
+        xml_text = fetch_text("https://www.techinasia.com/feed", timeout=18, accept="application/rss+xml,application/xml,text/xml")
+        root = ET.fromstring(xml_text)
+        out: list[dict] = []
+        for item in root.findall("./channel/item")[:16]:
+            title = clean_text(item.findtext("title") or "")
+            link = (item.findtext("link") or "").strip()
+            if not title or not link.startswith(("http://", "https://")):
+                continue
+            summary = strip_html(item.findtext("description") or "", max_len=170)
+            if not NEWS_RELEVANT_RE.search(f"{title} {summary}"):
+                continue
+            ts = parse_rfc2822_ts((item.findtext("pubDate") or "").strip())
+            out.append(
+                {
+                    "title": title,
+                    "url": link,
+                    "source": "Tech in Asia",
+                    "category": "SEA / APAC",
+                    "publishedAt": ts_to_iso(ts),
+                    "publishedTs": ts,
+                    "summary": summary,
+                }
+            )
+        return out[:2]
+
+    news_fetchers = [
+        ("ITviec Blog", fetch_itviec_rss),
+        ("Dev.to", fetch_devto_career),
+        ("Hacker News", fetch_hn_hiring_news),
+        ("Tech in Asia", fetch_tia_news),
+    ]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [(name, pool.submit(fn)) for name, fn in news_fetchers]
+        for name, fut in futs:
+            try:
+                items = fut.result()
+                status.append({"name": name, "count": len(items), "error": None})
+                all_items.extend(items)
+            except Exception as exc:
+                status.append({"name": name, "count": 0, "error": str(exc)})
+
+    all_items.sort(
+        key=lambda x: (
+            1 if x["category"] == "Thị trường VN" else 0,
+            x.get("publishedTs", 0),
+        ),
+        reverse=True,
+    )
+    seen_urls: set[str] = set()
+    deduped_news: list[dict] = []
+    for item in all_items:
+        uk = normalize_url_key(item["url"])
+        if uk in seen_urls:
+            continue
+        seen_urls.add(uk)
+        item["id"] = stable_news_id(item["url"])
+        deduped_news.append(item)
+        if len(deduped_news) >= MAX_NEWS_ITEMS:
+            break
+
+    deduped_news.sort(key=lambda x: x.get("publishedTs", 0), reverse=True)
+    return deduped_news, status
 
 
 def build_live_dataset() -> dict:
     fetchers = [
+        ("Vietnam/APAC ATS", fetch_vn_apac_ats),
+        ("Remote-First ATS", fetch_remote_first_ats),
         ("SimplifyJobs", fetch_simplify_internships),
+        ("SimplifyNewGrad", fetch_simplify_new_grad),
+        ("Jobicy", fetch_jobicy),
+        ("RemoteOK", fetch_remoteok),
+        ("WeWorkRemotely", fetch_weworkremotely),
+        ("WorkingNomads", fetch_workingnomads),
         ("Remotive", fetch_remotive),
         ("Himalayas", fetch_himalayas),
         ("Arbeitnow", fetch_arbeitnow),
     ]
 
+    results_by_name: dict[str, tuple[list[dict], str | None]] = {}
+    news_items: list[dict] = []
+    news_status: list[dict] = []
+
+    with ThreadPoolExecutor(max_workers=len(fetchers) + 1) as pool:
+        future_map = {pool.submit(fn): name for name, fn in fetchers}
+        news_future = pool.submit(fetch_hiring_news)
+        for fut in as_completed(future_map):
+            name = future_map[fut]
+            try:
+                results_by_name[name] = fut.result()
+            except Exception as exc:
+                results_by_name[name] = ([], str(exc))
+        try:
+            news_items, news_status = news_future.result()
+        except Exception as exc:
+            news_items, news_status = [], [{"name": "HiringNews", "count": 0, "error": str(exc)}]
+
     all_jobs: list[dict] = []
     source_status: list[dict] = []
 
-    for name, fn in fetchers:
-        items, err = fn()
+    for name, _ in fetchers:
+        items, err = results_by_name.get(name, ([], "No result"))
         source_status.append(
             {
                 "name": name,
@@ -470,42 +1598,104 @@ def build_live_dataset() -> dict:
         )
         all_jobs.extend(items)
 
-    # Deduplicate by URL and by (company, title)
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    standard_cutoff = now_ts - MAX_JOB_AGE_DAYS * 86400
+    simplify_cutoff = now_ts - MAX_SIMPLIFY_AGE_DAYS * 86400
+
+    # Sort newest first before deduping, boosting VN/APAC/Worldwide & no-US-lock & Intern/Junior
+    all_jobs.sort(
+        key=lambda j: (
+            j.get("publishedTs", 0),
+            2 if j.get("region") == "Vietnam" else (1 if j.get("region") in {"Worldwide", "APAC"} else 0),
+            1 if not j.get("workAuth") else 0,
+            1 if j.get("level") in {"Intern", "Junior"} else 0,
+        ),
+        reverse=True,
+    )
+
     seen_urls: set[str] = set()
     seen_pairs: set[tuple[str, str]] = set()
+    seen_ids: set[str] = set()
     deduped: list[dict] = []
 
-    # Sort newest first before deduping
-    all_jobs.sort(key=lambda j: (j.get("publishedTs", 0), 1 if j.get("level") in {"Intern", "Junior"} else 0), reverse=True)
-
     for job in all_jobs:
-        url_key = job["url"].split("?")[0].rstrip("/").lower()
-        pair_key = (job["company"].lower().strip(), job["title"].lower().strip())
-        if url_key in seen_urls or pair_key in seen_pairs:
+        job["title"] = clean_text(job.get("title", ""))
+        job["company"] = clean_text(job.get("company", ""))
+        job["location"] = clean_text(job.get("location", ""))
+        job["description"] = clean_text(job.get("description", ""))
+        job["workAuth"] = detect_work_auth(job["location"], job["description"], str(job.get("workAuth") or ""))
+        if not job["title"] or NON_EN_TITLE_RE.search(job["title"]):
+            continue
+
+        # Freshness guard: skip expired postings
+        pub_ts = int(job.get("publishedTs") or 0)
+        is_simplify = job.get("source") in {"SimplifyJobs", "SimplifyNewGrad"}
+        cutoff = simplify_cutoff if is_simplify else standard_cutoff
+        if pub_ts > 0 and pub_ts < cutoff:
+            continue
+
+        url_key = normalize_url_key(job["url"])
+        pair_key = (normalize_pair_part(job["company"]), normalize_pair_part(job["title"]))
+        if url_key in seen_urls or (pair_key[0] and pair_key[1] and pair_key in seen_pairs):
             continue
         seen_urls.add(url_key)
         seen_pairs.add(pair_key)
+
+        base_id = stable_live_id(job["url"])
+        job_id = base_id
+        suffix = 2
+        while job_id in seen_ids:
+            job_id = f"{base_id}-{suffix}"
+            suffix += 1
+        seen_ids.add(job_id)
+        job["id"] = job_id
         deduped.append(job)
 
-    final_jobs = deduped[:MAX_TOTAL_JOBS]
+    # Balanced regional cap so US/NA never crowds out Vietnam, APAC, Worldwide & New Grad
+    us_cap = int(MAX_TOTAL_JOBS * 0.42)
+    final_jobs: list[dict] = []
+    us_count = 0
+    overflow_us: list[dict] = []
+    for job in deduped:
+        if len(final_jobs) >= MAX_TOTAL_JOBS:
+            break
+        if job.get("region") == "US/NA":
+            if us_count < us_cap:
+                final_jobs.append(job)
+                us_count += 1
+            else:
+                overflow_us.append(job)
+        else:
+            final_jobs.append(job)
+    if len(final_jobs) < MAX_TOTAL_JOBS and overflow_us:
+        final_jobs.extend(overflow_us[: MAX_TOTAL_JOBS - len(final_jobs)])
+
+    final_jobs.sort(
+        key=lambda j: (
+            j.get("publishedTs", 0),
+            2 if j.get("region") == "Vietnam" else (1 if j.get("region") in {"Worldwide", "APAC"} else 0),
+            1 if not j.get("workAuth") else 0,
+        ),
+        reverse=True,
+    )
     for idx, job in enumerate(final_jobs, start=1):
         job["order"] = idx
-        job["id"] = f"live-{idx:04d}"
 
-    # Aggregate counts for UI filters
     sources_summary: dict[str, int] = {}
     roles_summary: dict[str, int] = {}
     levels_summary: dict[str, int] = {}
+    regions_summary: dict[str, int] = {}
     tag_counts: dict[str, int] = {}
 
     for job in final_jobs:
         sources_summary[job["source"]] = sources_summary.get(job["source"], 0) + 1
         roles_summary[job["roleFocus"]] = roles_summary.get(job["roleFocus"], 0) + 1
         levels_summary[job["level"]] = levels_summary.get(job["level"], 0) + 1
+        regions_summary[job["region"]] = regions_summary.get(job["region"], 0) + 1
         for tag in job["tags"]:
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
 
-    ordered_tags = [t for t in ["Fullstack", "Intern", "Junior", "Worldwide", "APAC"] if tag_counts.get(t)]
+    ordered_tags = [t for t in ["Vietnam", "Intern", "Junior", "Fullstack", "Worldwide", "APAC"] if tag_counts.get(t)]
     for tag, _ in TECH_TAG_RULES:
         if tag not in ordered_tags and tag_counts.get(tag):
             ordered_tags.append(tag)
@@ -514,11 +1704,14 @@ def build_live_dataset() -> dict:
         "fetchedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "totalJobs": len(final_jobs),
         "sourceStatus": source_status,
-        "sources": [{"name": k, "count": v} for k, v in sources_summary.items()],
+        "sources": [{"name": k, "count": v} for k, v in sorted(sources_summary.items(), key=lambda x: -x[1])],
         "roles": [{"name": k, "count": v} for k, v in sorted(roles_summary.items(), key=lambda x: -x[1])],
         "levels": levels_summary,
+        "regions": regions_summary,
         "availableTags": ordered_tags,
         "jobs": final_jobs,
+        "hiringNews": news_items,
+        "newsStatus": news_status,
     }
 
 
@@ -536,11 +1729,15 @@ def main() -> int:
     )
     OUT_JS_PATH.write_text(js_payload, encoding="utf-8")
 
-    print(f"Fetched {dataset['totalJobs']} live jobs.")
+    print(f"Fetched {dataset['totalJobs']} live tech jobs & {len(dataset.get('hiringNews', []))} hiring news items.")
     for src in dataset["sourceStatus"]:
         status = f"OK ({src['count']})" if not src["error"] else f"ERR ({src['error']})"
         print(f"  - {src['name']}: {status}")
     print(f"  Levels: {dataset['levels']}")
+    print(f"  Regions: {dataset['regions']}")
+    for ns in dataset.get("newsStatus", []):
+        st = f"OK ({ns['count']})" if not ns["error"] else f"ERR ({ns['error']})"
+        print(f"  - News/{ns['name']}: {st}")
     return 0 if dataset["totalJobs"] > 0 else 1
 
 

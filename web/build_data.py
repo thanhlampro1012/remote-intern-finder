@@ -3,11 +3,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunparse
 
 WEB_DIR = Path(__file__).resolve().parent
 ROOT_DIR = WEB_DIR.parent
@@ -132,6 +133,22 @@ def extract_domain(url: str) -> str:
     if host.startswith("www."):
         host = host[4:]
     return host
+
+
+def normalize_url_key(url: str) -> str:
+    parsed = urlparse(url.strip())
+    scheme = (parsed.scheme or "https").lower()
+    netloc = parsed.netloc.lower()
+    if netloc.startswith("www."):
+        netloc = netloc[4:]
+    path = parsed.path.rstrip("/") or "/"
+    return urlunparse((scheme, netloc, path, "", parsed.query, ""))
+
+
+def stable_resource_id(url: str, title: str) -> str:
+    key = f"{normalize_url_key(url)}|{title.strip().lower()}"
+    digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+    return f"res-{digest}"
 
 
 def clean_description(raw: str) -> str:
@@ -379,9 +396,17 @@ def build_dataset() -> dict:
     health_summary = {"checkedAt": health_checked_at, "total": len(items), "alive": 0, "blocked": 0, "dead": 0, "unknown": 0}
 
     categories_map: dict[str, dict] = {}
+    seen_ids: set[str] = set()
     for order_idx, item in enumerate(items, start=1):
         item["order"] = order_idx
-        item["id"] = f"{slugify(item['category'])}-{order_idx:04d}"
+        base_id = stable_resource_id(item["url"], item["title"])
+        item_id = base_id
+        suffix = 2
+        while item_id in seen_ids:
+            item_id = f"{base_id}-{suffix}"
+            suffix += 1
+        seen_ids.add(item_id)
+        item["id"] = item_id
         item["tags"] = compute_tags(item["title"], item["description"], item["category"])
 
         h_info = health_map.get(item["url"])

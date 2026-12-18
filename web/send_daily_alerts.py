@@ -10,6 +10,7 @@ import os
 import smtplib
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -20,6 +21,8 @@ from typing import Any
 WEB_DIR = Path(__file__).resolve().parent
 LIVE_JOBS_PATH = WEB_DIR / "live_jobs.json"
 APP_URL = "https://thanhlampro1012.github.io/remote-intern-finder/"
+UNSUBSCRIBE_URL = f"{APP_URL}?open=alerts"
+MAX_SENT_HISTORY = 200
 
 
 def configure_utf8_stdout() -> None:
@@ -30,6 +33,13 @@ def configure_utf8_stdout() -> None:
             pass
 
 
+def fold_vi(text: str) -> str:
+    raw = str(text or "").replace("đ", "d").replace("Đ", "D")
+    decomposed = unicodedata.normalize("NFD", raw)
+    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return stripped.lower()
+
+
 def load_candidate_jobs(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -38,18 +48,44 @@ def load_candidate_jobs(path: Path) -> list[dict[str, Any]]:
     if not isinstance(jobs, list):
         return []
 
-    cutoff = time.time() - 36 * 3600
+    # Keep jobs posted in the last 72h; per-subscriber deduplication via sent_job_ids prevents duplicates.
+    cutoff = time.time() - 72 * 3600
     recent = [j for j in jobs if isinstance(j, dict) and (j.get("publishedTs") or 0) >= cutoff]
     pool = recent if recent else [j for j in jobs if isinstance(j, dict)]
     pool.sort(key=lambda j: j.get("publishedTs") or 0, reverse=True)
-    return pool if recent else pool[:15]
+    return pool
 
 
-def matches_subscription(job: dict[str, Any], sub: dict[str, Any]) -> bool:
+def matches_region(job: dict[str, Any], regions: list[str]) -> bool:
+    if not regions:
+        return True
+    norm_regions = {r.strip().lower() for r in regions if r.strip()}
+    if not norm_regions or "all" in norm_regions:
+        return True
+
+    job_region = str(job.get("region") or "").strip().lower()
+    tags_lower = {str(t).strip().lower() for t in (job.get("tags") or [])}
+    loc_folded = fold_vi(str(job.get("location") or ""))
+
+    if "vietnam" in norm_regions:
+        if job_region == "vietnam" or "vietnam" in tags_lower or "vietnam" in loc_folded or "viet nam" in loc_folded or "hanoi" in loc_folded or "ho chi minh" in loc_folded:
+            return True
+    if "apac" in norm_regions and job_region == "vietnam":
+        return True
+    if job_region in norm_regions:
+        return True
+    return False
+
+
+def matches_subscription(job: dict[str, Any], sub: dict[str, Any], sent_ids: set[str]) -> bool:
+    job_id = str(job.get("id") or "")
+    if job_id and job_id in sent_ids:
+        return False
+
     levels = [str(x).strip().lower() for x in (sub.get("levels") or []) if str(x).strip()]
     if levels:
         job_level = str(job.get("level") or "").strip().lower()
-        if job_level not in levels:
+        if job_level not in levels and job_level != "all levels":
             return False
 
     roles = [str(x).strip().lower() for x in (sub.get("roles") or []) if str(x).strip()]
@@ -59,31 +95,49 @@ def matches_subscription(job: dict[str, Any], sub: dict[str, Any]) -> bool:
         if role_focus not in roles and not any(r in tags_lower for r in roles):
             return False
 
+    regions = [str(x).strip() for x in (sub.get("regions") or []) if str(x).strip()]
+    if regions and not matches_region(job, regions):
+        return False
+
     kw_raw = str(sub.get("keywords") or "").strip()
     if kw_raw:
-        terms = [t.strip().lower() for t in kw_raw.split(",") if t.strip()]
+        terms = [fold_vi(t.strip()) for t in kw_raw.split(",") if t.strip()]
         if terms:
-            haystack = " ".join(
-                [
-                    str(job.get("title") or ""),
-                    str(job.get("company") or ""),
-                    str(job.get("location") or ""),
-                    str(job.get("description") or ""),
-                    " ".join(str(t) for t in (job.get("tags") or [])),
-                ]
-            ).lower()
+            haystack = fold_vi(
+                " ".join(
+                    [
+                        str(job.get("title") or ""),
+                        str(job.get("company") or ""),
+                        str(job.get("location") or ""),
+                        str(job.get("description") or ""),
+                        " ".join(str(t) for t in (job.get("tags") or [])),
+                    ]
+                )
+            )
             if not any(term in haystack for term in terms):
                 return False
 
     return True
 
 
-def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
+def build_subject_label(sub: dict[str, Any]) -> str:
+    levels = [str(x).strip() for x in (sub.get("levels") or []) if str(x).strip()]
+    roles = [str(x).strip() for x in (sub.get("roles") or []) if str(x).strip()]
+    parts: list[str] = []
+    if levels:
+        parts.append("/".join(levels[:2]))
+    if roles:
+        parts.append("/".join(roles[:2]))
+    return " · ".join(parts) if parts else "Remote Tech"
+
+
+def build_email_bodies(jobs: list[dict[str, Any]], sub: dict[str, Any]) -> tuple[str, str, str]:
     count = len(jobs)
-    subject = f"[Remote & Intern Finder] {count} cơ hội Intern/Fullstack mới hôm nay"
+    focus_label = build_subject_label(sub)
+    subject = f"[Remote & Intern Finder] {count} cơ hội {focus_label} mới hôm nay"
 
     text_lines = [
-        f"Chào bạn, hệ thống đã lọc được {count} tin tuyển dụng mới phù hợp hôm nay:",
+        f"Chào bạn, hệ thống đã lọc được {count} tin tuyển dụng mới ({focus_label}) phù hợp hôm nay:",
         "",
     ]
     cards_html = []
@@ -94,9 +148,20 @@ def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
         level = str(job.get("level") or "")
         role = str(job.get("roleFocus") or "")
         source = str(job.get("source") or "")
+        salary = str(job.get("salary") or "")
+        work_auth = str(job.get("workAuth") or "")
         url = str(job.get("url") or APP_URL)
+        if not url.startswith(("http://", "https://")):
+            url = APP_URL
 
-        text_lines.append(f"- {title} @ {company} [{level} | {role} | {location}] -> {url}")
+        extra_meta = []
+        if salary:
+            extra_meta.append(salary)
+        if work_auth:
+            extra_meta.append(work_auth)
+        extra_str = f" • {' • '.join(extra_meta)}" if extra_meta else ""
+
+        text_lines.append(f"- {title} @ {company} [{level} | {role} | {location}{extra_str}] -> {url}")
         cards_html.append(
             f"""
             <tr>
@@ -108,7 +173,7 @@ def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
                   {html.escape(title)}
                 </a>
                 <div style="font-size:13px;color:#adbac7;margin-top:4px;">
-                  <strong>{html.escape(company)}</strong> &bull; {html.escape(location)}
+                  <strong>{html.escape(company)}</strong> &bull; {html.escape(location)}{html.escape(extra_str)}
                 </div>
               </td>
             </tr>
@@ -116,7 +181,13 @@ def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
             """.strip()
         )
 
-    text_lines.extend(["", f"Xem tất cả và theo dõi trên Kanban: {APP_URL}"])
+    text_lines.extend(
+        [
+            "",
+            f"Xem tất cả và theo dõi trên Kanban: {APP_URL}",
+            f"Đổi bộ lọc hoặc hủy đăng ký nhận email: {UNSUBSCRIBE_URL}",
+        ]
+    )
     plain_text = "\n".join(text_lines)
 
     html_body = f"""<!DOCTYPE html>
@@ -126,7 +197,7 @@ def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
     <tr>
       <td style="padding-bottom:14px;border-bottom:1px solid #444c56;">
         <div style="font-size:18px;font-weight:700;color:#cdd9e5;">Remote &amp; Intern Finder — Bản tin 07:00</div>
-        <div style="font-size:13px;color:#909dab;margin-top:4px;">Tìm thấy {count} tin tuyển dụng mới phù hợp với bộ lọc của bạn.</div>
+        <div style="font-size:13px;color:#909dab;margin-top:4px;">Tìm thấy {count} tin tuyển dụng mới ({html.escape(focus_label)}) chưa từng gửi trước đó.</div>
       </td>
     </tr>
     <tr><td style="height:14px;"></td></tr>
@@ -136,6 +207,10 @@ def build_email_bodies(jobs: list[dict[str, Any]]) -> tuple[str, str, str]:
         <a href="{APP_URL}" style="display:inline-block;padding:10px 18px;background:#347d39;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;">
           Mở Remote &amp; Intern Finder
         </a>
+        <div style="font-size:12px;color:#909dab;margin-top:12px;">
+          Bạn nhận được email này vì đã đăng ký bản tin 07:00 sáng trên Remote &amp; Intern Finder.<br>
+          <a href="{UNSUBSCRIBE_URL}" style="color:#539bf5;text-decoration:underline;">Tùy chỉnh bộ lọc hoặc Hủy đăng ký nhận email</a>
+        </div>
       </td>
     </tr>
   </table>
@@ -164,6 +239,28 @@ def supabase_request(
         return json.loads(raw) if raw else None
 
 
+def fetch_active_subscribers(supabase_url: str, service_key: str) -> tuple[list[dict[str, Any]], bool]:
+    """Fetch subscribers with new columns (regions, sent_job_ids), falling back safely to legacy schema."""
+    try:
+        rows = supabase_request(
+            supabase_url,
+            service_key,
+            "GET",
+            "alert_subscriptions?enabled=eq.true&select=user_id,email,levels,roles,regions,keywords,sent_job_ids,last_sent_at",
+        )
+        return (rows if isinstance(rows, list) else []), True
+    except urllib.error.HTTPError as err:
+        if err.code == 400:
+            rows = supabase_request(
+                supabase_url,
+                service_key,
+                "GET",
+                "alert_subscriptions?enabled=eq.true&select=user_id,email,levels,roles,keywords,last_sent_at",
+            )
+            return (rows if isinstance(rows, list) else []), False
+        raise
+
+
 def send_via_resend(
     api_key: str,
     from_email: str,
@@ -178,6 +275,9 @@ def send_via_resend(
         "subject": subject,
         "text": plain_text,
         "html": html_body,
+        "headers": {
+            "List-Unsubscribe": f"<{UNSUBSCRIBE_URL}>",
+        },
     }
     req = urllib.request.Request(
         "https://api.resend.com/emails",
@@ -208,6 +308,7 @@ def send_via_smtp(
     msg["Subject"] = subject
     msg["From"] = from_email or user
     msg["To"] = to_email
+    msg["List-Unsubscribe"] = f"<{UNSUBSCRIBE_URL}>"
     msg.set_content(plain_text)
     msg.add_alternative(html_body, subtype="html")
 
@@ -237,17 +338,18 @@ def main() -> int:
     if args.dry_run:
         sample_sub = {
             "email": "dryrun@example.com",
-            "levels": ["Intern", "Junior"],
-            "roles": ["Fullstack", "Frontend", "Backend", "Software/Other"],
+            "levels": ["Intern", "Junior", "Mid", "Senior"],
+            "roles": ["Fullstack", "Frontend", "Backend", "AI/ML/Data", "Software/Other"],
+            "regions": ["Vietnam", "APAC", "Worldwide", "Europe/UK"],
             "keywords": "",
         }
-        matched = [j for j in candidates if matches_subscription(j, sample_sub)][:10]
-        subject, plain_text, html_body = build_email_bodies(matched)
+        matched = [j for j in candidates if matches_subscription(j, sample_sub, set())][:10]
+        subject, plain_text, html_body = build_email_bodies(matched, sample_sub)
         print(f"DRY_RUN candidates={len(candidates)} matched={len(matched)} html_bytes={len(html_body.encode('utf-8'))}")
         print(f"SUBJECT: {subject}")
         for j in matched[:3]:
-            print(f" - {j.get('title')} ({j.get('company')} | {j.get('level')} | {j.get('roleFocus')})")
-        assert len(matched) > 0 and "<html" in html_body and APP_URL in plain_text
+            print(f" - {j.get('title')} ({j.get('company')} | {j.get('level')} | {j.get('region')})")
+        assert len(matched) > 0 and "<html" in html_body and UNSUBSCRIBE_URL in plain_text
         return 0
 
     supabase_url = os.environ.get("SUPABASE_URL", "").strip()
@@ -271,13 +373,8 @@ def main() -> int:
         print("No candidate jobs found in web/live_jobs.json.")
         return 0
 
-    subs = supabase_request(
-        supabase_url,
-        service_key,
-        "GET",
-        "alert_subscriptions?enabled=eq.true&select=user_id,email,levels,roles,keywords,last_sent_at",
-    )
-    if not isinstance(subs, list) or not subs:
+    subs, has_extended_cols = fetch_active_subscribers(supabase_url, service_key)
+    if not subs:
         print("No active email alert subscribers found.")
         return 0
 
@@ -286,11 +383,14 @@ def main() -> int:
         to_email = str(sub.get("email") or "").strip()
         if not to_email or sent_recently(sub.get("last_sent_at")):
             continue
-        matched = [j for j in candidates if matches_subscription(j, sub)][:10]
+
+        prev_sent_list = [str(x) for x in (sub.get("sent_job_ids") or []) if str(x)]
+        prev_sent_set = set(prev_sent_list)
+        matched = [j for j in candidates if matches_subscription(j, sub, prev_sent_set)][:10]
         if not matched:
             continue
 
-        subject, plain_text, html_body = build_email_bodies(matched)
+        subject, plain_text, html_body = build_email_bodies(matched, sub)
         try:
             if resend_key:
                 send_via_resend(resend_key, from_email, to_email, subject, plain_text, html_body)
@@ -299,18 +399,23 @@ def main() -> int:
 
             user_id = sub.get("user_id")
             if user_id:
+                patch_payload: dict[str, Any] = {"last_sent_at": datetime.now(timezone.utc).isoformat()}
+                if has_extended_cols:
+                    new_ids = [str(j.get("id")) for j in matched if j.get("id")]
+                    merged_ids = (prev_sent_list + [jid for jid in new_ids if jid not in prev_sent_set])[-MAX_SENT_HISTORY:]
+                    patch_payload["sent_job_ids"] = merged_ids
                 supabase_request(
                     supabase_url,
                     service_key,
                     "PATCH",
                     f"alert_subscriptions?user_id=eq.{user_id}",
-                    {"last_sent_at": datetime.now(timezone.utc).isoformat()},
+                    patch_payload,
                 )
             sent_count += 1
         except Exception as exc:
             print(f"Failed sending alert to {to_email}: {exc}", file=sys.stderr)
 
-    print(f"Daily email alerts completed: sent={sent_count}/{len(subs)}.")
+    print(f"Daily email alerts completed: sent={sent_count}/{len(subs)} (extended_schema={has_extended_cols}).")
     return 0
 
 

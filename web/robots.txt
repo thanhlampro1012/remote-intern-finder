@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thanhlampro1012.github.io/remote-intern-finder/sitemap.xml

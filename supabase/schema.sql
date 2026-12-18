@@ -1,5 +1,5 @@
 -- Schema cho Remote & Intern Finder — Fullstack Edition (Supabase PostgreSQL + RLS)
--- Chạy toàn bộ file này trong Supabase Dashboard -> SQL Editor
+-- Idempotent: có thể chạy lần đầu hoặc chạy lại an toàn để nâng cấp cột mới trên DB hiện có.
 
 create table if not exists public.saved_items (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -53,10 +53,19 @@ create table if not exists public.alert_subscriptions (
   enabled boolean not null default true,
   levels text[] not null default array['Intern', 'Junior'],
   roles text[] not null default array['Fullstack'],
+  regions text[] not null default array['Vietnam', 'APAC', 'Worldwide'],
   keywords text not null default '',
+  sent_job_ids text[] not null default array[]::text[],
   last_sent_at timestamptz,
   updated_at timestamptz not null default now()
 );
+
+-- Nâng cấp an toàn cho bảng alert_subscriptions đã tạo trước đó
+alter table public.alert_subscriptions
+  add column if not exists regions text[] not null default array['Vietnam', 'APAC', 'Worldwide'];
+
+alter table public.alert_subscriptions
+  add column if not exists sent_job_ids text[] not null default array[]::text[];
 
 create index if not exists idx_alert_subs_enabled
   on public.alert_subscriptions (enabled)
@@ -105,6 +114,13 @@ create table if not exists public.page_events (
   created_at timestamptz not null default now()
 );
 
+-- Giới hạn kích thước payload để tránh spam dữ liệu rác từ anon
+alter table public.page_events
+  drop constraint if exists chk_page_events_payload_size;
+alter table public.page_events
+  add constraint chk_page_events_payload_size
+  check (octet_length(payload::text) <= 1024);
+
 create index if not exists idx_page_events_created
   on public.page_events (created_at desc);
 
@@ -118,7 +134,10 @@ create policy "page_events_insert_public"
   on public.page_events
   for insert
   to anon, authenticated
-  with check (char_length(session_id) between 8 and 64);
+  with check (
+    char_length(session_id) between 8 and 64
+    and octet_length(payload::text) <= 1024
+  );
 
 grant usage, select on sequence public.page_events_id_seq to anon, authenticated;
 grant insert on table public.page_events to anon, authenticated;
