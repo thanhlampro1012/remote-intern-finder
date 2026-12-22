@@ -1931,7 +1931,7 @@
     const sizeCls = small ? " is-sm" : "";
     const useFavicon = domain && !isGenericPlatformDomain(domain);
     const imgHtml = useFavicon
-      ? `<img class="avatar-img" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">`
+      ? `<img class="avatar-img" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" loading="lazy" decoding="async">`
       : "";
     return `<span class="item-avatar avatar-c${colorIdx}${sizeCls}" aria-hidden="true"><span>${initials}</span>${imgHtml}</span>`;
   }
@@ -3476,6 +3476,17 @@
   }
 
   function bindEvents() {
+    // CSP chặn onerror viết inline: logo tải lỗi thì ẩn đi để lộ chữ cái đầu bên dưới.
+    // Sự kiện error không nổi bọt nên phải nghe ở pha capture.
+    document.addEventListener(
+      "error",
+      (event) => {
+        const img = event.target;
+        if (img instanceof HTMLImageElement && img.classList.contains("avatar-img")) img.hidden = true;
+      },
+      true
+    );
+
     let searchDebounce = null;
     let searchTrackTimer = null;
     dom.searchInput.addEventListener("input", () => {
