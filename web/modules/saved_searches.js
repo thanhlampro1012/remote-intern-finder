@@ -41,7 +41,10 @@
       label,
       filters: {
         query: String(f.query || "").trim().slice(0, 80),
+        // livePreset và vnFriendly là của bản cũ; giữ lại để cách tìm đã nhớ trước đây vẫn mở được.
         livePreset: String(f.livePreset || "all").slice(0, 32),
+        liveLevel: String(f.liveLevel || "any").slice(0, 16),
+        livePlace: String(f.livePlace || "any").slice(0, 16),
         liveSource: f.liveSource ? String(f.liveSource).slice(0, 48) : null,
         liveRole: f.liveRole ? String(f.liveRole).slice(0, 48) : null,
         vnFriendly: Boolean(f.vnFriendly),
@@ -65,6 +68,8 @@
     return JSON.stringify({
       q: (f.query || "").trim().toLowerCase(),
       p: f.livePreset || "all",
+      lv: f.liveLevel || "any",
+      pl: f.livePlace || "any",
       s: f.liveSource || null,
       r: f.liveRole || null,
       vn: Boolean(f.vnFriendly),
@@ -80,10 +85,10 @@
     if (!state) return false;
     return Boolean(
       (state.query && state.query.trim()) ||
-        (state.livePreset && state.livePreset !== "all" && state.livePreset !== "saved") ||
+        (state.liveLevel && state.liveLevel !== "any") ||
+        (state.livePlace && state.livePlace !== "any") ||
         state.liveSource ||
         state.liveRole ||
-        state.vnFriendly ||
         state.hideUsAuth ||
         state.onlyWithSalary ||
         state.onlyNewSinceVisit ||
@@ -92,40 +97,33 @@
     );
   }
 
-  function buildDefaultLabel(state, presetLabelsMap) {
-    const parts = [];
-    if (state.livePreset && state.livePreset !== "all" && state.livePreset !== "saved") {
-      parts.push((presetLabelsMap && presetLabelsMap[state.livePreset]) || state.livePreset);
-    }
-    if (state.vnFriendly) parts.push("Từ VN");
-    if (state.hideUsAuth) parts.push("Ẩn US Auth");
-    if (state.onlyWithSalary) parts.push("Có lương");
-    if (state.onlyNewSinceVisit) parts.push("Tin mới");
-    if (state.liveRole) parts.push(state.liveRole);
+  const LEVEL_WORDS = { intern: "thực tập", early: "người mới" };
+  const PLACE_WORDS = { vnok: "từ Việt Nam", vietnam: "tại Việt Nam", remote: "làm từ xa", unclear: "từ xa, chưa rõ nước", asia: "quanh châu Á", abroad: "nước khác" };
+
+  function buildDefaultLabel(state, adText) {
+    const parts = [LEVEL_WORDS[state.liveLevel], state.liveRole && (adText ? adText.roleName(state.liveRole) : state.liveRole), PLACE_WORDS[state.livePlace]];
+    if (Array.isArray(state.tags)) parts.push(...state.tags.slice(0, 2));
+    if (state.query && state.query.trim()) parts.push(`“${state.query.trim().slice(0, 20)}”`);
+    if (state.onlyWithSalary) parts.push("có lương");
+    if (state.onlyNewSinceVisit) parts.push("tin mới");
+    if (state.maxAgeDays > 0) parts.push(state.maxAgeDays === 1 ? "24 giờ" : `${state.maxAgeDays} ngày`);
     if (state.liveSource) parts.push(state.liveSource);
-    if (Array.isArray(state.tags) && state.tags.length > 0) {
-      parts.push(state.tags.slice(0, 2).join(" + "));
-    }
-    if (state.query && state.query.trim()) {
-      parts.push(`"${state.query.trim().slice(0, 20)}"`);
-    }
-    if (state.maxAgeDays > 0) {
-      parts.push(`${state.maxAgeDays} ngày`);
-    }
-    const joined = parts.join(" · ").trim();
-    return (joined || "Bộ lọc nhanh").slice(0, 52);
+    const label = parts.filter(Boolean).join(", ") || "Cách tìm của tôi";
+    return (label.charAt(0).toUpperCase() + label.slice(1)).slice(0, 52);
   }
 
-  function saveSearchFromState(state, customLabel, presetLabelsMap) {
+  function saveSearchFromState(state, customLabel, adText) {
     if (!hasActiveLiveCriteria(state)) {
       return { ok: false, reason: "empty", list: loadSavedSearches() };
     }
     const filters = {
       query: String(state.query || "").trim().slice(0, 80),
-      livePreset: state.livePreset === "saved" ? "all" : state.livePreset || "all",
+      livePreset: "all",
+      liveLevel: state.liveLevel || "any",
+      livePlace: state.livePlace || "any",
       liveSource: state.liveSource || null,
       liveRole: state.liveRole || null,
-      vnFriendly: Boolean(state.vnFriendly),
+      vnFriendly: false,
       hideUsAuth: Boolean(state.hideUsAuth),
       onlyWithSalary: Boolean(state.onlyWithSalary),
       onlyNewSinceVisit: Boolean(state.onlyNewSinceVisit),
@@ -138,7 +136,7 @@
     if (existing) {
       return { ok: false, reason: "duplicate", entry: existing, list };
     }
-    const label = String(customLabel || "").trim().slice(0, 52) || buildDefaultLabel(state, presetLabelsMap);
+    const label = String(customLabel || "").trim().slice(0, 52) || buildDefaultLabel(state, adText);
     const entry = sanitizeSearchEntry({
       id: `ss-${Date.now().toString(36)}`,
       label,

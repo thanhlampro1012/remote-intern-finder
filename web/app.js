@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  const PAGE_SIZE = 60;
+  const PAGE_SIZE = 36;
+  const PER_RUBRIC = 8;
   const STORAGE_SAVED_KEY = "arj_saved_v1";
   const STORAGE_THEME_KEY = "arj_theme_v1";
   const STORAGE_VIEW_KEY = "arj_view_v1";
@@ -10,158 +11,127 @@
   const STORAGE_HIDDEN_KEY = "arj_hidden_v1";
   const DEFAULT_REPO_URL = "https://github.com/thanhlampro1012/remote-intern-finder";
 
-  const GENERIC_PLATFORM_DOMAINS = new Set([
-    "greenhouse.io",
-    "boards.greenhouse.io",
-    "job-boards.greenhouse.io",
-    "lever.co",
-    "jobs.lever.co",
-    "ashbyhq.com",
-    "jobs.ashbyhq.com",
-    "myworkdayjobs.com",
-    "smartrecruiters.com",
-    "jobs.smartrecruiters.com",
-    "workable.com",
-    "apply.workable.com",
-    "icims.com",
-    "jobvite.com",
-    "bamboohr.com",
-    "rippling.com",
-    "ats.rippling.com",
-    "remoteok.com",
-    "jobicy.com",
-    "weworkremotely.com",
-    "remotive.com",
-    "arbeitnow.com",
-    "himalayas.app",
-    "simplify.jobs",
-    "linkedin.com",
-    "indeed.com",
-    "wellfound.com",
-  ]);
+  const Ad = window.AppAdText;
+  const Steps = window.AppNextSteps;
 
-  const LIVE_PRESETS = [
-    { id: "all", label: "Tất cả tin đang mở" },
-    { id: "vietnam", label: "Tuyển tại Việt Nam" },
-    { id: "intern", label: "Intern / Thực tập" },
-    { id: "junior", label: "Junior / New Grad" },
-    { id: "fullstack", label: "Fullstack Dev" },
-    { id: "worldwide_apac", label: "VN / APAC & Worldwide" },
-    { id: "saved", label: "Đã lưu & Theo dõi" },
-  ];
-
-  const RESOURCE_PRESETS = [
-    { id: "all", label: "Tất cả tài nguyên", categories: null },
-    {
-      id: "vn_apac",
-      label: "Thực tập VN & APAC",
-      categories: ["Vietnam & APAC Tech Internships"],
-    },
+  const RESOURCE_GROUPS = [
+    { id: "vn_apac", title: "Chương trình thực tập ở Việt Nam và châu Á", categories: ["Vietnam & APAC Tech Internships"] },
     {
       id: "student_fullstack",
-      label: "Thực tập & Fullstack (SV)",
-      categories: [
-        "Vietnam & APAC Tech Internships",
-        "Internships & Open Source Programs",
-        "Fullstack & Interview Prep (SV)",
-      ],
+      title: "Thực tập, mã nguồn mở và luyện phỏng vấn",
+      categories: ["Internships & Open Source Programs", "Fullstack & Interview Prep (SV)"],
     },
-    {
-      id: "jobs",
-      label: "Tìm việc ngay",
-      categories: ["Job boards", "Job boards aggregators"],
-    },
-    {
-      id: "companies",
-      label: "Công ty Remote DNA",
-      categories: ['Companies with "remote DNA"'],
-    },
-    { id: "tools", label: "Công cụ làm việc", categories: ["Tools"] },
+    { id: "jobs", title: "Trang đăng và gom tin tuyển", categories: ["Job boards", "Job boards aggregators"] },
+    { id: "companies", title: "Công ty làm việc từ xa", categories: ['Companies with "remote DNA"'] },
+    { id: "tools", title: "Công cụ làm việc từ xa", categories: ["Tools"] },
     {
       id: "learn",
-      label: "Học & Phỏng vấn",
-      categories: [
-        "Articles & Posts",
-        "Videos",
-        "Books",
-        "Interviewing",
-        "Podcasts",
-        "Newsletters",
-      ],
+      title: "Đọc, nghe và chuẩn bị phỏng vấn",
+      categories: ["Articles & Posts", "Videos", "Books", "Interviewing", "Podcasts", "Newsletters"],
     },
-    { id: "saved", label: "Đã lưu & Theo dõi", categories: null },
+    {
+      id: "life",
+      title: "Chỗ ở, cộng đồng, thuế và những thứ khác",
+      categories: ["Housing", "Relocation Incentives", "Events", "Conferences", "Communities", "Q&A", "Law & Finance", "Humor", "Others"],
+    },
   ];
 
-  const STATUS_OPTIONS = [
-    { id: "all", label: "Tất cả" },
-    { id: "interested", label: "Quan tâm" },
-    { id: "applied", label: "Đã nộp CV" },
-    { id: "interview", label: "Phỏng vấn" },
-    { id: "offer", label: "Offer" },
-    { id: "ignored", label: "Bỏ qua" },
-    { id: "none", label: "Chưa phân loại" },
-  ];
+  const CATEGORY_NAMES = {
+    "Vietnam & APAC Tech Internships": "Thực tập ở Việt Nam và châu Á",
+    "Internships & Open Source Programs": "Thực tập và mã nguồn mở quốc tế",
+    "Fullstack & Interview Prep (SV)": "Lộ trình học, luyện phỏng vấn",
+    "Articles & Posts": "Bài viết",
+    Videos: "Video",
+    Books: "Sách",
+    Humor: "Cho vui",
+    "Job boards": "Trang đăng tin tuyển",
+    "Job boards aggregators": "Trang gom tin từ nhiều nơi",
+    Housing: "Chỗ ở",
+    "Relocation Incentives": "Nơi trả tiền để bạn chuyển đến",
+    Interviewing: "Phỏng vấn",
+    Events: "Sự kiện",
+    Newsletters: "Bản tin qua email",
+    Podcasts: "Podcast",
+    'Companies with "remote DNA"': "Công ty làm việc từ xa",
+    "Q&A": "Hỏi đáp",
+    Communities: "Cộng đồng",
+    Conferences: "Hội nghị",
+    Tools: "Công cụ",
+    "Law & Finance": "Luật và thuế",
+    Others: "Khác",
+  };
+
+  const SOURCE_NAMES = {
+    "Vietnam/APAC ATS": "trang tuyển của công ty ở Việt Nam, châu Á",
+    "Remote-First ATS": "trang tuyển của công ty làm từ xa",
+    SimplifyJobs: "Simplify, thực tập",
+    SimplifyNewGrad: "Simplify, mới ra trường",
+    WorkingNomads: "Working Nomads",
+    RemoteOK: "Remote OK",
+    WeWorkRemotely: "We Work Remotely",
+  };
+
+  const TAG_NAMES = {
+    "AI/ML/Data": "AI, dữ liệu", "DevOps/Cloud": "DevOps, cloud", "SQL/Database": "SQL", "JavaScript/TS": "JavaScript, TypeScript",
+    "Java/Kotlin": "Java, Kotlin", "Vue/Angular": "Vue, Angular", "Ruby/Rails": "Ruby", "PHP/WordPress": "PHP, WordPress", "C#/.NET": "C#, .NET",
+    "Web3/Crypto": "Web3", Security: "Bảo mật", "Design/UX": "Thiết kế", "Open Source": "Mã nguồn mở", "Intern/Junior": "Thực tập, mới ra trường",
+    Vietnam: "Việt Nam", "100% Remote": "Hoàn toàn từ xa", Async: "Không cần cùng giờ", Worldwide: "Khắp nơi", "US/North America": "Bắc Mỹ",
+    "Europe/UK": "Châu Âu", "Asia/APAC": "Châu Á", LATAM: "Mỹ Latinh", "Freelance/Contract": "Làm tự do, hợp đồng", "4-Day Week": "Tuần bốn ngày",
+    "No Login/Free": "Không cần tài khoản",
+  };
+  // Những thẻ này trùng với ô chọn mảng và nơi làm trong câu tìm việc.
+  const NOT_TECH_TAGS = new Set(["Intern", "Junior", "Worldwide", "APAC", "Vietnam", "Fullstack", "Mobile", "AI/ML/Data", "DevOps/Cloud"]);
 
   const STATUS_LABELS = {
-    none: "Chưa phân loại",
-    interested: "Quan tâm",
-    applied: "Đã nộp CV",
+    none: "Chưa xếp",
+    interested: "Muốn nộp",
+    applied: "Đã nộp",
     interview: "Phỏng vấn",
-    offer: "Offer",
-    ignored: "Bỏ qua",
+    offer: "Được nhận",
+    ignored: "Thôi, không nộp",
   };
 
-  const KANBAN_STAGES = [
-    { id: "interested", label: "Quan tâm" },
-    { id: "applied", label: "Đã nộp CV" },
-    { id: "interview", label: "Phỏng vấn" },
-    { id: "offer", label: "Offer" },
-  ];
-
+  const KANBAN_STAGES = ["interested", "applied", "interview", "offer"];
   const DRAWER_STAGE_ORDER = ["interested", "applied", "interview", "offer", "ignored", "none"];
+  const STAGE_EMPTY = {
+    interested: "Khoanh một tin, nó sẽ nằm ở đây.",
+    applied: "Nộp xong thì chuyển tin sang cột này.",
+    interview: "Có hẹn phỏng vấn thì dán vào đây.",
+    offer: "Chỗ này để dành cho tin vui.",
+  };
 
   const INTERVIEW_CHECKLIST_ITEMS = [
-    { id: "jd", label: "Đọc kỹ JD & đối chiếu yêu cầu cốt lõi" },
-    { id: "cv", label: "Cập nhật CV nổi bật dự án / tech stack phù hợp" },
-    { id: "company", label: "Tìm hiểu sản phẩm, blog kỹ thuật & văn hóa công ty" },
-    { id: "questions", label: "Chuẩn bị 3 câu hỏi hay cho HR / Interviewer" },
-    { id: "thankyou", label: "Gửi email cảm ơn sau khi nộp / phỏng vấn" },
+    { id: "jd", label: "Đọc kỹ tin, đánh dấu chỗ mình đáp ứng được" },
+    { id: "cv", label: "Sửa CV cho đúng vị trí này" },
+    { id: "company", label: "Dùng thử sản phẩm, đọc blog của công ty" },
+    { id: "questions", label: "Nghĩ ba câu muốn hỏi lại họ" },
+    { id: "thankyou", label: "Gửi thư cảm ơn" },
   ];
   const VALID_CHECKLIST_IDS = new Set(INTERVIEW_CHECKLIST_ITEMS.map((x) => x.id));
-
-  const LINK_STATUS_LABELS = {
-    alive: "Còn sống",
-    blocked: "Chặn bot",
-    dead: "Link hỏng",
-    unknown: "Chưa kiểm tra",
-  };
 
   const state = {
     resourcesData: null,
     liveData: null,
     tab: "live",
     query: "",
-    // Live tab filters
-    livePreset: "all",
+    liveLevel: "any",
+    livePlace: "any",
     liveSource: null,
     liveRole: null,
-    vnFriendly: false,
+    flat: false,
     hideUsAuth: false,
     onlyWithSalary: false,
     onlyNewSinceVisit: false,
     newCutoffTs: 0,
     savedSearches: [],
     maxAgeDays: 0,
-    // Resources tab filters
     resPreset: "all",
     resCategory: null,
     resSubcategory: null,
     hideDeadLinks: true,
     onlyWithDesc: false,
-    // Shared filters
     tags: [],
     showAllTags: false,
-    savedStatusFilter: "all",
     sort: "newest",
     view: "grid",
     lastBrowseView: "grid",
@@ -171,220 +141,22 @@
     hiddenSet: new Set(),
     activeModalItemId: null,
     activeModalStage: "none",
-    lastFocusedEl: null,
-    lastAuthFocusedEl: null,
-    lastCustomFocusedEl: null,
-    lastInsightsFocusedEl: null,
-    lastShortcutsFocusedEl: null,
     draggedItemId: null,
+    freshId: null,
     resourcesLoading: false,
     pendingOpenAlerts: false,
+    authReturn: false,
     reminderDismissed: false,
-    emailTemplateLang: "vi",
+    letterKind: "apply",
+    letterLang: "vi",
   };
 
   const dom = {};
 
   function cacheDom() {
-    dom.sidebar = document.getElementById("sidebar");
-    dom.sidebarBackdrop = document.getElementById("sidebar-backdrop");
-    dom.sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
-    dom.sidebarCloseBtn = document.getElementById("sidebar-close-btn");
-    dom.brandReset = document.getElementById("brand-reset");
-
-    dom.searchInput = document.getElementById("search-input");
-    dom.searchKbd = document.getElementById("search-kbd");
-    dom.searchClearBtn = document.getElementById("search-clear-btn");
-
-    dom.headerSavedBtn = document.getElementById("header-saved-btn");
-    dom.savedCountBadge = document.getElementById("saved-count-badge");
-    dom.authOpenBtn = document.getElementById("auth-open-btn");
-    dom.authBtnDot = document.getElementById("auth-btn-dot");
-    dom.authBtnLabel = document.getElementById("auth-btn-label");
-    dom.contributeLink = document.getElementById("contribute-link");
-    dom.themeToggleBtn = document.getElementById("theme-toggle-btn");
-
-    dom.tabLiveBtn = document.getElementById("tab-live-btn");
-    dom.tabResourcesBtn = document.getElementById("tab-resources-btn");
-    dom.tabLiveCount = document.getElementById("tab-live-count");
-    dom.tabResourcesCount = document.getElementById("tab-resources-count");
-    dom.insightsOpenBtn = document.getElementById("insights-open-btn");
-    dom.tabMetaInfo = document.getElementById("tab-meta-info");
-
-    dom.presetsList = document.getElementById("presets-list");
-    dom.primaryFilterSection = document.getElementById("primary-filter-section");
-    dom.primaryFilterHeading = document.getElementById("primary-filter-heading");
-    dom.primaryFilterList = document.getElementById("primary-filter-list");
-    dom.secondaryFilterSection = document.getElementById("secondary-filter-section");
-    dom.secondaryFilterHeading = document.getElementById("secondary-filter-heading");
-    dom.secondaryFilterList = document.getElementById("secondary-filter-list");
-
-    dom.resultsCountText = document.getElementById("results-count-text");
-    dom.activeFilters = document.getElementById("active-filters");
-    dom.wrapVnFriendly = document.getElementById("wrap-vn-friendly");
-    dom.filterVnFriendly = document.getElementById("filter-vn-friendly");
-    dom.wrapHideUsAuth = document.getElementById("wrap-hide-us-auth");
-    dom.filterHideUsAuth = document.getElementById("filter-hide-us-auth");
-    dom.wrapHasSalary = document.getElementById("wrap-has-salary");
-    dom.filterHasSalary = document.getElementById("filter-has-salary");
-    dom.wrapOnlyNew = document.getElementById("wrap-only-new");
-    dom.filterOnlyNew = document.getElementById("filter-only-new");
-    dom.newJobsCountBadge = document.getElementById("new-jobs-count-badge");
-    dom.wrapAgeFilter = document.getElementById("wrap-age-filter");
-    dom.filterAgeSelect = document.getElementById("filter-age-select");
-    dom.wrapHideDead = document.getElementById("wrap-hide-dead");
-    dom.hideDeadLinks = document.getElementById("hide-dead-links");
-    dom.wrapOnlyDesc = document.getElementById("wrap-only-desc");
-    dom.onlyWithDesc = document.getElementById("only-with-desc");
-    dom.sortSelect = document.getElementById("sort-select");
-    dom.viewGridBtn = document.getElementById("view-grid-btn");
-    dom.viewListBtn = document.getElementById("view-list-btn");
-    dom.viewKanbanBtn = document.getElementById("view-kanban-btn");
-    dom.saveSearchBtn = document.getElementById("save-search-btn");
-    dom.shareFilterBtn = document.getElementById("share-filter-btn");
-    dom.savedSearchesBar = document.getElementById("saved-searches-bar");
-    dom.savedSearchesList = document.getElementById("saved-searches-list");
-
-    dom.savedToolbar = document.getElementById("saved-toolbar");
-    dom.statusFilterPills = document.getElementById("status-filter-pills");
-    dom.savedKanbanHint = document.getElementById("saved-kanban-hint");
-    dom.addCustomJobBtn = document.getElementById("add-custom-job-btn");
-    dom.exportMenuBtn = document.getElementById("export-menu-btn");
-    dom.exportMenuPanel = document.getElementById("export-menu-panel");
-    dom.exportMdBtn = document.getElementById("export-md-btn");
-    dom.exportCsvBtn = document.getElementById("export-csv-btn");
-    dom.exportJsonBtn = document.getElementById("export-json-btn");
-    dom.importJsonBtn = document.getElementById("import-json-btn");
-    dom.importJsonInput = document.getElementById("import-json-input");
-
-    dom.heroStats = document.getElementById("hero-stats");
-    dom.reminderBanner = document.getElementById("reminder-banner");
-    dom.reminderBannerList = document.getElementById("reminder-banner-list");
-    dom.reminderDismissBtn = document.getElementById("reminder-dismiss-btn");
-    dom.tagBar = document.getElementById("tag-bar");
-    dom.tagBarToggle = document.getElementById("tag-bar-toggle");
-    dom.tagBarBody = document.getElementById("tag-bar-body");
-    dom.selectedTagsBadge = document.getElementById("selected-tags-badge");
-    dom.toggleMoreTagsBtn = document.getElementById("toggle-more-tags-btn");
-    dom.clearTagsBtn = document.getElementById("clear-tags-btn");
-
-    dom.statInternBtn = document.getElementById("stat-intern-btn");
-    dom.statInternVal = document.getElementById("stat-intern-val");
-    dom.statFullstackBtn = document.getElementById("stat-fullstack-btn");
-    dom.statFullstackVal = document.getElementById("stat-fullstack-val");
-    dom.statStudentBtn = document.getElementById("stat-student-btn");
-    dom.statStudentVal = document.getElementById("stat-student-val");
-    dom.statAliveBtn = document.getElementById("stat-alive-btn");
-    dom.statAliveVal = document.getElementById("stat-alive-val");
-    dom.primaryTagsGroup = document.getElementById("primary-tags-group");
-    dom.primaryTagsLabel = document.getElementById("primary-tags-label");
-    dom.primaryTagsContainer = document.getElementById("primary-tags-container");
-    dom.secondaryTagsGroup = document.getElementById("secondary-tags-group");
-    dom.secondaryTagsLabel = document.getElementById("secondary-tags-label");
-    dom.secondaryTagsContainer = document.getElementById("secondary-tags-container");
-
-    dom.resultsContainer = document.getElementById("results-container");
-    dom.emptyState = document.getElementById("empty-state");
-    dom.emptyQuickSuggestions = document.getElementById("empty-quick-suggestions");
-    dom.emptyResetBtn = document.getElementById("empty-reset-btn");
-    dom.paginationBar = document.getElementById("pagination-bar");
-    dom.loadMoreBtn = document.getElementById("load-more-btn");
-    dom.showAllBtn = document.getElementById("show-all-btn");
-
-    dom.detailModal = document.getElementById("detail-modal");
-    dom.modalBackdrop = document.getElementById("modal-backdrop");
-    dom.modalCloseBtn = document.getElementById("modal-close-btn");
-    dom.modalAvatar = document.getElementById("modal-avatar");
-    dom.modalCategoryBadge = document.getElementById("modal-category-badge");
-    dom.modalTitle = document.getElementById("modal-title");
-    dom.modalDomain = document.getElementById("modal-domain");
-    dom.modalMetaRow = document.getElementById("modal-meta-row");
-    dom.modalDescription = document.getElementById("modal-description");
-    dom.modalTags = document.getElementById("modal-tags");
-    dom.modalTrustBanner = document.getElementById("modal-trust-banner");
-    dom.modalStagePills = document.getElementById("modal-stage-pills");
-    dom.modalAppliedDate = document.getElementById("modal-applied-date");
-    dom.modalDeadlineDate = document.getElementById("modal-deadline-date");
-    dom.modalInterviewDate = document.getElementById("modal-interview-date");
-    dom.modalIcsRow = document.getElementById("modal-ics-row");
-    dom.modalExportIcsBtn = document.getElementById("modal-export-ics-btn");
-    dom.modalNoteInput = document.getElementById("modal-note-input");
-    dom.modalSaveStatus = document.getElementById("modal-save-status");
-    dom.modalChecklistPanel = document.getElementById("modal-checklist-panel");
-    dom.modalChecklistProgress = document.getElementById("modal-checklist-progress");
-    dom.modalChecklistBar = document.getElementById("modal-checklist-bar");
-    dom.modalChecklistItems = document.getElementById("modal-checklist-items");
-    dom.modalEmailPanel = document.getElementById("modal-email-panel");
-    dom.modalEmailLangVi = document.getElementById("modal-email-lang-vi");
-    dom.modalEmailLangEn = document.getElementById("modal-email-lang-en");
-    dom.modalEmailCopyBtn = document.getElementById("modal-email-copy-btn");
-    dom.modalEmailPreview = document.getElementById("modal-email-preview");
-    dom.modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
-    dom.modalHideBtn = document.getElementById("modal-hide-btn");
-    dom.modalCopyBtn = document.getElementById("modal-copy-btn");
-    dom.modalReportLink = document.getElementById("modal-report-link");
-    dom.modalOpenLink = document.getElementById("modal-open-link");
-
-    dom.authModal = document.getElementById("auth-modal");
-    dom.authModalBackdrop = document.getElementById("auth-modal-backdrop");
-    dom.authModalCloseBtn = document.getElementById("auth-modal-close-btn");
-    dom.authPanelSetup = document.getElementById("auth-panel-setup");
-    dom.supabaseQuickForm = document.getElementById("supabase-quick-form");
-    dom.supabaseUrlInput = document.getElementById("supabase-url-input");
-    dom.supabaseKeyInput = document.getElementById("supabase-key-input");
-    dom.supabaseConnectBtn = document.getElementById("supabase-connect-btn");
-    dom.authSetupMsg = document.getElementById("auth-setup-msg");
-    dom.authPanelLogin = document.getElementById("auth-panel-login");
-    dom.authGithubBtn = document.getElementById("auth-github-btn");
-    dom.authGithubDivider = document.getElementById("auth-github-divider");
-    dom.authMagicForm = document.getElementById("auth-magic-form");
-    dom.authEmailInput = document.getElementById("auth-email-input");
-    dom.authMagicSubmitBtn = document.getElementById("auth-magic-submit-btn");
-    dom.authLoginMsg = document.getElementById("auth-login-msg");
-    dom.authChangeConfigBtn = document.getElementById("auth-change-config-btn");
-    dom.authPanelAccount = document.getElementById("auth-panel-account");
-    dom.authUserEmail = document.getElementById("auth-user-email");
-    dom.authSyncStatus = document.getElementById("auth-sync-status");
-    dom.authSyncNowBtn = document.getElementById("auth-sync-now-btn");
-    dom.authLogoutBtn = document.getElementById("auth-logout-btn");
-    dom.alertPrefsForm = document.getElementById("alert-prefs-form");
-    dom.alertEnabledCheckbox = document.getElementById("alert-enabled-checkbox");
-    dom.alertKeywordsInput = document.getElementById("alert-keywords-input");
-    dom.alertSaveBtn = document.getElementById("alert-save-btn");
-    dom.alertSaveMsg = document.getElementById("alert-save-msg");
-
-    dom.customJobModal = document.getElementById("custom-job-modal");
-    dom.customJobBackdrop = document.getElementById("custom-job-backdrop");
-    dom.customJobCloseBtn = document.getElementById("custom-job-close-btn");
-    dom.customJobForm = document.getElementById("custom-job-form");
-    dom.customJobTitle = document.getElementById("custom-job-title");
-    dom.customJobCompany = document.getElementById("custom-job-company");
-    dom.customJobStage = document.getElementById("custom-job-stage");
-    dom.customJobUrl = document.getElementById("custom-job-url");
-    dom.customJobAppliedDate = document.getElementById("custom-job-applied-date");
-    dom.customJobDeadlineDate = document.getElementById("custom-job-deadline-date");
-    dom.customJobInterviewDate = document.getElementById("custom-job-interview-date");
-    dom.customJobNote = document.getElementById("custom-job-note");
-    dom.customJobCancelBtn = document.getElementById("custom-job-cancel-btn");
-
-    dom.insightsModal = document.getElementById("insights-modal");
-    dom.insightsBackdrop = document.getElementById("insights-backdrop");
-    dom.insightsCloseBtn = document.getElementById("insights-close-btn");
-    dom.insightsSubtitle = document.getElementById("insights-subtitle");
-    dom.insightsBody = document.getElementById("insights-body");
-
-    dom.footerSourcePills = document.getElementById("footer-source-pills");
-    dom.footerMetaText = document.getElementById("footer-meta-text");
-    dom.pwaInstallBtn = document.getElementById("pwa-install-btn");
-    dom.shortcutsOpenBtn = document.getElementById("shortcuts-open-btn");
-    dom.shortcutsModal = document.getElementById("shortcuts-modal");
-    dom.shortcutsBackdrop = document.getElementById("shortcuts-backdrop");
-    dom.shortcutsCloseBtn = document.getElementById("shortcuts-close-btn");
-    dom.backToTopBtn = document.getElementById("back-to-top-btn");
-
-    dom.toast = document.getElementById("toast");
-    dom.toastText = document.getElementById("toast-text");
-    dom.toastUndoBtn = document.getElementById("toast-undo-btn");
+    for (const el of document.querySelectorAll("[id]")) {
+      dom[el.id.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase())] = el;
+    }
   }
 
   /* -------- Storage & Preferences -------- */
@@ -425,16 +197,8 @@
       }
     } catch (_) {}
 
-    let theme = "dark-dimmed";
-    try {
-      const storedTheme = localStorage.getItem(STORAGE_THEME_KEY);
-      if (storedTheme === "dark-dimmed" || storedTheme === "light") {
-        theme = storedTheme;
-      } else if (storedTheme === "dark") {
-        theme = "dark-dimmed";
-      }
-    } catch (_) {}
-    applyTheme(theme, false);
+    // theme.js đã chọn giao diện trước khi vẽ trang.
+    applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
   }
 
   function persistSavedMap() {
@@ -462,7 +226,7 @@
       try {
         localStorage.setItem(STORAGE_HIDDEN_KEY, JSON.stringify(Array.from(state.hiddenSet)));
       } catch (_) {}
-      showToast("Đã bỏ ẩn tin này");
+      showToast("Tin này đã hiện lại");
       renderAll();
       return;
     }
@@ -472,7 +236,7 @@
       localStorage.setItem(STORAGE_HIDDEN_KEY, JSON.stringify(Array.from(state.hiddenSet)));
     } catch (_) {}
     renderAll();
-    showToast("Đã ẩn tin không phù hợp", () => {
+    showToast("Đã bỏ qua, tin này sẽ không hiện nữa", () => {
       state.hiddenSet.delete(itemId);
       try {
         localStorage.setItem(STORAGE_HIDDEN_KEY, JSON.stringify(Array.from(state.hiddenSet)));
@@ -486,23 +250,15 @@
     try {
       localStorage.removeItem(STORAGE_HIDDEN_KEY);
     } catch (_) {}
-    showToast("Đã khôi phục tất cả tin đã ẩn");
+    showToast("Các tin đã bỏ qua hiện lại hết");
     renderAll();
   }
 
   function applyTheme(theme, persist) {
-    document.documentElement.setAttribute("data-theme", theme);
     const isDark = theme === "dark-dimmed";
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute("content", isDark ? "#22272e" : "#f6f8fa");
-    }
-    if (dom.themeToggleBtn) {
-      dom.themeToggleBtn.setAttribute(
-        "aria-label",
-        isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện GitHub Dark Dimmed"
-      );
-    }
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", isDark ? "#16181a" : "#e6e8e5");
+    setText(dom.themeToggleBtn, isDark ? "Đọc ban ngày" : "Đọc ban đêm");
     if (persist) {
       try {
         localStorage.setItem(STORAGE_THEME_KEY, theme);
@@ -516,28 +272,13 @@
     if (nextView === "grid" || nextView === "list") {
       state.lastBrowseView = nextView;
     }
-    if (dom.viewGridBtn && dom.viewListBtn && dom.viewKanbanBtn) {
-      const isGrid = nextView === "grid";
-      const isList = nextView === "list";
-      const isKanban = nextView === "kanban";
-      dom.viewGridBtn.classList.toggle("is-active", isGrid);
-      dom.viewGridBtn.setAttribute("aria-pressed", String(isGrid));
-      dom.viewListBtn.classList.toggle("is-active", isList);
-      dom.viewListBtn.setAttribute("aria-pressed", String(isList));
-      dom.viewKanbanBtn.classList.toggle("is-active", isKanban);
-      dom.viewKanbanBtn.setAttribute("aria-pressed", String(isKanban));
-    }
+    dom.viewGridBtn.setAttribute("aria-pressed", String(nextView === "grid"));
+    dom.viewListBtn.setAttribute("aria-pressed", String(nextView === "list"));
     if (persist && (nextView === "grid" || nextView === "list")) {
       try {
         localStorage.setItem(STORAGE_VIEW_KEY, nextView);
       } catch (_) {}
     }
-  }
-
-  function isSavedModeActive() {
-    return state.tab === "live"
-      ? state.livePreset === "saved" && !state.liveSource && !state.liveRole
-      : state.resPreset === "saved" && !state.resCategory;
   }
 
   function exitKanbanIfNeeded() {
@@ -731,12 +472,12 @@
           title: snap.title,
           url: safeUrl,
           company: kind === "resources" ? "" : snap.company || "",
-          category: kind === "resources" ? snap.company || "Đã lưu" : kind === "custom" ? "Tự nhập" : "",
+          category: kind === "resources" ? snap.company || "" : kind === "custom" ? "Tự nhập" : "",
           domain: extractDomainSafe(safeUrl),
           description:
             kind === "custom"
-              ? "Cơ hội do bạn tự thêm vào bảng Kanban cá nhân."
-              : "Tin tuyển dụng này đã đóng hoặc không còn trong danh sách hôm nay (hiển thị từ bản chụp đã lưu).",
+              ? ""
+              : "Tin này không còn trong danh sách hôm nay. Có thể nơi tuyển đã đóng, mở tin gốc để chắc.",
           tags: [],
           level: kind === "custom" ? "Tự nhập" : "Saved",
           roleFocus: "",
@@ -823,7 +564,7 @@
     );
     if (!skipConfirm && hasImportantProgress) {
       const ok = window.confirm(
-        "Mục này đang có ghi chú hoặc tiến độ ứng tuyển. Bạn chắc chắn muốn xóa khỏi danh sách theo dõi?"
+        "Tin này đang có ghi chú hoặc ngày tháng bạn đã ghi. Vẫn gỡ khỏi sổ?"
       );
       if (!ok) return false;
     }
@@ -843,7 +584,7 @@
       window.CloudSync.markDeleted(itemId, nowTs);
     }
     renderAll();
-    showToast("Đã bỏ khỏi danh sách theo dõi", () => {
+    showToast("Đã gỡ khỏi sổ", () => {
       state.savedMap[itemId] = { ...previousBackup, updatedAt: Date.now() };
       persistSavedMap();
       if (window.CloudSync && window.CloudSync.isSignedIn()) {
@@ -868,7 +609,8 @@
       snapshot: buildSnapshot(found, null, {}),
       updatedAt: nowTs,
     };
-    showToast("Đã lưu vào danh sách theo dõi");
+    state.freshId = itemId;
+    showToast("Đã khoanh, tin nằm trong sổ dán");
     if (window.CloudSync) {
       window.CloudSync.trackEvent("bookmark", { kind: found?.kind || "unknown" });
     }
@@ -935,6 +677,13 @@
     }
   }
 
+  function stageToast(stage) {
+    if (stage === "applied") return `Đã ghi là nộp rồi. ${Steps.FOLLOW_UP_AFTER_DAYS} ngày nữa chưa có tin, sổ sẽ nhắc bạn hỏi lại`;
+    if (stage === "interview") return "Có hẹn phỏng vấn rồi, nhớ ghi ngày để được nhắc";
+    if (stage === "offer") return "Được nhận rồi. Chúc mừng bạn!";
+    return `Đã chuyển sang “${STATUS_LABELS[stage]}”`;
+  }
+
   function updateItemStage(itemId, stage) {
     const existing = getSavedEntry(itemId);
     const found = findItemById(itemId);
@@ -953,7 +702,8 @@
     if (window.CloudSync && window.CloudSync.isSignedIn()) {
       window.CloudSync.upsertItem(itemId, state.savedMap[itemId]);
     }
-    showToast(`Đã chuyển sang "${STATUS_LABELS[stage] || stage}"`);
+    state.freshId = itemId;
+    showToast(stageToast(stage));
     renderAll();
   }
 
@@ -995,84 +745,83 @@
     if (window.CloudSync) {
       window.CloudSync.trackEvent("bookmark", { kind: "custom" });
     }
-    showToast(`Đã thêm "${title}" vào Kanban`);
+    showToast(`Đã dán ${title} vào sổ`);
     renderAll();
     return itemId;
   }
 
   /* -------- URL State Sync -------- */
 
+  /* -------- Địa chỉ trang mang theo bộ lọc -------- */
+
+  // Bộ lọc của bản cũ (một "preset" duy nhất) được đổi sang cặp cấp bậc và nơi làm.
+  function readOldPreset(presetId, vnFriendly) {
+    const out = {};
+    if (presetId === "intern") out.liveLevel = "intern";
+    else if (presetId === "junior") out.liveLevel = "early";
+    else if (presetId === "fullstack") out.liveRole = "Fullstack";
+    else if (presetId === "vietnam") out.livePlace = "vietnam";
+    else if (presetId === "worldwide_apac") out.livePlace = "vnok";
+    if (vnFriendly && !out.livePlace) out.livePlace = "vnok";
+    return out;
+  }
+
   function readStateFromUrl() {
-    let rawSearch = "";
-    if (window.location.protocol === "file:") {
-      rawSearch = window.location.hash.startsWith("#?")
-        ? window.location.hash.slice(1)
-        : "";
-    } else {
-      rawSearch = window.location.search;
-    }
-    if (!rawSearch) return;
-    const params = new URLSearchParams(rawSearch);
+    const isFile = window.location.protocol === "file:";
+    const raw = isFile
+      ? window.location.hash.startsWith("#?") ? window.location.hash.slice(1) : ""
+      : window.location.search;
+    if (!raw) return;
+    const params = new URLSearchParams(raw);
     const tabParam = params.get("tab");
-    if (tabParam === "live" || tabParam === "resources") {
-      state.tab = tabParam;
-    }
+    if (tabParam === "live" || tabParam === "resources") state.tab = tabParam;
     state.query = params.get("q") || "";
     if (state.tab === "live") {
-      state.livePreset = params.get("preset") || "all";
+      Object.assign(state, readOldPreset(params.get("preset"), params.get("vn") === "1"));
+      if (Ad.LEVELS.includes(params.get("level"))) state.liveLevel = params.get("level");
+      if (Ad.PLACES.includes(params.get("place"))) state.livePlace = params.get("place");
       state.liveSource = params.get("source") || null;
-      state.liveRole = params.get("role") || null;
-      state.vnFriendly = params.get("vn") === "1";
+      state.liveRole = params.get("role") || state.liveRole;
+      state.flat = params.get("all") === "1";
       state.hideUsAuth = params.get("nous") === "1";
       state.onlyWithSalary = params.get("sal") === "1";
       state.onlyNewSinceVisit = params.get("new") === "1";
       const ageVal = Number(params.get("age") || "0");
       state.maxAgeDays = [1, 7, 30].includes(ageVal) ? ageVal : 0;
     } else {
-      state.resPreset = params.get("preset") || "all";
+      const preset = params.get("preset");
+      state.resPreset = RESOURCE_GROUPS.some((g) => g.id === preset) ? preset : "all";
       state.resCategory = params.get("cat") || null;
       state.resSubcategory = params.get("sub") || null;
+      state.flat = params.get("all") === "1";
       state.onlyWithDesc = params.get("desc") === "1";
       if (params.get("dead") === "0") state.hideDeadLinks = false;
     }
     const tagsParam = params.get("tags");
     state.tags = tagsParam ? tagsParam.split(",").filter(Boolean) : [];
     const sortParam = params.get("sort");
-    if (sortParam && ["newest", "relevance", "order", "az", "za"].includes(sortParam)) {
-      state.sort = sortParam;
-    }
+    if (sortParam && ["newest", "relevance", "order", "az", "za"].includes(sortParam)) state.sort = sortParam;
     const viewParam = params.get("view");
-    if (viewParam === "kanban") {
+    if (viewParam === "kanban" || params.get("preset") === "saved") {
       state.view = "kanban";
-      state.savedStatusFilter = "all";
-      if (state.tab === "live") {
-        state.livePreset = "saved";
-        state.liveSource = null;
-        state.liveRole = null;
-      } else {
-        state.resPreset = "saved";
-        state.resCategory = null;
-        state.resSubcategory = null;
-      }
     } else if (viewParam === "grid" || viewParam === "list") {
       state.view = viewParam;
       state.lastBrowseView = viewParam;
     }
-    if (params.get("open") === "alerts") {
-      state.pendingOpenAlerts = true;
-    }
+    if (params.get("open") === "alerts") state.pendingOpenAlerts = true;
   }
 
   function syncStateToUrl() {
+    // Vừa bấm đường dẫn đăng nhập trong email: địa chỉ đang mang mã đăng nhập, chưa được ghi đè.
+    if (state.authReturn) return;
     const params = new URLSearchParams();
     params.set("tab", state.tab);
     if (state.query.trim()) params.set("q", state.query.trim());
-
     if (state.tab === "live") {
-      if (state.livePreset !== "all") params.set("preset", state.livePreset);
+      if (state.liveLevel !== "any") params.set("level", state.liveLevel);
+      if (state.livePlace !== "any") params.set("place", state.livePlace);
       if (state.liveSource) params.set("source", state.liveSource);
       if (state.liveRole) params.set("role", state.liveRole);
-      if (state.vnFriendly) params.set("vn", "1");
       if (state.hideUsAuth) params.set("nous", "1");
       if (state.onlyWithSalary) params.set("sal", "1");
       if (state.onlyNewSinceVisit) params.set("new", "1");
@@ -1084,25 +833,18 @@
       if (state.onlyWithDesc) params.set("desc", "1");
       if (!state.hideDeadLinks) params.set("dead", "0");
     }
-
+    if (state.flat) params.set("all", "1");
     if (state.tags.length > 0) params.set("tags", state.tags.join(","));
-    if (state.sort !== (state.tab === "live" ? "newest" : "relevance")) {
-      params.set("sort", state.sort);
-    }
-    if (state.view === "kanban") {
-      params.set("view", "kanban");
-    }
+    if (state.sort !== (state.tab === "live" ? "newest" : "relevance")) params.set("sort", state.sort);
+    if (state.view === "kanban") params.set("view", "kanban");
 
     const qs = params.toString();
     try {
       if (window.location.protocol === "file:") {
         const nextHash = qs ? `#?${qs}` : "";
-        if (window.location.hash !== nextHash) {
-          history.replaceState(null, "", nextHash || window.location.pathname);
-        }
+        if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash || window.location.pathname);
       } else {
-        const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-        history.replaceState(null, "", nextUrl);
+        history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
       }
     } catch (_) {}
   }
@@ -1212,22 +954,11 @@
     return out;
   }
 
-  function formatRelativeTime(tsSeconds) {
-    if (!tsSeconds) return "";
-    const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - tsSeconds);
-    const days = Math.floor(diffSec / 86400);
-    if (days === 0) return "Hôm nay";
-    if (days === 1) return "Hôm qua";
-    if (days < 30) return `${days} ngày trước`;
-    const months = Math.floor(days / 30);
-    return `${months} tháng trước`;
-  }
-
   function formatUpdatedTime(isoStr) {
     if (!isoStr) return "";
     const dt = new Date(isoStr);
     if (Number.isNaN(dt.getTime())) return "";
-    return dt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return dt.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", year: "numeric" });
   }
 
   function scoreItem(item, terms, isLive) {
@@ -1237,7 +968,7 @@
     const domainFolded = foldVi(item.domain || "");
     const extraFolded = foldVi(
       isLive
-        ? `${item.company || ""} ${item.location || ""} ${item.level || ""} ${item.roleFocus || ""} ${item.source || ""} ${item.workAuth || ""}`
+        ? `${item.company || ""} ${item.location || ""} ${item.level || ""} ${item.roleFocus || ""} ${item.source || ""} ${item.workAuth || ""} ${Ad.reach(item).text} ${Ad.levelName(item.level)}`
         : `${item.category || ""} ${item.subcategory || ""}`
     );
     const tagsFolded = (item.tags || []).map((t) => foldVi(t));
@@ -1260,111 +991,44 @@
     return totalScore;
   }
 
-  /* -------- Filtering Logic -------- */
+  /* -------- Lọc -------- */
 
-  function matchesLivePreset(job, presetId) {
-    if (presetId === "all") return true;
-    if (presetId === "vietnam") {
-      return job.region === "Vietnam" || (job.tags || []).includes("Vietnam");
-    }
-    if (presetId === "intern") return job.level === "Intern";
-    if (presetId === "junior") return job.level === "Junior" || job.level === "Intern";
-    if (presetId === "fullstack") {
-      return job.roleFocus === "Fullstack" || (job.tags || []).includes("Fullstack");
-    }
-    if (presetId === "worldwide_apac") {
-      return job.region === "Vietnam" || job.region === "Worldwide" || job.region === "APAC";
-    }
-    if (presetId === "saved") {
-      if (!isItemSaved(job.id)) return false;
-      if (state.savedStatusFilter !== "all") {
-        const st = getSavedEntry(job.id)?.status || "none";
-        return st === state.savedStatusFilter;
-      }
-      return true;
-    }
-    return true;
+  function isNewJob(job) {
+    return window.AppSavedSearches.isJobNew(job, state.newCutoffTs);
   }
 
-  function matchesLiveFilters(job, opts) {
-    const o = opts || {};
-    if (state.livePreset !== "saved" && state.hiddenSet.has(job.id)) {
-      return false;
-    }
-    if (state.vnFriendly) {
-      const isVnOrGlobal =
-        job.region === "Vietnam" ||
-        job.region === "Worldwide" ||
-        job.region === "APAC" ||
-        (job.tags || []).includes("Vietnam");
-      if (!isVnOrGlobal || Boolean(job.workAuth)) return false;
-    }
-    if (state.hideUsAuth && Boolean(job.workAuth)) {
-      return false;
-    }
-    if (state.onlyWithSalary && !(job.salary && job.salary.trim())) {
-      return false;
-    }
-    if (state.onlyNewSinceVisit) {
-      const isNew = window.AppSavedSearches
-        ? window.AppSavedSearches.isJobNew(job, state.newCutoffTs)
-        : Boolean(job.publishedTs && state.newCutoffTs && job.publishedTs > state.newCutoffTs);
-      if (!isNew) return false;
-    }
+  // skip: tên các điều kiện tạm bỏ qua khi đếm số tin cho chính điều kiện đó.
+  function matchesLiveFilters(job, skip) {
+    const s = skip || {};
+    if (state.hiddenSet.has(job.id)) return false;
+    if (!s.level && !Ad.matchesLevel(job, state.liveLevel)) return false;
+    if (!s.place && !Ad.matchesPlace(job, state.livePlace)) return false;
+    if (!s.role && state.liveRole && job.roleFocus !== state.liveRole) return false;
+    if (!s.source && state.liveSource && job.source !== state.liveSource) return false;
+    if (state.hideUsAuth && job.workAuth) return false;
+    if (state.onlyWithSalary && !(job.salary && job.salary.trim())) return false;
+    if (state.onlyNewSinceVisit && !isNewJob(job)) return false;
     if (state.maxAgeDays > 0) {
       const nowSec = Math.floor(Date.now() / 1000);
-      if (!job.publishedTs || nowSec - job.publishedTs > state.maxAgeDays * 86400) {
-        return false;
-      }
+      if (!job.publishedTs || nowSec - job.publishedTs > state.maxAgeDays * 86400) return false;
     }
-    if (!o.skipTags && state.tags.length > 0) {
-      for (const tag of state.tags) {
-        if (!(job.tags || []).includes(tag)) return false;
-      }
-    }
-    if (!o.skipPreset && !matchesLivePreset(job, state.livePreset)) {
-      return false;
-    }
-    if (!o.skipSource && state.liveSource && job.source !== state.liveSource) {
-      return false;
-    }
-    if (!o.skipRole && state.liveRole && job.roleFocus !== state.liveRole) {
-      return false;
-    }
+    if (!s.tags && !state.tags.every((tag) => (job.tags || []).includes(tag))) return false;
     return true;
   }
 
-  function matchesResourceFilters(item, opts) {
-    const o = opts || {};
-    if (state.resPreset !== "saved" && state.hiddenSet.has(item.id)) {
-      return false;
-    }
-    if (state.hideDeadLinks && item.linkStatus === "dead") {
-      return false;
-    }
-    if (state.onlyWithDesc && !item.description) {
-      return false;
-    }
-    if (!o.skipTags && state.tags.length > 0) {
-      for (const tag of state.tags) {
-        if (!(item.tags || []).includes(tag)) return false;
-      }
-    }
-    if (!o.skipCategory) {
-      if (state.resPreset === "saved") {
-        if (!isItemSaved(item.id)) return false;
-        if (state.savedStatusFilter !== "all") {
-          const st = getSavedEntry(item.id)?.status || "none";
-          if (st !== state.savedStatusFilter) return false;
-        }
-      } else if (state.resCategory) {
+  function matchesResourceFilters(item, skip) {
+    const s = skip || {};
+    if (state.hiddenSet.has(item.id)) return false;
+    if (state.hideDeadLinks && item.linkStatus === "dead") return false;
+    if (state.onlyWithDesc && !item.description) return false;
+    if (!s.tags && !state.tags.every((tag) => (item.tags || []).includes(tag))) return false;
+    if (!s.category) {
+      if (state.resCategory) {
         if (item.category !== state.resCategory) return false;
         if (state.resSubcategory && item.subcategory !== state.resSubcategory) return false;
       } else if (state.resPreset !== "all") {
-        const p = RESOURCE_PRESETS.find((x) => x.id === state.resPreset);
-        if (p && p.categories && !p.categories.includes(item.category)) {
-          return false;
-        }
+        const group = RESOURCE_GROUPS.find((x) => x.id === state.resPreset);
+        if (group && !group.categories.includes(item.category)) return false;
       }
     }
     return true;
@@ -1374,214 +1038,176 @@
     const isLive = state.tab === "live";
     const terms = getQueryTerms(state.query);
     const sourceList = isLive ? state.liveData?.jobs || [] : state.resourcesData?.items || [];
-
     const matched = [];
     for (const item of sourceList) {
-      const ok = isLive ? matchesLiveFilters(item) : matchesResourceFilters(item);
-      if (!ok) continue;
+      if (!(isLive ? matchesLiveFilters(item) : matchesResourceFilters(item))) continue;
       const score = scoreItem(item, terms, isLive);
-      if (score > 0) {
-        matched.push({ item, score });
-      }
+      if (score > 0) matched.push({ item, score });
     }
-
     matched.sort((a, b) => {
       if (state.sort === "newest" && isLive) {
-        const diff = (b.item.publishedTs || 0) - (a.item.publishedTs || 0);
-        if (diff !== 0) return diff;
-        return a.item.order - b.item.order;
+        return (b.item.publishedTs || 0) - (a.item.publishedTs || 0) || a.item.order - b.item.order;
       }
-      if (state.sort === "relevance") {
-        if (terms.length > 0 && b.score !== a.score) return b.score - a.score;
-        return a.item.order - b.item.order;
-      }
-      if (state.sort === "order") {
-        return a.item.order - b.item.order;
-      }
-      if (state.sort === "az") {
-        return a.item.title.localeCompare(b.item.title, "en", { sensitivity: "base" });
-      }
-      if (state.sort === "za") {
-        return b.item.title.localeCompare(a.item.title, "en", { sensitivity: "base" });
-      }
+      if (state.sort === "relevance" && terms.length > 0 && b.score !== a.score) return b.score - a.score;
+      if (state.sort === "az") return a.item.title.localeCompare(b.item.title, "en", { sensitivity: "base" });
+      if (state.sort === "za") return b.item.title.localeCompare(a.item.title, "en", { sensitivity: "base" });
       return a.item.order - b.item.order;
     });
-
     return matched.map((m) => m.item);
   }
 
-  /* -------- Render Tabs, Sidebar, Tags, Status -------- */
-
-  function renderTopTabs() {
-    const liveCount = state.liveData ? state.liveData.totalJobs : 0;
-    const resCount = state.resourcesData ? state.resourcesData.totalItems : null;
-    dom.tabLiveCount.textContent = String(liveCount);
-    dom.tabResourcesCount.textContent = resCount !== null ? String(resCount) : "…";
-
-    const isLive = state.tab === "live";
-    dom.tabLiveBtn.classList.toggle("is-active", isLive);
-    dom.tabLiveBtn.setAttribute("aria-selected", String(isLive));
-    dom.tabResourcesBtn.classList.toggle("is-active", !isLive);
-    dom.tabResourcesBtn.setAttribute("aria-selected", String(!isLive));
-
-    if (isLive && state.liveData?.fetchedAt) {
-      dom.tabMetaInfo.textContent = `Cập nhật: ${formatUpdatedTime(state.liveData.fetchedAt)}`;
-    } else if (!isLive && state.resourcesData?.linkHealth?.checkedAt) {
-      const lh = state.resourcesData.linkHealth;
-      dom.tabMetaInfo.textContent = `Link sống: ${lh.alive}/${lh.total} (ẩn ${lh.dead} hỏng)`;
-    } else if (!isLive && state.resourcesLoading) {
-      dom.tabMetaInfo.textContent = "Đang tải kho tài nguyên...";
-    } else {
-      dom.tabMetaInfo.textContent = "";
+  function hasAnyFilter() {
+    const shared = Boolean(state.query.trim() || state.tags.length || state.flat);
+    if (state.tab === "live") {
+      return Boolean(
+        shared || state.liveLevel !== "any" || state.livePlace !== "any" || state.liveRole || state.liveSource ||
+          state.hideUsAuth || state.onlyWithSalary || state.onlyNewSinceVisit || state.maxAgeDays > 0
+      );
     }
+    return Boolean(shared || state.resPreset !== "all" || state.resCategory || state.onlyWithDesc || !state.hideDeadLinks);
+  }
 
-    // Update sort options availability
-    const newestOpt = dom.sortSelect.querySelector('option[value="newest"]');
-    if (newestOpt) {
-      newestOpt.hidden = !isLive;
-    }
-    if (!isLive && state.sort === "newest") {
-      state.sort = "relevance";
+  function isFrontPage() {
+    return state.view === "grid" && !hasAnyFilter() && state.sort === (state.tab === "live" ? "newest" : "relevance");
+  }
+
+  /* -------- Vẽ măng sét, câu tìm việc, mục lục -------- */
+
+  function setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  function setCurrent(btn, on) {
+    if (on) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  }
+
+  function sourceName(name) {
+    return SOURCE_NAMES[name] || name;
+  }
+
+  function tagName(tag) {
+    return TAG_NAMES[tag] || tag;
+  }
+
+  function categoryName(name) {
+    return CATEGORY_NAMES[name] || name || "";
+  }
+
+  function renderMasthead() {
+    const live = state.liveData;
+    setText(dom.tabLiveCount, String(live ? live.totalJobs : 0));
+    setText(dom.tabResourcesCount, state.resourcesData ? String(state.resourcesData.totalItems) : "");
+    setText(dom.savedCountBadge, String(getSavedCountTotal()));
+    const onBook = state.view === "kanban";
+    setCurrent(dom.tabLiveBtn, !onBook && state.tab === "live");
+    setCurrent(dom.tabResourcesBtn, !onBook && state.tab === "resources");
+    setCurrent(dom.headerSavedBtn, onBook);
+    const dt = live?.fetchedAt ? new Date(live.fetchedAt) : null;
+    if (dt && !Number.isNaN(dt.getTime())) {
+      const day = dt.toLocaleDateString("vi-VN", { weekday: "long" });
+      setText(dom.issueDate, `Số ra ${day.charAt(0).toLowerCase()}${day.slice(1)}, ${formatUpdatedTime(state.liveData.fetchedAt)}`);
     }
   }
 
-  function renderSidebar() {
-    const terms = getQueryTerms(state.query);
+  function fitSelect(sel) {
+    if (CSS.supports("field-sizing", "content")) return;
+    const probe = document.createElement("span");
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${getComputedStyle(sel).font}`;
+    probe.textContent = sel.selectedOptions[0]?.textContent || "";
+    document.body.appendChild(probe);
+    sel.style.width = `${Math.ceil(probe.offsetWidth) + 30}px`;
+    probe.remove();
+  }
+
+  function fillSelect(sel, options, value) {
+    const html = options
+      .map((o) => (o.group ? `<optgroup label="${escapeHtml(o.group)}">${o.items.map(optionHtml).join("")}</optgroup>` : optionHtml(o)))
+      .join("");
+    if (sel.dataset.html !== html) {
+      sel.innerHTML = html;
+      sel.dataset.html = html;
+    }
+    sel.value = value;
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+  function optionHtml(o) {
+    return `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`;
+  }
+
+  function renderAsk() {
+    const isLive = state.tab === "live";
+    dom.askLive.hidden = !isLive;
+    dom.askRes.hidden = isLive;
+    if (isLive) {
+      dom.askLevel.value = state.liveLevel;
+      dom.askPlace.value = state.livePlace;
+      dom.filterAgeSelect.value = String(state.maxAgeDays);
+      const roles = (state.liveData?.roles || []).map((r) => ({ value: r.name, label: Ad.roleName(r.name) }));
+      fillSelect(dom.askRole, [{ value: "", label: "nào cũng được" }, ...roles], state.liveRole || "");
+      const sources = (state.liveData?.sources || []).map((s) => ({ value: s.name, label: sourceName(s.name) }));
+      fillSelect(dom.askSource, [{ value: "", label: "mọi nguồn" }, ...sources], state.liveSource || "");
+      [dom.askLevel, dom.askRole, dom.askPlace, dom.filterAgeSelect].forEach(fitSelect);
+    } else {
+      const options = [{ value: "", label: "nào cũng được" }];
+      options.push({ group: "Nhóm", items: RESOURCE_GROUPS.map((g) => ({ value: `g:${g.id}`, label: g.title })) });
+      for (const cat of state.resourcesData?.categories || []) {
+        const items = [{ value: `c:${cat.name}`, label: categoryName(cat.name) }];
+        for (const sub of cat.subcategories || []) items.push({ value: `s:${cat.name}\n${sub.name}`, label: sub.name });
+        options.push(items.length > 1 ? { group: categoryName(cat.name), items } : items[0]);
+      }
+      const value = state.resSubcategory
+        ? `s:${state.resCategory}\n${state.resSubcategory}`
+        : state.resCategory ? `c:${state.resCategory}` : state.resPreset !== "all" ? `g:${state.resPreset}` : "";
+      fillSelect(dom.askCategory, options, value);
+      fitSelect(dom.askCategory);
+    }
+
+    dom.wrapOnlyNew.hidden = !isLive;
+    dom.wrapHasSalary.hidden = !isLive;
+    dom.wrapHideUsAuth.hidden = !isLive;
+    dom.wrapSource.hidden = !isLive;
+    dom.wrapHideDead.hidden = isLive;
+    dom.wrapOnlyDesc.hidden = isLive;
+    dom.filterOnlyNew.checked = state.onlyNewSinceVisit;
+    dom.filterHasSalary.checked = state.onlyWithSalary;
+    dom.filterHideUsAuth.checked = state.hideUsAuth;
+    dom.hideDeadLinks.checked = state.hideDeadLinks;
+    dom.onlyWithDesc.checked = state.onlyWithDesc;
+    if (isLive) {
+      const fresh = (state.liveData?.jobs || []).filter(isNewJob).length;
+      setText(dom.newJobsCountBadge, `(${fresh} tin)`);
+      dom.wrapOnlyNew.hidden = fresh === 0 && !state.onlyNewSinceVisit;
+    }
+
+    const searches = window.AppSavedSearches;
+    dom.saveSearchBtn.hidden = !(isLive && searches.hasActiveLiveCriteria(state));
+    dom.shareFilterBtn.hidden = !hasAnyFilter();
+    renderSavedSearchesBar(isLive);
+  }
+
+  function renderIndex() {
+    const rows = [];
     if (state.tab === "live") {
-      const jobs = state.liveData?.jobs || [];
-      const baseForPresets = jobs.filter(
-        (j) => matchesLiveFilters(j, { skipPreset: true }) && scoreItem(j, terms, true) > 0
-      );
-
-      dom.presetsList.innerHTML = LIVE_PRESETS.map((p) => {
-        const count =
-          p.id === "saved"
-            ? baseForPresets.filter((j) => isItemSaved(j.id)).length
-            : baseForPresets.filter((j) => matchesLivePreset(j, p.id)).length;
-        const isActive = !state.liveSource && !state.liveRole && state.livePreset === p.id;
-        return `
-          <button type="button" class="nav-item${isActive ? " is-active" : ""}" data-live-preset="${escapeHtml(p.id)}">
-            <span class="nav-item-label">${escapeHtml(p.label)}</span>
-            <span class="count-pill">${count}</span>
-          </button>
-        `;
-      }).join("");
-
-      dom.primaryFilterHeading.textContent = "Nguồn tuyển dụng";
-      const baseForSources = jobs.filter(
-        (j) => matchesLiveFilters(j, { skipSource: true }) && scoreItem(j, terms, true) > 0
-      );
-      const srcCounts = {};
-      for (const j of baseForSources) {
-        srcCounts[j.source] = (srcCounts[j.source] || 0) + 1;
+      const jobs = (state.liveData?.jobs || []).filter((j) => !state.hiddenSet.has(j.id));
+      for (const r of Ad.RUBRICS) {
+        const active = !state.flat && state.liveLevel === r.level && state.livePlace === r.place;
+        rows.push({ attr: `data-live-preset="${r.id}"`, title: r.title, count: jobs.filter((j) => Ad.matchesRubric(j, r)).length, active });
       }
-      dom.primaryFilterList.innerHTML = (state.liveData?.sources || [])
-        .map((src) => {
-          const isActive = state.liveSource === src.name;
-          return `
-            <button type="button" class="nav-item${isActive ? " is-active" : ""}" data-live-source="${escapeHtml(src.name)}">
-              <span class="nav-item-label">${escapeHtml(src.name)}</span>
-              <span class="count-pill">${srcCounts[src.name] || 0}</span>
-            </button>
-          `;
-        })
-        .join("");
-
-      dom.secondaryFilterSection.hidden = false;
-      dom.secondaryFilterHeading.textContent = "Mảng công việc";
-      const baseForRoles = jobs.filter(
-        (j) => matchesLiveFilters(j, { skipRole: true }) && scoreItem(j, terms, true) > 0
-      );
-      const roleCounts = {};
-      for (const j of baseForRoles) {
-        roleCounts[j.roleFocus] = (roleCounts[j.roleFocus] || 0) + 1;
+      rows.push({ attr: 'data-live-preset="all"', title: "Tất cả, mới nhất lên đầu", count: jobs.length, active: state.flat && state.liveLevel === "any" && state.livePlace === "any" });
+    } else {
+      const items = (state.resourcesData?.items || []).filter((it) => !state.hiddenSet.has(it.id) && !(state.hideDeadLinks && it.linkStatus === "dead"));
+      for (const g of RESOURCE_GROUPS) {
+        rows.push({
+          attr: `data-res-preset="${g.id}"`, title: g.title,
+          count: items.filter((it) => g.categories.includes(it.category)).length,
+          active: !state.resCategory && state.resPreset === g.id,
+        });
       }
-      dom.secondaryFilterList.innerHTML = (state.liveData?.roles || [])
-        .map((r) => {
-          const isActive = state.liveRole === r.name;
-          return `
-            <button type="button" class="nav-item${isActive ? " is-active" : ""}" data-live-role="${escapeHtml(r.name)}">
-              <span class="nav-item-label">${escapeHtml(r.name)}</span>
-              <span class="count-pill">${roleCounts[r.name] || 0}</span>
-            </button>
-          `;
-        })
-        .join("");
-      return;
+      rows.push({ attr: 'data-res-preset="all"', title: "Tất cả", count: items.length, active: state.flat && state.resPreset === "all" && !state.resCategory });
     }
-
-    // Resources tab sidebar
-    dom.secondaryFilterSection.hidden = true;
-    dom.primaryFilterHeading.textContent = "Danh mục";
-
-    const items = state.resourcesData?.items || [];
-    const itemsForCounts = items.filter(
-      (it) => matchesResourceFilters(it, { skipCategory: true }) && scoreItem(it, terms, false) > 0
-    );
-    const catCountMap = {};
-    const subCountMap = {};
-    for (const it of itemsForCounts) {
-      catCountMap[it.category] = (catCountMap[it.category] || 0) + 1;
-      if (it.subcategory) {
-        const key = `${it.category}::${it.subcategory}`;
-        subCountMap[key] = (subCountMap[key] || 0) + 1;
-      }
-    }
-
-    dom.presetsList.innerHTML = RESOURCE_PRESETS.map((preset) => {
-      let count = 0;
-      if (preset.id === "all") count = itemsForCounts.length;
-      else if (preset.id === "saved") count = itemsForCounts.filter((it) => isItemSaved(it.id)).length;
-      else count = itemsForCounts.filter((it) => preset.categories.includes(it.category)).length;
-
-      const isActive = !state.resCategory && state.resPreset === preset.id;
-      return `
-        <button type="button" class="nav-item${isActive ? " is-active" : ""}" data-res-preset="${escapeHtml(preset.id)}">
-          <span class="nav-item-label">${escapeHtml(preset.label)}</span>
-          <span class="count-pill">${count}</span>
-        </button>
-      `;
-    }).join("");
-
-    dom.primaryFilterList.innerHTML = (state.resourcesData?.categories || [])
-      .map((cat) => {
-        const count = catCountMap[cat.name] || 0;
-        const isCatActive = state.resCategory === cat.name && !state.resSubcategory;
-        let subHtml = "";
-        if (cat.subcategories && cat.subcategories.length > 0) {
-          const subItems = cat.subcategories
-            .map((sub) => {
-              const sCount = subCountMap[`${cat.name}::${sub.name}`] || 0;
-              const isSubActive = state.resCategory === cat.name && state.resSubcategory === sub.name;
-              return `
-                <button
-                  type="button"
-                  class="nav-item nav-subitem${isSubActive ? " is-active" : ""}"
-                  data-res-category="${escapeHtml(cat.name)}"
-                  data-res-subcategory="${escapeHtml(sub.name)}"
-                >
-                  <span class="nav-item-label">${escapeHtml(sub.name)}</span>
-                  <span class="count-pill">${sCount}</span>
-                </button>
-              `;
-            })
-            .join("");
-          subHtml = `<div class="nav-sublist">${subItems}</div>`;
-        }
-        return `
-          <div>
-            <button
-              type="button"
-              class="nav-item${isCatActive ? " is-active" : ""}"
-              data-res-category="${escapeHtml(cat.name)}"
-            >
-              <span class="nav-item-label">${escapeHtml(cat.name)}</span>
-              <span class="count-pill">${count}</span>
-            </button>
-            ${subHtml}
-          </div>
-        `;
-      })
+    dom.presetsList.innerHTML = rows
+      .map((r) => `<button type="button" ${r.attr}${r.active ? ' aria-current="true"' : ""}><span class="index-title">${escapeHtml(r.title)}</span><span class="index-dots" aria-hidden="true"></span><span class="index-count">${r.count}</span></button>`)
       .join("");
   }
 
@@ -1589,974 +1215,431 @@
     const isLive = state.tab === "live";
     const terms = getQueryTerms(state.query);
     const list = isLive ? state.liveData?.jobs || [] : state.resourcesData?.items || [];
-    const itemsForTags = list.filter((it) =>
-      isLive
-        ? matchesLiveFilters(it, { skipTags: true }) && scoreItem(it, terms, true) > 0
-        : matchesResourceFilters(it, { skipTags: true }) && scoreItem(it, terms, false) > 0
-    );
-
-    const tagCounts = {};
-    for (const it of itemsForTags) {
-      for (const tag of it.tags || []) {
-        tagCounts[tag] = (tagCounts[tag] || 0) + 1;
-      }
+    const counts = {};
+    for (const it of list) {
+      const ok = isLive ? matchesLiveFilters(it, { tags: true }) : matchesResourceFilters(it, { tags: true });
+      if (!ok || scoreItem(it, terms, isLive) <= 0) continue;
+      for (const tag of it.tags || []) counts[tag] = (counts[tag] || 0) + 1;
     }
+    const groups = state.resourcesData?.tagGroups || {};
+    const all = isLive
+      ? (state.liveData?.availableTags || []).filter((t) => !NOT_TECH_TAGS.has(t) || state.tags.includes(t))
+      : [...(groups.tech || []), ...(groups.workStyle || [])];
+    const usable = all.filter((t) => counts[t] || state.tags.includes(t)).sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+    const shown = state.showAllTags ? usable : usable.filter((t, i) => i < 12 || state.tags.includes(t));
+    dom.secondaryTagsContainer.innerHTML = shown
+      .map((t) => `<button type="button" data-tag="${escapeHtml(t)}" aria-pressed="${state.tags.includes(t)}">${escapeHtml(tagName(t))} <small>${counts[t] || 0}</small></button>`)
+      .join("");
+    const hiddenCount = usable.length - shown.length;
+    dom.toggleMoreTagsBtn.hidden = !state.showAllTags && hiddenCount === 0;
+    setText(dom.toggleMoreTagsBtn, state.showAllTags ? "Bớt lại" : `Xem thêm ${hiddenCount} ${isLive ? "công nghệ" : "chủ đề"}`);
+    dom.clearTagsBtn.hidden = state.tags.length === 0;
+    dom.secondaryTagsGroup.hidden = shown.length === 0;
 
-    function filterNonZero(tagsList) {
-      return tagsList.filter((tag) => (tagCounts[tag] || 0) > 0 || state.tags.includes(tag));
-    }
-
-    function compactList(tagsList, maxCompact) {
-      if (state.showAllTags || tagsList.length <= maxCompact) return tagsList;
-      const head = tagsList.slice(0, maxCompact);
-      const selectedExtra = tagsList.slice(maxCompact).filter((t) => state.tags.includes(t));
-      return [...head, ...selectedExtra];
-    }
-
-    function renderGroup(tagsList) {
-      return tagsList
-        .map((tag) => {
-          const count = tagCounts[tag] || 0;
-          const isActive = state.tags.includes(tag);
-          return `
-            <button
-              type="button"
-              class="chip${isActive ? " is-active" : ""}"
-              data-tag="${escapeHtml(tag)}"
-              aria-pressed="${isActive}"
-            >
-              <span>${escapeHtml(tag)}</span>
-              <span class="chip-count">${count}</span>
-            </button>
-          `;
-        })
-        .join("");
-    }
-
-    let fullPrimary = [];
-    let fullSecondary = [];
-    if (isLive) {
-      const highlightTags = ["Intern", "Junior", "Fullstack", "Worldwide", "APAC"];
-      const techTags = (state.liveData?.availableTags || []).filter((t) => !highlightTags.includes(t));
-      dom.primaryTagsLabel.textContent = "Cấp bậc & Khu vực:";
-      dom.secondaryTagsLabel.textContent = "Tech Stack:";
-      fullPrimary = filterNonZero(highlightTags);
-      fullSecondary = filterNonZero(techTags);
-    } else {
-      dom.primaryTagsLabel.textContent = "Hình thức & Khu vực:";
-      dom.secondaryTagsLabel.textContent = "Tech Stack & Vai trò:";
-      fullPrimary = filterNonZero(state.resourcesData?.tagGroups?.workStyle || []);
-      fullSecondary = filterNonZero(state.resourcesData?.tagGroups?.tech || []);
-    }
-
-    const shownPrimary = compactList(fullPrimary, 6);
-    const shownSecondary = compactList(fullSecondary, 7);
-
-    dom.primaryTagsContainer.innerHTML = renderGroup(shownPrimary);
-    dom.secondaryTagsContainer.innerHTML = renderGroup(shownSecondary);
-
-    const hiddenCount =
-      (fullPrimary.length - shownPrimary.length) +
-      (fullSecondary.length - shownSecondary.length);
-
-    if (state.showAllTags && (fullPrimary.length > 6 || fullSecondary.length > 7)) {
-      dom.toggleMoreTagsBtn.hidden = false;
-      dom.toggleMoreTagsBtn.textContent = "Thu gọn tags";
-    } else if (hiddenCount > 0) {
-      dom.toggleMoreTagsBtn.hidden = false;
-      dom.toggleMoreTagsBtn.textContent = `Mở rộng (+${hiddenCount} tags)`;
-    } else {
-      dom.toggleMoreTagsBtn.hidden = true;
-    }
-
-    const hasTags = state.tags.length > 0;
-    dom.selectedTagsBadge.textContent = String(state.tags.length);
-    dom.selectedTagsBadge.hidden = !hasTags;
-    dom.clearTagsBtn.hidden = !hasTags;
-  }
-
-  function renderHeroStats() {
-    const jobs = state.liveData?.jobs || [];
-    const items = state.resourcesData?.items || [];
-
-    const internCount = jobs.filter((j) => j.level === "Intern").length;
-    const fullstackCount = jobs.filter(
-      (j) => j.roleFocus === "Fullstack" || (j.tags || []).includes("Fullstack")
-    ).length;
-    const studentCount = state.resourcesData ? items.filter((it) => it.isCuratedIntern).length : null;
-    const aliveCount = state.resourcesData ? items.filter((it) => it.linkStatus !== "dead").length : null;
-
-    dom.statInternVal.textContent = String(internCount);
-    dom.statFullstackVal.textContent = String(fullstackCount);
-    dom.statStudentVal.textContent = studentCount !== null ? String(studentCount) : "…";
-    dom.statAliveVal.textContent = aliveCount !== null ? String(aliveCount) : "…";
-
-    dom.statInternBtn.classList.toggle(
-      "is-active",
-      state.tab === "live" && state.livePreset === "intern" && !state.liveSource && !state.liveRole
-    );
-    dom.statFullstackBtn.classList.toggle(
-      "is-active",
-      state.tab === "live" && state.livePreset === "fullstack" && !state.liveSource && !state.liveRole
-    );
-    dom.statStudentBtn.classList.toggle(
-      "is-active",
-      state.tab === "resources" && state.resPreset === "student_fullstack" && !state.resCategory
-    );
-    dom.statAliveBtn.classList.toggle(
-      "is-active",
-      state.tab === "resources" && state.resPreset === "all" && !state.resCategory && state.hideDeadLinks
-    );
-  }
-
-  function renderStatusStrip(filteredCount) {
-    const isLive = state.tab === "live";
-    const isKanban = state.view === "kanban";
-    const total = isLive ? state.liveData?.totalJobs || 0 : state.resourcesData?.totalItems || 0;
-    const savedTotal = getSavedCountTotal();
-
-    if (isKanban) {
-      const hasFilter = Boolean(state.query.trim() || state.tags.length > 0);
-      dom.resultsCountText.textContent = hasFilter
-        ? `Bảng Kanban: ${filteredCount} / ${savedTotal} mục đang theo dõi`
-        : `Bảng Kanban: ${filteredCount} mục đang theo dõi`;
-    } else {
-      dom.resultsCountText.textContent = isLive
-        ? `Hiển thị ${filteredCount} / ${total} tin tuyển dụng`
-        : `Hiển thị ${filteredCount} / ${total} tài nguyên`;
-    }
-
-    if (dom.wrapVnFriendly) dom.wrapVnFriendly.hidden = !isLive || isKanban;
-    if (dom.wrapHideUsAuth) dom.wrapHideUsAuth.hidden = !isLive || isKanban;
-    if (dom.wrapHasSalary) dom.wrapHasSalary.hidden = !isLive || isKanban;
-    if (dom.wrapOnlyNew) dom.wrapOnlyNew.hidden = !isLive || isKanban;
-    if (dom.wrapAgeFilter) dom.wrapAgeFilter.hidden = !isLive || isKanban;
-    if (dom.filterVnFriendly) dom.filterVnFriendly.checked = state.vnFriendly;
-    if (dom.filterHideUsAuth) dom.filterHideUsAuth.checked = state.hideUsAuth;
-    if (dom.filterHasSalary) dom.filterHasSalary.checked = state.onlyWithSalary;
-    if (dom.filterOnlyNew) dom.filterOnlyNew.checked = state.onlyNewSinceVisit;
-    if (dom.newJobsCountBadge && isLive) {
-      const newCount = (state.liveData?.jobs || []).filter((j) =>
-        window.AppSavedSearches
-          ? window.AppSavedSearches.isJobNew(j, state.newCutoffTs)
-          : Boolean(j.publishedTs && state.newCutoffTs && j.publishedTs > state.newCutoffTs)
-      ).length;
-      dom.newJobsCountBadge.textContent = String(newCount);
-      dom.newJobsCountBadge.hidden = newCount === 0;
-    }
-    if (dom.saveSearchBtn) {
-      const canSave =
-        isLive &&
-        !isKanban &&
-        Boolean(window.AppSavedSearches && window.AppSavedSearches.hasActiveLiveCriteria(state));
-      dom.saveSearchBtn.hidden = !canSave;
-    }
-    renderSavedSearchesBar(isLive && !isKanban);
-    if (dom.filterAgeSelect) dom.filterAgeSelect.value = String(state.maxAgeDays);
-
-    dom.wrapHideDead.hidden = isLive || isKanban;
-    dom.wrapOnlyDesc.hidden = isLive || isKanban;
-    dom.hideDeadLinks.checked = state.hideDeadLinks;
-    dom.onlyWithDesc.checked = state.onlyWithDesc;
-
-    if (dom.heroStats) dom.heroStats.hidden = isKanban;
-    if (dom.tagBar) dom.tagBar.hidden = isKanban;
-
-    dom.savedCountBadge.textContent = String(savedTotal);
-
-    const isSavedMode = isSavedModeActive() || isKanban;
-    dom.headerSavedBtn.classList.toggle("is-active", isSavedMode);
-    dom.headerSavedBtn.setAttribute("aria-pressed", String(isSavedMode));
-    dom.savedToolbar.hidden = !isSavedMode;
-    dom.statusFilterPills.hidden = isKanban;
-    dom.savedKanbanHint.hidden = !isKanban;
-
-    if (isSavedMode && !isKanban) {
-      const sourceList = isLive ? state.liveData?.jobs || [] : state.resourcesData?.items || [];
-      const savedInTab = sourceList.filter((it) => isItemSaved(it.id));
-      const statusCounts = { all: savedInTab.length };
-      for (const it of savedInTab) {
-        const st = getSavedEntry(it.id)?.status || "none";
-        statusCounts[st] = (statusCounts[st] || 0) + 1;
-      }
-      dom.statusFilterPills.innerHTML = STATUS_OPTIONS.map((opt) => {
-        const cnt = statusCounts[opt.id] || 0;
-        const active = state.savedStatusFilter === opt.id;
-        return `
-          <button type="button" class="chip${active ? " is-active" : ""}" data-status="${opt.id}">
-            <span>${opt.label}</span>
-            <span class="chip-count">${cnt}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    // Active filter pills
-    const pills = [];
-    if (state.query.trim()) {
-      pills.push({ label: `Từ khóa: "${state.query.trim()}"`, type: "query" });
-    }
-    if (isLive) {
-      if (state.liveSource) pills.push({ label: `Nguồn: ${state.liveSource}`, type: "liveSource" });
-      if (state.liveRole) pills.push({ label: `Mảng: ${state.liveRole}`, type: "liveRole" });
-      if (state.livePreset !== "all") {
-        const p = LIVE_PRESETS.find((x) => x.id === state.livePreset);
-        if (p) pills.push({ label: `Chế độ: ${p.label}`, type: "livePreset" });
-      }
-      if (state.vnFriendly) pills.push({ label: "Phù hợp từ VN", type: "vnFriendly" });
-      if (state.hideUsAuth) pills.push({ label: "Ẩn US Work Auth", type: "hideUsAuth" });
-      if (state.onlyWithSalary) pills.push({ label: "Có công khai lương", type: "onlyWithSalary" });
-      if (state.onlyNewSinceVisit) pills.push({ label: "Tin mới từ lần xem trước", type: "onlyNewSinceVisit" });
-      if (state.maxAgeDays > 0) {
-        const ageLabels = { 1: "24 giờ qua", 7: "7 ngày qua", 30: "30 ngày qua" };
-        pills.push({ label: `Đăng: ${ageLabels[state.maxAgeDays] || `${state.maxAgeDays} ngày`}`, type: "maxAgeDays" });
-      }
-    } else {
-      if (state.resCategory) {
-        const catLabel = state.resSubcategory
-          ? `${state.resCategory} › ${state.resSubcategory}`
-          : state.resCategory;
-        pills.push({ label: `Danh mục: ${catLabel}`, type: "resCategory" });
-      } else if (state.resPreset !== "all") {
-        const p = RESOURCE_PRESETS.find((x) => x.id === state.resPreset);
-        if (p) pills.push({ label: `Chế độ: ${p.label}`, type: "resPreset" });
-      }
-      if (state.onlyWithDesc) pills.push({ label: "Chỉ mục có mô tả", type: "desc" });
-    }
-
-    for (const tag of state.tags) {
-      pills.push({ label: `Tag: ${tag}`, type: "tag", value: tag });
-    }
-    if (state.hiddenSet.size > 0 && !isKanban) {
-      pills.push({ label: `Đang ẩn ${state.hiddenSet.size} tin`, type: "unhideAll" });
-    }
-
-    if (pills.length === 0) {
-      dom.activeFilters.innerHTML = "";
-    } else {
-      const pillsHtml = pills
-        .map(
-          (pill) => `
-          <span class="filter-pill">
-            <span>${escapeHtml(pill.label)}</span>
-            <button
-              type="button"
-              data-clear-type="${escapeHtml(pill.type)}"
-              data-clear-value="${escapeHtml(pill.value || "")}"
-              aria-label="Xóa bộ lọc ${escapeHtml(pill.label)}"
-            >×</button>
-          </span>
-        `
-        )
-        .join("");
-      dom.activeFilters.innerHTML = `${pillsHtml}<button type="button" class="link-btn" id="clear-all-filters-btn">Xóa tất cả</button>`;
-    }
-
-    dom.sortSelect.value = state.sort;
-    dom.searchClearBtn.hidden = state.query.length === 0;
-    dom.searchKbd.hidden = state.query.length > 0;
+    const extra =
+      state.tags.length +
+      (isLive ? [state.liveSource, state.hideUsAuth, state.onlyWithSalary, state.onlyNewSinceVisit].filter(Boolean).length : Number(state.onlyWithDesc) + Number(!state.hideDeadLinks));
+    dom.selectedTagsBadge.hidden = extra === 0;
+    setText(dom.selectedTagsBadge, `(đang dùng ${extra})`);
   }
 
   function renderSavedSearchesBar(visible) {
-    if (!dom.savedSearchesBar || !dom.savedSearchesList) return;
     const list = state.savedSearches || [];
-    if (!visible || list.length === 0) {
-      dom.savedSearchesBar.hidden = true;
-      dom.savedSearchesList.innerHTML = "";
-      return;
-    }
-    dom.savedSearchesBar.hidden = false;
-    dom.savedSearchesList.innerHTML = list
-      .map(
-        (entry) => `
-        <span class="saved-search-chip">
-          <button type="button" class="saved-search-apply" data-saved-search-apply="${escapeHtml(entry.id)}" title="Áp dụng bộ lọc đã lưu">${escapeHtml(entry.label)}</button>
-          <button type="button" class="saved-search-remove" data-saved-search-remove="${escapeHtml(entry.id)}" aria-label="Xóa bộ lọc ${escapeHtml(entry.label)}" title="Xóa bộ lọc này">×</button>
-        </span>
-      `
-      )
-      .join("");
+    dom.savedSearchesBar.hidden = !visible || list.length === 0;
+    dom.savedSearchesList.innerHTML = dom.savedSearchesBar.hidden
+      ? ""
+      : list
+          .map(
+            (entry) => `<span class="saved-search-chip"><button type="button" class="saved-search-apply" data-saved-search-apply="${escapeHtml(entry.id)}">${escapeHtml(entry.label)}</button><button type="button" class="saved-search-remove" data-saved-search-remove="${escapeHtml(entry.id)}" aria-label="Quên cách tìm ${escapeHtml(entry.label)}">${CROSS_SVG}</button></span>`
+          )
+          .join("");
   }
 
-  function renderStatusBadgeHtml(savedEntry) {
-    if (!savedEntry || !savedEntry.status || savedEntry.status === "none") return "";
-    const label = STATUS_LABELS[savedEntry.status] || "";
-    if (!label) return "";
-    return `<span class="badge badge-status-${escapeHtml(savedEntry.status)}">${escapeHtml(label)}</span>`;
-  }
-
-  function renderLevelBadgeHtml(level) {
-    if (level === "Intern") return `<span class="badge badge-level-intern">Intern</span>`;
-    if (level === "Junior") return `<span class="badge badge-level-junior">Junior</span>`;
-    return `<span class="badge badge-level-mid">${escapeHtml(level)}</span>`;
-  }
-
-  function getInitials(name) {
-    const clean = String(name || "").trim();
-    if (!clean) return "?";
-    const parts = clean.split(/[\s./_-]+/).filter(Boolean);
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return clean.slice(0, 2).toUpperCase();
-  }
-
-  function getAvatarColorIndex(name) {
-    let hash = 0;
-    const str = String(name || "");
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash * 31 + str.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash) % 6;
-  }
-
-  function isGenericPlatformDomain(domain) {
-    const d = String(domain || "").toLowerCase();
-    if (!d) return true;
-    if (GENERIC_PLATFORM_DOMAINS.has(d)) return true;
-    return (
-      d.endsWith(".myworkdayjobs.com") ||
-      d.endsWith(".greenhouse.io") ||
-      d.endsWith(".lever.co") ||
-      d.endsWith(".ashbyhq.com") ||
-      d.endsWith(".workable.com") ||
-      d.endsWith(".icims.com") ||
-      d.endsWith(".bamboohr.com")
-    );
-  }
-
-  function renderItemAvatar(name, domain, small) {
-    const initials = escapeHtml(getInitials(name));
-    const colorIdx = getAvatarColorIndex(name);
-    const sizeCls = small ? " is-sm" : "";
-    const useFavicon = domain && !isGenericPlatformDomain(domain);
-    const imgHtml = useFavicon
-      ? `<img class="avatar-img" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64" alt="" loading="lazy" decoding="async">`
-      : "";
-    return `<span class="item-avatar avatar-c${colorIdx}${sizeCls}" aria-hidden="true"><span>${initials}</span>${imgHtml}</span>`;
-  }
-
-  function renderLinkHealthInline(item) {
-    if (!item.linkStatus || item.linkStatus === "unknown") return "";
-    const label = LINK_STATUS_LABELS[item.linkStatus] || "";
-    const codeText = item.linkHttpCode ? ` (${item.linkHttpCode})` : "";
-    return `
-      <span class="health-inline is-${escapeHtml(item.linkStatus)}" title="Trạng thái kiểm tra link gần nhất${escapeHtml(codeText)}">
-        <span class="health-dot is-${escapeHtml(item.linkStatus)}" aria-hidden="true"></span>
-        <span>${escapeHtml(label)}</span>
-      </span>
-    `;
-  }
-
-  function formatShortDate(isoDate) {
-    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "";
-    const [, m, d] = isoDate.split("-");
-    return `${d}/${m}`;
-  }
-
-  function daysUntilDate(isoDate) {
-    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
-    const target = new Date(`${isoDate}T00:00:00`);
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((target.getTime() - todayStart.getTime()) / 86400000);
-  }
-
-  function renderKanbanDatesHtml(entry) {
-    const snap = entry?.snapshot || {};
-    const pills = [];
-    if (snap.interviewDate) {
-      const diff = daysUntilDate(snap.interviewDate);
-      const label =
-        diff === 0 ? "PV hôm nay" : diff === 1 ? "PV ngày mai" : `PV ${formatShortDate(snap.interviewDate)}`;
-      pills.push(`<span class="date-pill is-interview" title="Lịch phỏng vấn: ${escapeHtml(snap.interviewDate)}">${escapeHtml(label)}</span>`);
-    }
-    if (snap.deadline) {
-      const diff = daysUntilDate(snap.deadline);
-      let cls = "";
-      let label = `Hạn ${formatShortDate(snap.deadline)}`;
-      if (diff !== null && diff < 0) {
-        cls = " is-overdue";
-        label = `Quá hạn ${formatShortDate(snap.deadline)}`;
-      } else if (diff !== null && diff <= 3) {
-        cls = " is-soon";
-        label = diff === 0 ? "Hạn hôm nay!" : `Còn ${diff} ngày`;
-      }
-      pills.push(`<span class="date-pill${cls}" title="Hạn nộp: ${escapeHtml(snap.deadline)}">${escapeHtml(label)}</span>`);
-    }
-    if (snap.appliedAt) {
-      pills.push(`<span class="date-pill" title="Ngày nộp CV: ${escapeHtml(snap.appliedAt)}">Nộp ${escapeHtml(formatShortDate(snap.appliedAt))}</span>`);
-    }
-    const doneSteps = sanitizeChecklist(snap.checklist).length;
-    if (doneSteps > 0) {
-      pills.push(`<span class="date-pill is-checklist" title="Tiến độ checklist chuẩn bị">✓ ${doneSteps}/${INTERVIEW_CHECKLIST_ITEMS.length}</span>`);
-    }
-    return pills.length > 0 ? `<div class="kanban-dates-row">${pills.join("")}</div>` : "";
-  }
-
-  function renderKanbanFunnelHtml(groups) {
-    const cInt = groups.interested.length;
-    const cApp = groups.applied.length;
-    const cIv = groups.interview.length;
-    const cOff = groups.offer.length;
-    const totalAppliedOrBeyond = cApp + cIv + cOff;
-    const interviewRate = totalAppliedOrBeyond > 0 ? Math.round(((cIv + cOff) / totalAppliedOrBeyond) * 100) : 0;
-
-    let urgentDeadlines = 0;
-    let upcomingInterviews = 0;
-    const activeRecords = [...groups.interested, ...groups.applied, ...groups.interview, ...groups.offer];
-    for (const rec of activeRecords) {
-      const snap = getSavedEntry(rec.item.id)?.snapshot || {};
-      const dlDays = daysUntilDate(snap.deadline);
-      if (dlDays !== null && dlDays >= 0 && dlDays <= 3) urgentDeadlines++;
-      const ivDays = daysUntilDate(snap.interviewDate);
-      if (ivDays !== null && ivDays >= 0 && ivDays <= 7) upcomingInterviews++;
-    }
-
-    return `
-      <div class="kanban-funnel" aria-label="Thống kê tiến độ ứng tuyển">
-        <div class="funnel-stages">
-          <span class="funnel-step"><span class="kanban-dot is-interested"></span>Quan tâm <strong>${cInt}</strong></span>
-          <span class="funnel-arrow" aria-hidden="true">→</span>
-          <span class="funnel-step"><span class="kanban-dot is-applied"></span>Đã nộp <strong>${cApp}</strong></span>
-          <span class="funnel-arrow" aria-hidden="true">→</span>
-          <span class="funnel-step"><span class="kanban-dot is-interview"></span>Phỏng vấn <strong>${cIv}</strong></span>
-          <span class="funnel-arrow" aria-hidden="true">→</span>
-          <span class="funnel-step"><span class="kanban-dot is-offer"></span>Offer <strong>${cOff}</strong></span>
-        </div>
-        <div class="funnel-metrics">
-          ${totalAppliedOrBeyond > 0 ? `<span class="funnel-badge">Tỷ lệ vào PV: ${interviewRate}%</span>` : ""}
-          ${upcomingInterviews > 0 ? `<span class="funnel-badge is-alert">${upcomingInterviews} lịch PV tuần này</span>` : ""}
-          ${urgentDeadlines > 0 ? `<span class="funnel-badge is-urgent">${urgentDeadlines} hạn nộp ≤ 3 ngày</span>` : ""}
-        </div>
-      </div>
-    `;
-  }
-
-  function renderKanbanCardHtml(rec, terms) {
-    const { kind, item } = rec;
-    const entry = getSavedEntry(item.id) || {};
-    const currentStage = entry.status || "none";
-    const avatarName = kind === "resources" ? item.title : item.company || item.title;
-    const metaLabel = kind === "resources" ? item.category || item.domain : item.company || item.domain;
-    const kindLabel = kind === "custom" ? "Tự nhập" : kind === "live" ? "Live" : "Tài nguyên";
-    const safeHref = sanitizeHttpUrl(item.url);
-    const titleInner = safeHref
-      ? `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">${highlightPlainText(item.title, terms)}</a>`
-      : `<span>${highlightPlainText(item.title, terms)}</span>`;
-
-    const stageOptionsHtml = DRAWER_STAGE_ORDER.map(
-      (st) =>
-        `<option value="${st}"${currentStage === st ? " selected" : ""}>${escapeHtml(STATUS_LABELS[st])}</option>`
-    ).join("");
-
-    const stageIdx = KANBAN_STAGES.findIndex((s) => s.id === currentStage);
-    const prevStage = stageIdx > 0 ? KANBAN_STAGES[stageIdx - 1].id : "";
-    const nextStage = stageIdx >= 0 && stageIdx < KANBAN_STAGES.length - 1 ? KANBAN_STAGES[stageIdx + 1].id : "";
-
-    return `
-      <article class="kanban-card" draggable="true" data-kanban-id="${escapeHtml(item.id)}">
-        <div class="kanban-card-head">
-          <div class="kanban-card-main">
-            ${renderItemAvatar(avatarName, item.domain, true)}
-            <h4 class="kanban-card-title">${titleInner}</h4>
-          </div>
-          <button
-            type="button"
-            class="bookmark-btn is-saved"
-            data-action="bookmark"
-            data-id="${escapeHtml(item.id)}"
-            aria-label="Xóa ${escapeHtml(item.title)} khỏi theo dõi"
-            aria-pressed="true"
-            title="Xóa khỏi theo dõi"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-          </button>
-        </div>
-
-        <div class="kanban-card-meta">
-          <span>${escapeHtml(metaLabel)}</span>
-          <span class="kanban-kind-tag">${kindLabel}</span>
-        </div>
-
-        ${renderKanbanDatesHtml(entry)}
-        ${entry.note ? `<div class="kanban-card-note">${escapeHtml(entry.note)}</div>` : ""}
-
-        <div class="kanban-card-footer">
-          <div class="kanban-step-actions">
-            ${
-              stageIdx >= 0
-                ? `<button type="button" class="kanban-step-btn" data-action="kanban-step" data-id="${escapeHtml(item.id)}" data-target-stage="${prevStage}" aria-label="Chuyển về bước trước" title="Bước trước"${!prevStage ? " disabled" : ""}>←</button>
-                   <button type="button" class="kanban-step-btn" data-action="kanban-step" data-id="${escapeHtml(item.id)}" data-target-stage="${nextStage}" aria-label="Chuyển sang bước tiếp theo" title="Bước tiếp theo"${!nextStage ? " disabled" : ""}>→</button>`
-                : ""
-            }
-            <select
-              class="select-control kanban-stage-select"
-              data-action="kanban-stage"
-              data-id="${escapeHtml(item.id)}"
-              aria-label="Chuyển trạng thái cho ${escapeHtml(item.title)}"
-            >
-              ${stageOptionsHtml}
-            </select>
-          </div>
-          <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">Chi tiết</button>
-        </div>
-      </article>
-    `;
-  }
-
-  function renderKanbanBoard(records) {
-    dom.emptyState.hidden = true;
-    dom.paginationBar.hidden = true;
-    dom.resultsContainer.className = "results-kanban";
-
-    const totalSaved = getSavedCountTotal();
-    if (records.length === 0) {
-      if (totalSaved === 0) {
-        dom.resultsContainer.innerHTML = `
-          <div class="kanban-empty-board">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="5" height="18" rx="1"></rect>
-              <rect x="10" y="3" width="5" height="12" rx="1"></rect>
-              <rect x="17" y="3" width="4" height="15" rx="1"></rect>
-            </svg>
-            <h3>Bảng Kanban đang trống</h3>
-            <p>Bấm nút Bookmark trên bất kỳ tin tuyển dụng nào hoặc tự thêm vị trí bạn nộp trên TopCV/ITviec/LinkedIn để theo dõi từ Quan tâm đến Offer.</p>
-            <div class="kanban-empty-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-kanban-suggest="custom">+ Thêm job tự nhập</button>
-              <button type="button" class="btn btn-outline btn-sm" data-kanban-suggest="intern">Xem Thực tập đang mở</button>
-              <button type="button" class="btn btn-outline btn-sm" data-kanban-suggest="student">Xem Lộ trình &amp; Kênh SV</button>
-            </div>
-          </div>
-        `;
-      } else {
-        dom.resultsContainer.innerHTML = `
-          <div class="kanban-empty-board">
-            <h3>Không có mục đã lưu nào khớp bộ lọc hiện tại</h3>
-            <p>Thử xóa từ khóa hoặc bỏ bớt tag đang chọn để xem toàn bộ ${totalSaved} mục bạn đã lưu.</p>
-            <div class="kanban-empty-actions">
-              <button type="button" class="btn btn-primary btn-sm" data-kanban-suggest="clear">Xóa bộ lọc tìm kiếm</button>
-            </div>
-          </div>
-        `;
-      }
-      return;
-    }
-
-    const terms = getQueryTerms(state.query);
-    const groups = {
-      interested: [],
-      applied: [],
-      interview: [],
-      offer: [],
-      other: [],
-    };
-
-    for (const rec of records) {
-      const st = getSavedEntry(rec.item.id)?.status || "none";
-      if (groups[st]) {
-        groups[st].push(rec);
-      } else {
-        groups.other.push(rec);
-      }
-    }
-
-    const funnelHtml = renderKanbanFunnelHtml(groups);
-
-    const colsHtml = KANBAN_STAGES.map((stage) => {
-      const list = groups[stage.id];
-      const cardsHtml =
-        list.length > 0
-          ? list.map((rec) => renderKanbanCardHtml(rec, terms)).join("")
-          : '<div class="kanban-empty">Kéo thẻ vào đây</div>';
-      return `
-        <div class="kanban-col" data-kanban-stage="${stage.id}">
-          <div class="kanban-col-header">
-            <span class="kanban-col-title">
-              <span class="kanban-dot is-${stage.id}" aria-hidden="true"></span>
-              <span>${escapeHtml(stage.label)}</span>
-            </span>
-            <span class="count-pill">${list.length}</span>
-          </div>
-          <div class="kanban-col-body">${cardsHtml}</div>
-        </div>
-      `;
-    }).join("");
-
-    const otherHtml =
-      groups.other.length > 0
-        ? `
-          <div class="kanban-other-tray">
-            <div class="kanban-other-header">
-              <span>Chưa phân loại / Bỏ qua (${groups.other.length})</span>
-            </div>
-            <div class="kanban-other-grid">
-              ${groups.other.map((rec) => renderKanbanCardHtml(rec, terms)).join("")}
-            </div>
-          </div>
-        `
-        : "";
-
-    dom.resultsContainer.innerHTML = `${funnelHtml}<div class="kanban-board">${colsHtml}</div>${otherHtml}`;
-  }
-
-  function renderResults(filteredItems) {
-    if (state.view === "kanban") {
-      renderKanbanBoard(filteredItems);
-      return;
-    }
-
-    if (state.tab === "resources" && !state.resourcesData && state.resourcesLoading) {
-      dom.emptyState.hidden = true;
-      dom.paginationBar.hidden = true;
-      dom.resultsContainer.className = "results-list";
-      dom.resultsContainer.innerHTML = `<div class="resources-loading-state">Đang tải kho công ty &amp; tài nguyên...</div>`;
-      return;
-    }
-
-    const total = filteredItems.length;
-    if (total === 0) {
-      dom.resultsContainer.innerHTML = "";
-      dom.emptyState.hidden = false;
-      dom.paginationBar.hidden = true;
-      return;
-    }
-
-    dom.emptyState.hidden = true;
-    const visibleItems = filteredItems.slice(0, state.limit);
-    const terms = getQueryTerms(state.query);
-    const isGrid = state.view === "grid";
+  function renderResultsHead(count) {
     const isLive = state.tab === "live";
-
-    dom.resultsContainer.className = isGrid ? "results-grid" : "results-list";
-
-    const html = visibleItems
-      .map((item) => {
-        const saved = isItemSaved(item.id);
-        const savedEntry = getSavedEntry(item.id);
-        const titleHtml = highlightPlainText(item.title, terms);
-        const descHtml = item.description ? renderSafeDescription(item.description, terms) : "";
-        const statusBadge = renderStatusBadgeHtml(savedEntry);
-        const detailBtnLabel = savedEntry && savedEntry.note ? "Sửa ghi chú" : "Chi tiết";
-
-        const bookmarkIcon = saved
-          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>'
-          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
-
-        const safeUrl = sanitizeHttpUrl(item.url) || "#";
-        const visited = state.visitedSet.has(item.id);
-        const visitedBadge = visited ? `<span class="visited-tag">Đã xem</span>` : "";
-        const isNewJob =
-          isLive &&
-          !visited &&
-          (window.AppSavedSearches
-            ? window.AppSavedSearches.isJobNew(item, state.newCutoffTs)
-            : Boolean(item.publishedTs && state.newCutoffTs && item.publishedTs > state.newCutoffTs));
-        const newBadge = isNewJob ? `<span class="badge badge-new" title="Tin mới đăng gần đây">Mới</span>` : "";
-        const verifiedBadge =
-          isLive && (window.AppTrust ? window.AppTrust.isVerifiedAtsItem(item) : item.trustTier === "verified_ats")
-            ? `<span class="badge badge-verified" title="Link trực tiếp tới cổng tuyển dụng chính hãng (ATS)">ATS ✓</span>`
-            : "";
-        const workAuthBadge =
-          isLive && item.workAuth
-            ? `<span class="badge badge-workauth" title="Lưu ý yêu cầu giấy phép lao động">${escapeHtml(item.workAuth)}</span>`
-            : "";
-
-        if (!isGrid) {
-          const leftBadge = isLive
-            ? `${renderLevelBadgeHtml(item.level)} ${newBadge} ${verifiedBadge} ${workAuthBadge} ${statusBadge} ${visitedBadge}`
-            : `<span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span> ${renderLinkHealthInline(item)} ${statusBadge} ${visitedBadge}`;
-          const subLine = isLive
-            ? `${escapeHtml(item.company)} • ${item.roleFocus ? `${escapeHtml(item.roleFocus)} · ` : ""}${escapeHtml(item.source)} • ${escapeHtml(item.location)}${item.publishedTs ? ` • ${escapeHtml(formatRelativeTime(item.publishedTs))}` : ""}`
-            : escapeHtml(item.domain);
-
-          const avatarName = isLive ? item.company || item.title : item.title;
-          return `
-            <article class="list-row${visited ? " is-visited" : ""}" data-id="${escapeHtml(item.id)}">
-              <div class="list-row-main">
-                ${renderItemAvatar(avatarName, item.domain, true)}
-                <div class="list-row-text">
-                  <div class="list-row-title">
-                    <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-visit-id="${escapeHtml(item.id)}">${titleHtml}</a>
-                    ${leftBadge}
-                  </div>
-                  <div class="card-domain">${subLine}</div>
-                </div>
-              </div>
-              <div class="list-row-desc">${descHtml || '<span class="is-empty">Chưa có mô tả chi tiết</span>'}</div>
-              <div class="list-row-actions">
-                <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">${detailBtnLabel}</button>
-                <button
-                  type="button"
-                  class="bookmark-btn${saved ? " is-saved" : ""}"
-                  data-action="bookmark"
-                  data-id="${escapeHtml(item.id)}"
-                  aria-label="${saved ? "Bỏ lưu" : "Lưu"} ${escapeHtml(item.title)}"
-                  aria-pressed="${saved}"
-                >${bookmarkIcon}</button>
-              </div>
-            </article>
-          `;
-        }
-
-        const topBadges = isLive
-          ? `
-            ${renderLevelBadgeHtml(item.level)}
-            ${newBadge}
-            ${verifiedBadge}
-            <span class="card-source-meta">
-              ${item.roleFocus ? `<span class="${item.roleFocus === "Fullstack" ? "role-highlight" : ""}">${escapeHtml(item.roleFocus)}</span><span aria-hidden="true">·</span>` : ""}
-              <span>${escapeHtml(item.source)}</span>
-            </span>
-            ${workAuthBadge}
-            ${statusBadge}
-            ${visitedBadge}
-          `
-          : `
-            <span class="badge">${escapeHtml(item.subcategory ? `${item.category} › ${item.subcategory}` : item.category)}</span>
-            ${renderLinkHealthInline(item)}
-            ${statusBadge}
-            ${visitedBadge}
-          `;
-
-        const metaLine = isLive
-          ? `
-            <div class="card-meta-line">
-              <span class="card-company">${highlightPlainText(item.company, terms)}</span>
-              <span>•</span>
-              <span>${escapeHtml(item.location)}</span>
-              ${item.publishedTs ? `<span>•</span><span>${escapeHtml(formatRelativeTime(item.publishedTs))}</span>` : ""}
-              ${item.salary ? `<span class="card-salary-pill">${escapeHtml(item.salary)}</span>` : ""}
-            </div>
-          `
-          : `<span class="card-domain">${escapeHtml(item.domain)}</span>`;
-
-        const visibleTags = (item.tags || []).slice(0, 3);
-        const extraTagCount = (item.tags || []).length - visibleTags.length;
-        const tagsHtml =
-          visibleTags.length > 0
-            ? `<div class="card-tags">
-                ${visibleTags
-                  .map((t) => {
-                    const active = state.tags.includes(t);
-                    return `<button type="button" class="tag-pill tag-pill-btn${active ? " is-active" : ""}" data-action="tag-filter" data-tag="${escapeHtml(t)}" aria-pressed="${active}" title="Lọc theo tag ${escapeHtml(t)}">${escapeHtml(t)}</button>`;
-                  })
-                  .join("")}
-                ${extraTagCount > 0 ? `<span class="tag-pill">+${extraTagCount}</span>` : ""}
-              </div>`
-            : "";
-
-        const noteHtml =
-          savedEntry && savedEntry.note
-            ? `<div class="card-note-preview"><strong>Ghi chú:</strong> ${escapeHtml(savedEntry.note)}</div>`
-            : "";
-
-        const hideBtnHtml = !isSavedModeActive()
-          ? `<button type="button" class="card-hide-btn" data-action="hide" data-id="${escapeHtml(item.id)}" aria-label="Ẩn ${escapeHtml(item.title)}" title="Ẩn tin không phù hợp">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>`
-          : "";
-
-        return `
-          <article class="card${visited ? " is-visited" : ""}" data-id="${escapeHtml(item.id)}">
-            <div class="card-top">
-              <div class="card-badges">${topBadges}</div>
-              <div class="card-top-actions">
-                ${hideBtnHtml}
-                <button
-                  type="button"
-                  class="bookmark-btn${saved ? " is-saved" : ""}"
-                  data-action="bookmark"
-                  data-id="${escapeHtml(item.id)}"
-                  aria-label="${saved ? "Bỏ lưu" : "Lưu"} ${escapeHtml(item.title)}"
-                  aria-pressed="${saved}"
-                  title="${saved ? "Bỏ lưu" : "Lưu mục này"}"
-                >${bookmarkIcon}</button>
-              </div>
-            </div>
-
-            <div class="card-head-row">
-              ${renderItemAvatar(isLive ? item.company || item.title : item.title, item.domain, false)}
-              <div class="card-title-group">
-                <h3 class="card-title">
-                  <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-visit-id="${escapeHtml(item.id)}">${titleHtml}</a>
-                </h3>
-                ${metaLine}
-              </div>
-            </div>
-
-            <p class="card-desc${descHtml ? "" : " is-empty"}">
-              ${descHtml || "Chưa có mô tả chi tiết."}
-            </p>
-
-            ${noteHtml}
-            ${tagsHtml}
-
-            <div class="card-footer">
-              <div class="card-actions">
-                <a class="action-link is-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" data-visit-id="${escapeHtml(item.id)}">
-                  <span>${isLive ? "Ứng tuyển" : "Mở trang"}</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                    <polyline points="15 3 21 3 21 9"></polyline>
-                    <line x1="10" y1="14" x2="21" y2="3"></line>
-                  </svg>
-                </a>
-              </div>
-              <button type="button" class="action-link" data-action="detail" data-id="${escapeHtml(item.id)}">
-                ${detailBtnLabel}
-              </button>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    dom.resultsContainer.innerHTML = html;
-
-    const remaining = total - visibleItems.length;
-    if (remaining > 0) {
-      dom.paginationBar.hidden = false;
-      dom.loadMoreBtn.textContent = `Xem thêm (${Math.min(PAGE_SIZE, remaining)} / còn ${remaining})`;
-      dom.showAllBtn.textContent = `Hiện tất cả (${total})`;
+    const unit = isLive ? "tin" : "nơi";
+    if (isFrontPage()) {
+      const total = isLive ? state.liveData?.totalJobs || 0 : state.resourcesData?.totalItems || 0;
+      setText(dom.resultsCountText, isLive ? `Trang nhất, chọn từ ${total} tin` : `Danh bạ ${total} nơi, mở đầu mỗi mục`);
     } else {
-      dom.paginationBar.hidden = true;
+      setText(dom.resultsCountText, count === 0 ? `Không có ${unit} nào` : `${count} ${unit}`);
     }
+
+    const words = [];
+    const word = (label, type, value) =>
+      words.push(`<button type="button" class="word" data-clear-type="${type}" data-clear-value="${escapeHtml(value || "")}" aria-label="Bỏ điều kiện ${escapeHtml(label)}">${escapeHtml(label)}${CROSS_SVG}</button>`);
+    if (state.query.trim()) word(`có chữ “${state.query.trim()}”`, "query");
+    state.tags.forEach((t) => word(tagName(t), "tag", t));
+    if (isLive) {
+      if (state.liveSource) word(sourceName(state.liveSource), "liveSource");
+      if (state.hideUsAuth) word("không đòi phép ở Mỹ", "hideUsAuth");
+      if (state.onlyWithSalary) word("có ghi lương", "onlyWithSalary");
+      if (state.onlyNewSinceVisit) word("tin mới", "onlyNewSinceVisit");
+    } else if (state.onlyWithDesc) word("có giới thiệu", "desc");
+    const links = [];
+    if (hasAnyFilter()) links.push('<button type="button" class="link-btn" id="clear-all-filters-btn">Về trang nhất</button>');
+    if (state.hiddenSet.size > 0) {
+      links.push(`<button type="button" class="link-btn" data-clear-type="unhideAll">Hiện lại ${state.hiddenSet.size} tin đã bỏ qua</button>`);
+    }
+    dom.activeFilters.innerHTML = words.join("") + links.join("");
+
+    // Không gõ từ khóa thì "sát từ khóa" vô nghĩa: danh bạ khi đó xếp theo thứ tự gốc.
+    const hasQuery = Boolean(state.query.trim());
+    const option = (value) => dom.sortSelect.querySelector(`option[value="${value}"]`);
+    option("newest").hidden = !isLive;
+    option("relevance").hidden = isLive && !hasQuery;
+    option("order").hidden = !isLive && !hasQuery;
+    setText(option("relevance"), hasQuery ? "sát từ khóa" : "thứ tự gốc");
+    dom.sortSelect.value = state.sort;
+    fitSelect(dom.sortSelect);
+    dom.searchClearBtn.hidden = state.query.length === 0;
   }
 
-  function renderFooter() {
-    if (!dom.footerSourcePills) return;
-    const statuses = state.liveData?.sourceStatus || [];
-    if (statuses.length > 0) {
-      dom.footerSourcePills.innerHTML = statuses
-        .map((s) => {
-          const isErr = Boolean(s.error);
-          return `<span class="source-dot-pill" title="${escapeHtml(isErr ? `Lỗi: ${s.error}` : `${s.name}: ${s.count} tin`)}"><span class="source-dot${isErr ? " is-err" : ""}" aria-hidden="true"></span>${escapeHtml(s.name)} (${s.count})</span>`;
-        })
+  /* -------- Tin rao -------- */
+
+  const CROSS_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.2 18.6 19M18.8 5 5 19.1"/></svg>';
+  const PEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 4.4C9 2.8 3 6.4 3.2 12.2 3.400 18 9.200 21 14.600 20c5-1 7.400-5.200 6-9.400-1.100-3.400-4.600-5.800-8.600-5.600"/></svg>';
+  // Vòng bút khoanh tay: hai nét chồng nhau, hai dáng khác nhau để cả trang không giống đóng dấu.
+  const RINGS = [
+    "M12 5C38 0 74 1 90 6c11 4 10 22 9 48-1 24-1 38-13 42-22 5-56 4-74 1C1 95 1 76 1 50 1 24 2 9 14 5 34 0 70 1 88 4",
+    "M86 4C60-1 28 1 11 5 0 9 1 30 1 52c0 26 1 40 12 44 24 5 55 4 74 0 12-4 12-24 12-46 0-24-1-39-13-45C68 1 40 1 20 6",
+  ];
+
+  function ringHtml(id, fresh) {
+    let h = 0;
+    for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    return `<svg class="ring${fresh ? " is-fresh" : ""}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${RINGS[Math.abs(h) % RINGS.length]}" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  function penButton(item, saved) {
+    const stage = getSavedEntry(item.id)?.status;
+    const label = saved ? (stage && stage !== "none" && stage !== "interested" ? STATUS_LABELS[stage] : "Đã khoanh") : "Khoanh lại";
+    return `<button type="button" class="pen-btn" data-action="bookmark" data-id="${escapeHtml(item.id)}" aria-pressed="${saved}" aria-label="${saved ? "Bỏ khoanh" : "Khoanh lại"} ${escapeHtml(item.title)}">${PEN_SVG}<span>${escapeHtml(label)}</span></button>`;
+  }
+
+  function sentence(parts) {
+    const text = parts.filter(Boolean).join(". ");
+    return text ? `${text}.` : "";
+  }
+
+  function capital(text) {
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+  }
+
+  function jobFootText(job) {
+    const level = Ad.levelName(job.level);
+    const role = job.roleFocus && job.roleFocus !== "Software/Other" ? Ad.roleName(job.roleFocus) : "";
+    const tech = (job.tags || []).filter((t) => !NOT_TECH_TAGS.has(t)).slice(0, 4).map(tagName);
+    const ago = Ad.agoText(job.publishedTs);
+    return sentence([capital([level, role].filter(Boolean).join(", ")), tech.join(", "), ago ? `Đăng ${ago}` : ""]);
+  }
+
+  function jobHtml(job, terms) {
+    const saved = isItemSaved(job.id);
+    const visited = state.visitedSet.has(job.id);
+    const id = escapeHtml(job.id);
+    const url = escapeHtml(sanitizeHttpUrl(job.url) || "#");
+    const body = Ad.bodyText(job);
+    const pay = Ad.salaryText(job.salary);
+    const note = getSavedEntry(job.id)?.note;
+    const reach = Ad.reach(job);
+    return `
+      <article class="card ad${visited ? " is-visited" : ""}${saved ? " is-saved" : ""}" data-id="${id}">
+        ${saved ? ringHtml(job.id, state.freshId === job.id) : ""}
+        <h3><a href="${url}" target="_blank" rel="noopener noreferrer" data-action="detail" data-id="${id}">${highlightPlainText(job.title, terms)}</a></h3>
+        <p class="ad-who"><b>${highlightPlainText(Ad.companyName(job.company), terms)}</b>${isNewJob(job) && !visited ? ' <mark class="new">Mới</mark>' : ""}</p>
+        <p class="ad-reach${reach.id === "vietnam" || reach.id === "remote" ? " is-ok" : ""}">${highlightPlainText(reach.text, terms)}.</p>
+        ${body ? `<p class="ad-text">${renderSafeDescription(body, terms)}</p>` : ""}
+        ${pay ? `<p class="ad-pay">${escapeHtml(pay)}</p>` : ""}
+        <p class="ad-foot">${highlightPlainText(jobFootText(job), terms)}</p>
+        ${note ? `<p class="pen-text">${escapeHtml(note)}</p>` : ""}
+        <div class="ad-tools">${penButton(job, saved)}${saved ? "" : `<button type="button" class="skip-btn" data-action="hide" data-id="${id}" aria-label="Bỏ qua ${escapeHtml(job.title)}">Bỏ qua</button>`}</div>
+      </article>`;
+  }
+
+  function resourceHtml(item, terms) {
+    const saved = isItemSaved(item.id);
+    const id = escapeHtml(item.id);
+    const url = escapeHtml(sanitizeHttpUrl(item.url) || "#");
+    const note = getSavedEntry(item.id)?.note;
+    const name = String(item.title).replace(/\s+—\s+/g, ": ");
+    return `
+      <article class="card ad entry${state.visitedSet.has(item.id) ? " is-visited" : ""}${saved ? " is-saved" : ""}" data-id="${id}">
+        ${saved ? ringHtml(item.id, state.freshId === item.id) : ""}
+        <h3><a href="${url}" target="_blank" rel="noopener noreferrer" data-visit-id="${id}">${highlightPlainText(name, terms)}</a></h3>
+        <p class="ad-who">${highlightPlainText(item.domain, terms)}</p>
+        ${item.description ? `<p class="ad-text">${renderSafeDescription(item.description, terms)}</p>` : ""}
+        ${item.linkStatus === "dead" ? '<p class="ad-foot">Lần kiểm gần nhất không mở được.</p>' : ""}
+        ${note ? `<p class="pen-text">${escapeHtml(note)}</p>` : ""}
+        <div class="ad-tools">${penButton(item, saved)}<button type="button" class="skip-btn" data-action="detail" data-id="${id}" aria-label="Ghi chú cho ${escapeHtml(name)}">Ghi chú</button></div>
+      </article>`;
+  }
+
+  function rowHtml(item, terms, isLive) {
+    const saved = isItemSaved(item.id);
+    const id = escapeHtml(item.id);
+    const url = escapeHtml(sanitizeHttpUrl(item.url) || "#");
+    const link = isLive ? `data-action="detail" data-id="${id}"` : `data-visit-id="${id}"`;
+    const mid = isLive ? item.company : item.domain;
+    const end = isLive ? Ad.reach(item).text : item.description || categoryName(item.category);
+    return `
+      <article class="card row-ad${state.visitedSet.has(item.id) ? " is-visited" : ""}${saved ? " is-saved" : ""}" data-id="${id}">
+        <h3><a href="${url}" target="_blank" rel="noopener noreferrer" ${link}>${highlightPlainText(item.title, terms)}</a></h3>
+        <p class="ad-who">${highlightPlainText(mid, terms)}</p>
+        <p class="row-end">${highlightPlainText(end, terms)}${isLive && item.publishedTs ? `<span class="row-ago">${escapeHtml(Ad.agoText(item.publishedTs))}</span>` : ""}</p>
+        ${penButton(item, saved)}
+      </article>`;
+  }
+
+  function itemHtml(item, terms, isLive) {
+    return isLive ? jobHtml(item, terms) : resourceHtml(item, terms);
+  }
+
+  // Rải tin theo hàng ngang: đọc từ trái sang là từ mới đến cũ, và lật thêm trang không xô các tin đã đọc.
+  function columnCount(max) {
+    const w = window.innerWidth;
+    return Math.min(max, w > 1120 ? 4 : w > 820 ? 3 : w > 560 ? 2 : 1);
+  }
+  function columnsHtml(items, terms, isLive, max) {
+    const n = columnCount(max || 4);
+    const cols = Array.from({ length: n }, () => []);
+    items.forEach((it, i) => cols[i % n].push(itemHtml(it, terms, isLive)));
+    return `<div class="cols" style="--n:${n}">${cols.map((c) => `<div class="col">${c.join("")}</div>`).join("")}</div>`;
+  }
+
+  function rubricHtml(title, attr, total, shown, isLive, lead) {
+    const more = total > shown.length ? `<button type="button" class="link-btn" ${attr}>Xem cả mục, ${total} ${isLive ? "tin" : "nơi"}</button>` : "";
+    return `
+      <section class="rubric">
+        <div class="rubric-head"><h2>${escapeHtml(title)}</h2>${more}</div>
+        ${columnsHtml(shown, [], isLive, lead ? 3 : 4)}
+      </section>`;
+  }
+
+  function renderFrontPage(items, isLive) {
+    if (isLive) {
+      return Ad.frontPage(items, PER_RUBRIC)
+        .map((x, i) => rubricHtml(x.rubric.title, `data-live-preset="${x.rubric.id}"`, x.total, x.shown, true, i === 0))
         .join("");
     }
-    if (dom.footerMetaText) {
-      const liveDate = state.liveData?.fetchedAt ? formatUpdatedTime(state.liveData.fetchedAt) : "—";
-      const resCount = state.resourcesData ? state.resourcesData.totalItems : "…";
-      dom.footerMetaText.textContent = `Remote & Intern Finder · Cập nhật tự động 07:00 sáng VN (lần cuối: ${liveDate}) · ${state.liveData?.totalJobs || 0} tin live & ${resCount} tài nguyên.`;
+    return RESOURCE_GROUPS.map((g) => {
+      const all = items.filter((it) => g.categories.includes(it.category));
+      return all.length ? rubricHtml(g.title, `data-res-preset="${g.id}"`, all.length, all.slice(0, PER_RUBRIC), false, false) : "";
+    }).join("");
+  }
+
+  function renderResults(items) {
+    const box = dom.resultsContainer;
+    const isLive = state.tab === "live";
+    if (!isLive && !state.resourcesData && state.resourcesLoading) {
+      dom.emptyState.hidden = true;
+      dom.paginationBar.hidden = true;
+      box.className = "";
+      box.innerHTML = '<p class="wait">Đang mở danh bạ.</p>';
+      return;
     }
+    dom.emptyState.hidden = items.length > 0;
+    if (items.length === 0) {
+      box.innerHTML = "";
+      dom.paginationBar.hidden = true;
+      return;
+    }
+    if (isFrontPage()) {
+      box.className = "front";
+      box.innerHTML = renderFrontPage(items, isLive);
+      dom.paginationBar.hidden = true;
+      return;
+    }
+    const terms = getQueryTerms(state.query);
+    const visible = items.slice(0, state.limit);
+    if (state.view === "list") {
+      box.className = "rows";
+      box.innerHTML = visible.map((it) => rowHtml(it, terms, isLive)).join("");
+    } else {
+      // Mỗi trang là một khối cột riêng, để lật thêm trang thì các tin đã đọc không nhảy chỗ.
+      const pages = [];
+      for (let i = 0; i < visible.length; i += PAGE_SIZE) pages.push(visible.slice(i, i + PAGE_SIZE));
+      box.className = "spread";
+      box.innerHTML = pages
+        .map((page, i) => `${i ? `<p class="folio">Trang ${i + 1}</p>` : ""}${columnsHtml(page, terms, isLive)}`)
+        .join("");
+    }
+    const remaining = items.length - visible.length;
+    dom.paginationBar.hidden = remaining <= 0;
+    setText(dom.loadMoreBtn, `Lật trang, còn ${remaining}`);
+  }
+
+  /* -------- Sổ dán -------- */
+
+  function stepRecords() {
+    return collectAllSavedRecords()
+      .filter((rec) => rec.kind !== "resources")
+      .map(({ kind, item }) => {
+        const entry = getSavedEntry(item.id) || {};
+        const snap = entry.snapshot || {};
+        return {
+          id: item.id, title: item.title, company: item.company || "", status: entry.status || "none",
+          appliedAt: snap.appliedAt, deadline: snap.deadline, interviewDate: snap.interviewDate, checklist: snap.checklist,
+          gone: kind === "live" && Boolean(item.isSnapshot),
+        };
+      });
+  }
+
+  function stepButton(step) {
+    const letter = step.kind === "followup" ? "followup" : step.kind === "thanks" ? "thanks" : "";
+    return `<button type="button" class="step is-${step.kind}" data-reminder-id="${escapeHtml(step.id)}" data-letter-kind="${letter}">${escapeHtml(step.text)}</button>`;
+  }
+
+  function shortDate(iso) {
+    const m = String(iso || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return m ? `${Number(m[2])}/${Number(m[1])}` : "";
+  }
+
+  function clipHtml(rec, terms, index) {
+    const { kind, item } = rec;
+    const entry = getSavedEntry(item.id) || {};
+    const snap = entry.snapshot || {};
+    const stage = entry.status || "none";
+    const id = escapeHtml(item.id);
+    const marks = [];
+    if (snap.appliedAt) marks.push(`Nộp ${shortDate(snap.appliedAt)}`);
+    if (snap.deadline && (stage === "interested" || stage === "none")) marks.push(`Hạn ${shortDate(snap.deadline)}`);
+    if (snap.interviewDate) marks.push(`Phỏng vấn ${shortDate(snap.interviewDate)}`);
+    const done = sanitizeChecklist(snap.checklist).length;
+    if (done > 0 && stage !== "offer") marks.push(`Chuẩn bị ${done}/${INTERVIEW_CHECKLIST_ITEMS.length}`);
+    const who = kind === "resources" ? item.domain || categoryName(item.category) : item.company || item.domain;
+    const tilt = [-1.1, 0.7, -0.4, 1.2, 0.2][index % 5];
+    return `
+      <article class="kanban-card clip" draggable="true" data-kanban-id="${id}" style="--tilt:${tilt}deg">
+        <h4><button type="button" data-action="detail" data-id="${id}">${highlightPlainText(item.title, terms)}</button></h4>
+        <p class="clip-who">${highlightPlainText(who, terms)}</p>
+        ${item.isSnapshot && kind === "live" && stage !== "offer" ? '<p class="clip-gone">Không còn trong danh sách hôm nay.</p>' : ""}
+        ${marks.length ? `<p class="pen-text">${escapeHtml(marks.join(", "))}</p>` : ""}
+        ${entry.note ? `<p class="pen-text">${escapeHtml(entry.note)}</p>` : ""}
+        ${stage === "offer" ? `<span class="stamp${state.freshId === item.id ? " is-fresh" : ""}">Được nhận</span>` : ""}
+        <label class="clip-stage"><span class="sr-only">Bước của ${escapeHtml(item.title)}</span>
+          <select data-action="kanban-stage" data-id="${id}">${DRAWER_STAGE_ORDER.map((st) => `<option value="${st}"${st === stage ? " selected" : ""}>${escapeHtml(STATUS_LABELS[st])}</option>`).join("")}</select>
+        </label>
+      </article>`;
+  }
+
+  function renderBook(records) {
+    dom.emptyState.hidden = true;
+    dom.paginationBar.hidden = true;
+    const box = dom.resultsContainer;
+    box.className = "book";
+    const total = getSavedCountTotal();
+    const all = stepRecords();
+    const today = todayIsoDate();
+    const sent = Steps.sentThisWeek(all, today);
+    setText(
+      dom.savedKanbanHint,
+      total === 0 ? "Những tin bạn khoanh sẽ được cắt ra và dán vào đây." : `Đã dán ${total} tin. ${sent ? `Bảy ngày qua nộp ${sent} nơi.` : "Bảy ngày qua chưa nộp nơi nào."}`
+    );
+    const terms = getQueryTerms(state.query);
+    if (records.length === 0 && total > 0) {
+      box.innerHTML = `<div class="book-blank"><p>Trong sổ không có tin nào khớp với từ đang tìm.</p><button type="button" class="btn btn-ink" data-kanban-suggest="clear">Xem cả sổ</button></div>`;
+      return;
+    }
+    const groups = { other: [] };
+    KANBAN_STAGES.forEach((s) => (groups[s] = []));
+    for (const rec of records) {
+      const st = getSavedEntry(rec.item.id)?.status || "none";
+      (groups[st] || groups.other).push(rec);
+    }
+    const steps = Steps.nextSteps(all, today);
+    let n = 0;
+    const cols = KANBAN_STAGES.map(
+      (stage) => `
+        <section class="kanban-col${groups[stage].length ? "" : " is-empty"}" data-kanban-stage="${stage}" aria-label="${STATUS_LABELS[stage]}">
+          <h3>${STATUS_LABELS[stage]} <span>${groups[stage].length || ""}</span></h3>
+          ${groups[stage].map((rec) => clipHtml(rec, terms, n++)).join("") || `<p class="col-empty">${STAGE_EMPTY[stage]}</p>`}
+        </section>`
+    ).join("");
+    const other = groups.other.length
+      ? `<section class="book-other"><h3>Chưa xếp và đã thôi <span>${groups.other.length}</span></h3><div class="book-other-grid">${groups.other.map((rec) => clipHtml(rec, terms, n++)).join("")}</div></section>`
+      : "";
+    box.innerHTML = `
+      ${steps.length ? `<div class="book-steps"><h3>Việc tiếp theo</h3><div>${steps.map(stepButton).join("")}</div></div>` : ""}
+      ${total === 0 ? '<p class="book-start"><button type="button" class="btn btn-ink" data-kanban-suggest="intern">Tìm một tin để khoanh</button></p>' : ""}
+      <div class="kanban-board">${cols}</div>${other}`;
   }
 
   function renderReminderBanner() {
-    if (!dom.reminderBanner || !dom.reminderBannerList) return;
-    if (state.reminderDismissed) {
-      dom.reminderBanner.hidden = true;
-      return;
-    }
+    const onBook = state.view === "kanban";
+    const steps = state.reminderDismissed || onBook ? [] : Steps.nextSteps(stepRecords(), todayIsoDate()).filter((s) => s.kind !== "gone" && s.kind !== "late");
+    dom.reminderBanner.hidden = steps.length === 0;
+    dom.reminderBannerList.innerHTML = steps.slice(0, 3).map(stepButton).join("");
+  }
 
-    const alerts = [];
-    for (const rec of collectAllSavedRecords()) {
-      const entry = getSavedEntry(rec.item.id);
-      if (!entry || entry.status === "ignored" || entry.status === "offer") continue;
-      const snap = entry.snapshot || {};
-      const ivDays = daysUntilDate(snap.interviewDate);
-      if (ivDays !== null && ivDays >= 0 && ivDays <= 3) {
-        alerts.push({
-          id: rec.item.id,
-          kind: "interview",
-          days: ivDays,
-          whenLabel: ivDays === 0 ? "PV hôm nay" : ivDays === 1 ? "PV ngày mai" : `PV còn ${ivDays} ngày`,
-          title: rec.item.company ? `${rec.item.title} @ ${rec.item.company}` : rec.item.title,
-        });
-      }
-      const dlDays = daysUntilDate(snap.deadline);
-      if (dlDays !== null && dlDays >= 0 && dlDays <= 2) {
-        alerts.push({
-          id: rec.item.id,
-          kind: "deadline",
-          days: dlDays,
-          whenLabel: dlDays === 0 ? "Hạn hôm nay!" : dlDays === 1 ? "Hạn ngày mai" : `Hạn còn ${dlDays} ngày`,
-          title: rec.item.company ? `${rec.item.title} @ ${rec.item.company}` : rec.item.title,
-        });
-      }
-    }
+  function renderFooter() {
+    const live = state.liveData;
+    if (!live) return;
+    const statuses = live.sourceStatus || [];
+    const broken = statuses.filter((s) => s.error).map((s) => sourceName(s.name));
+    const when = formatUpdatedTime(live.fetchedAt);
+    setText(
+      dom.footerMetaText,
+      `Số báo này gom ${live.totalJobs} tin, lấy ngày ${when}. Tin mới được lấy tự động hai lần mỗi ngày.${broken.length ? ` Lần này không lấy được từ: ${broken.join(", ")}.` : ""}`
+    );
+    setText(dom.footerSourcePills, `Nguồn: ${statuses.map((s) => sourceName(s.name)).join("; ")}.`);
+  }
 
-    if (alerts.length === 0) {
-      dom.reminderBanner.hidden = true;
-      dom.reminderBannerList.innerHTML = "";
-      return;
-    }
+  /* -------- Vẽ lại cả trang -------- */
 
-    alerts.sort((a, b) => a.days - b.days || (a.kind === "interview" ? -1 : 1));
-    dom.reminderBannerList.innerHTML = alerts
-      .slice(0, 4)
-      .map(
-        (al) => `
-          <button
-            type="button"
-            class="reminder-chip${al.kind === "interview" ? " is-interview" : ""}"
-            data-reminder-id="${escapeHtml(al.id)}"
-            title="Mở chi tiết để xem ghi chú & lịch trình"
-          >
-            <strong>${escapeHtml(al.whenLabel)}</strong>
-            <span>${escapeHtml(al.title.length > 42 ? `${al.title.slice(0, 41)}…` : al.title)}</span>
-          </button>
-        `
-      )
-      .join("");
-    dom.reminderBanner.hidden = false;
+  // innerHTML thay hết các nút, nên phải trả con trỏ bàn phím về đúng nút vừa bấm.
+  function rememberFocus() {
+    const el = document.activeElement;
+    if (!el || !dom.resultsContainer.contains(el)) return null;
+    const holder = el.closest("[data-id],[data-kanban-id]");
+    const id = holder?.dataset.id || holder?.dataset.kanbanId;
+    return id ? { id, action: el.dataset.action || "" } : null;
+  }
+  function restoreFocus(mark) {
+    if (!mark) return;
+    const key = CSS.escape(mark.id);
+    const target =
+      dom.resultsContainer.querySelector(`[data-action="${mark.action}"][data-id="${key}"]`) ||
+      dom.resultsContainer.querySelector(`[data-id="${key}"] a, [data-id="${key}"] button`);
+    if (target) target.focus({ preventScroll: true });
   }
 
   function renderAll() {
-    renderTopTabs();
+    const mark = rememberFocus();
+    const onBook = state.view === "kanban";
+    document.body.classList.toggle("on-book", onBook);
+    if (state.tab === "resources" && state.sort === "newest") state.sort = "relevance";
+    renderMasthead();
     renderReminderBanner();
-    renderHeroStats();
-    renderSidebar();
-    renderTagsBar();
-    renderFooter();
-    if (state.view === "kanban") {
-      const kanbanRecords = getAllSavedItemsForKanban();
-      renderStatusStrip(kanbanRecords.length);
-      renderResults(kanbanRecords);
+    dom.heroStats.hidden = onBook;
+    dom.savedToolbar.hidden = !onBook;
+    dom.resultsHead.hidden = onBook;
+    dom.searchClearBtn.hidden = state.query.length === 0;
+    if (onBook) {
+      renderBook(getAllSavedItemsForKanban());
     } else {
+      renderAsk();
+      renderIndex();
+      renderTagsBar();
       const filtered = getFilteredAndSorted();
-      renderStatusStrip(filtered.length);
+      renderResultsHead(filtered.length);
       renderResults(filtered);
     }
+    renderFooter();
+    restoreFocus(mark);
+    state.freshId = null;
     syncStateToUrl();
   }
 
-  /* -------- Modal & Export -------- */
+  /* -------- Hộp đọc tin -------- */
 
   function buildIssueReportUrl(item, kind) {
-    if (window.AppTrust && typeof window.AppTrust.buildSuspiciousReportUrl === "function") {
-      return window.AppTrust.buildSuspiciousReportUrl(DEFAULT_REPO_URL, item, kind);
-    }
-    const title = encodeURIComponent(`[Báo lỗi / Đáng ngờ] ${item.title}`);
-    const body = encodeURIComponent(
-      `- **Mục:** ${item.title}\n- **URL:** ${item.url}\n- **Mô tả vấn đề:** Link không truy cập được / tin đáng ngờ.`
-    );
-    return `${DEFAULT_REPO_URL}/issues/new?title=${title}&body=${body}`;
+    return window.AppTrust.buildSuspiciousReportUrl(DEFAULT_REPO_URL, item, kind);
   }
 
   let noteSaveTimer = null;
 
-  function renderModalStagePills(activeStage) {
-    if (!dom.modalStagePills) return;
-    dom.modalStagePills.innerHTML = DRAWER_STAGE_ORDER.map((stage) => {
-      const isActive = activeStage === stage;
-      return `
-        <button
-          type="button"
-          class="stage-pill${isActive ? " is-active" : ""}"
-          data-stage="${stage}"
-          aria-pressed="${isActive}"
-        >${escapeHtml(STATUS_LABELS[stage])}</button>
-      `;
-    }).join("");
-  }
-
   function updateModalIcsVisibility() {
-    if (!dom.modalIcsRow) return;
     const hasEventDate = Boolean(
       (dom.modalInterviewDate && sanitizeDateInput(dom.modalInterviewDate.value)) ||
         (dom.modalDeadlineDate && sanitizeDateInput(dom.modalDeadlineDate.value))
@@ -2589,13 +1672,13 @@
     const ivDate = sanitizeDateInput(dates.interviewDate);
     const dlDate = sanitizeDateInput(dates.deadline);
     if (!ivDate && !dlDate) {
-      showToast("Hãy chọn Hạn nộp hoặc Lịch phỏng vấn trước khi xuất lịch");
+      showToast("Chọn hạn nộp hoặc ngày phỏng vấn trước đã");
       return;
     }
 
     const nowStamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
     const safeUrl = sanitizeHttpUrl(item.url);
-    const companyText = item.company ? ` @ ${item.company}` : "";
+    const companyText = item.company ? `, ${item.company}` : "";
     const noteText = (dom.modalNoteInput?.value || getSavedEntry(itemId)?.note || "").trim();
     const descLines = [];
     if (safeUrl) descLines.push(`Link: ${safeUrl}`);
@@ -2612,7 +1695,7 @@
           `DTSTAMP:${nowStamp}`,
           `DTSTART:${ymd}T090000`,
           `DTEND:${ymd}T100000`,
-          `SUMMARY:${icsEscape(`[Phỏng vấn] ${item.title}${companyText}`)}`,
+          `SUMMARY:${icsEscape(`Phỏng vấn: ${item.title}${companyText}`)}`,
           descEsc ? `DESCRIPTION:${descEsc}` : "",
           safeUrl ? `URL:${safeUrl}` : "",
           "BEGIN:VALARM",
@@ -2636,7 +1719,7 @@
           `DTSTAMP:${nowStamp}`,
           `DTSTART;VALUE=DATE:${ymd}`,
           `DTEND;VALUE=DATE:${endYmd}`,
-          `SUMMARY:${icsEscape(`[Hạn nộp CV] ${item.title}${companyText}`)}`,
+          `SUMMARY:${icsEscape(`Hạn nộp: ${item.title}${companyText}`)}`,
           descEsc ? `DESCRIPTION:${descEsc}` : "",
           safeUrl ? `URL:${safeUrl}` : "",
           "BEGIN:VALARM",
@@ -2666,250 +1749,143 @@
       .replace(/^_+|_+$/g, "")
       .slice(0, 32) || "job";
     downloadTextFile(icsContent, `${safeSlug}_schedule.ics`, "text/calendar;charset=utf-8");
-    showToast("Đã tải file lịch .ics (mở để thêm vào Google / Apple Calendar)");
+    showToast("Đã tải file lịch, mở nó ra để thêm vào lịch trên máy");
   }
 
-  function buildColdEmailText(item, lang) {
-    const roleTitle = item.title || "Software Engineer / Intern";
-    const companyName = item.company || "Quý công ty";
-    const techList = (item.tags || [])
-      .filter((t) => !["Intern", "Junior", "Worldwide", "APAC", "Vietnam"].includes(t))
-      .slice(0, 4);
-    const stackText = techList.length > 0 ? techList.join(", ") : "React, Node.js, TypeScript, SQL";
+  function letterDates() {
+    return { appliedAt: dom.modalAppliedDate.value, interviewDate: dom.modalInterviewDate.value };
+  }
 
-    if (lang === "en") {
-      return [
-        `Subject: Application for ${roleTitle} — [Your Full Name]`,
-        "",
-        `Hi ${companyName} Hiring Team,`,
-        "",
-        `I am writing to express my interest in the ${roleTitle} position at ${companyName}. I have hands-on experience building full-stack web projects with ${stackText}, and I am eager to contribute to your engineering team.`,
-        "",
-        `Here are quick links to my profile:`,
-        `- GitHub: https://github.com/[your-username]`,
-        `- Portfolio / LinkedIn: [your-link]`,
-        "",
-        `I have attached my resume for your review and would love the opportunity to discuss how I can add value to ${companyName}.`,
-        "",
-        `Best regards,`,
-        `[Your Full Name]`,
-        `[Your Phone / Email]`,
-      ].join("\n");
-    }
+  function renderLetter(item) {
+    dom.modalEmailPreview.value = window.AppLetters.buildLetter(item, state.letterKind, state.letterLang, letterDates());
+    dom.modalEmailKind.querySelectorAll("[data-letter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.letter === state.letterKind)));
+    dom.modalEmailLangVi.setAttribute("aria-pressed", String(state.letterLang === "vi"));
+    dom.modalEmailLangEn.setAttribute("aria-pressed", String(state.letterLang === "en"));
+  }
 
-    return [
-      `Tiêu đề: Ứng tuyển vị trí ${roleTitle} — [Họ và tên của bạn]`,
-      "",
-      `Chào anh/chị bộ phận Tuyển dụng ${companyName},`,
-      "",
-      `Em là [Họ tên], sinh viên/lập trình viên ngành CNTT. Qua thông tin tuyển dụng, em rất quan tâm đến vị trí ${roleTitle} tại ${companyName}.`,
-      "",
-      `Em đã có kinh nghiệm thực hành qua các dự án thực tế với ${stackText}, quen thuộc quy trình Git/GitHub và làm việc nhóm linh hoạt. Em đính kèm CV bên dưới để anh/chị tiện xem xét:`,
-      `- GitHub: https://github.com/[username]`,
-      `- Dự án nổi bật / Portfolio: [link-dự-án]`,
-      "",
-      `Em rất mong có cơ hội trao đổi thêm cùng anh/chị về vị trí này. Em cảm ơn anh/chị đã dành thời gian!`,
-      "",
-      `Trân trọng,`,
-      `[Họ và tên] — [SĐT / Email]`,
-    ].join("\n");
+  function renderModalStagePills(activeStage) {
+    dom.modalStagePills.innerHTML = DRAWER_STAGE_ORDER.map(
+      (stage) => `<button type="button" data-stage="${stage}" aria-pressed="${activeStage === stage}">${escapeHtml(STATUS_LABELS[stage])}</button>`
+    ).join("");
   }
 
   function renderModalChecklist(checkedIds) {
-    if (!dom.modalChecklistItems) return;
     const set = new Set(sanitizeChecklist(checkedIds));
-    const total = INTERVIEW_CHECKLIST_ITEMS.length;
-    const done = set.size;
-    if (dom.modalChecklistProgress) {
-      dom.modalChecklistProgress.textContent = `${done}/${total}`;
-    }
-    if (dom.modalChecklistBar) {
-      dom.modalChecklistBar.style.width = `${Math.round((done / total) * 100)}%`;
-    }
-    dom.modalChecklistItems.innerHTML = INTERVIEW_CHECKLIST_ITEMS.map((step) => {
-      const checked = set.has(step.id);
-      return `
-        <label class="checklist-item${checked ? " is-checked" : ""}">
-          <input type="checkbox" data-checklist-id="${step.id}"${checked ? " checked" : ""}>
-          <span>${escapeHtml(step.label)}</span>
-        </label>
-      `;
-    }).join("");
-  }
-
-  function renderModalEmailTemplate(item) {
-    if (!dom.modalEmailPreview) return;
-    const isEn = state.emailTemplateLang === "en";
-    if (dom.modalEmailLangVi) {
-      dom.modalEmailLangVi.classList.toggle("is-active", !isEn);
-      dom.modalEmailLangVi.setAttribute("aria-pressed", String(!isEn));
-    }
-    if (dom.modalEmailLangEn) {
-      dom.modalEmailLangEn.classList.toggle("is-active", isEn);
-      dom.modalEmailLangEn.setAttribute("aria-pressed", String(isEn));
-    }
-    dom.modalEmailPreview.value = buildColdEmailText(item, state.emailTemplateLang);
+    setText(dom.modalChecklistProgress, `${set.size}/${INTERVIEW_CHECKLIST_ITEMS.length}`);
+    dom.modalChecklistItems.innerHTML = INTERVIEW_CHECKLIST_ITEMS.map(
+      (step) => `<label class="check"><input type="checkbox" data-checklist-id="${step.id}"${set.has(step.id) ? " checked" : ""}> <span>${escapeHtml(step.label)}</span></label>`
+    ).join("");
   }
 
   function getModalDateValues() {
     return {
-      appliedAt: dom.modalAppliedDate ? dom.modalAppliedDate.value : "",
-      deadline: dom.modalDeadlineDate ? dom.modalDeadlineDate.value : "",
-      interviewDate: dom.modalInterviewDate ? dom.modalInterviewDate.value : "",
+      appliedAt: dom.modalAppliedDate.value,
+      deadline: dom.modalDeadlineDate.value,
+      interviewDate: dom.modalInterviewDate.value,
     };
   }
 
-  function openDetailModal(itemId) {
+  function updateModalSavedState(itemId, kind) {
+    const saved = isItemSaved(itemId);
+    dom.modalTrack.hidden = !saved;
+    setText(dom.modalBookmarkBtn, saved ? "Bỏ khoanh" : "Khoanh lại");
+    dom.modalBookmarkBtn.setAttribute("aria-pressed", String(saved));
+    dom.modalHideBtn.hidden = kind === "custom" || saved;
+    setText(dom.modalHideBtn, state.hiddenSet.has(itemId) ? "Hiện lại tin này" : "Bỏ qua tin này");
+    dom.detailModal.classList.toggle("is-saved", saved);
+  }
+
+  function fillTrackForm(entry) {
+    const snap = entry?.snapshot || {};
+    state.activeModalStage = entry?.status || "none";
+    renderModalStagePills(state.activeModalStage);
+    dom.modalAppliedDate.value = sanitizeDateInput(snap.appliedAt);
+    dom.modalDeadlineDate.value = sanitizeDateInput(snap.deadline);
+    dom.modalInterviewDate.value = sanitizeDateInput(snap.interviewDate);
+    dom.modalNoteInput.value = entry?.note || "";
+    setText(dom.modalSaveStatus, "Ghi đến đâu lưu đến đó.");
+    renderModalChecklist(snap.checklist);
+    updateModalIcsVisibility();
+  }
+
+  function fact(term, value) {
+    return value ? `<div><dt>${term}</dt><dd>${escapeHtml(value)}</dd></div>` : "";
+  }
+
+  function openDetailModal(itemId, letterKind) {
     const found = findItemById(itemId);
     if (!found) return;
     const { kind, item } = found;
-
     clearTimeout(noteSaveTimer);
-    state.lastFocusedEl = document.activeElement;
     state.activeModalItemId = itemId;
-    const savedEntry = getSavedEntry(itemId);
-    const saved = isItemSaved(itemId);
-    const currentStage = savedEntry?.status || "none";
-    state.activeModalStage = currentStage;
-
-    if (dom.modalAvatar) {
-      const avatarName = kind === "resources" ? item.title : item.company || item.title;
-      dom.modalAvatar.innerHTML = renderItemAvatar(avatarName, item.domain, false);
-    }
-
-    dom.modalCategoryBadge.textContent =
-      kind === "custom"
-        ? "Kanban Cá Nhân • Tự nhập"
-        : kind === "live"
-        ? `${item.source}${item.level ? ` • ${item.level}` : ""}${item.roleFocus ? ` • ${item.roleFocus}` : ""}`
-        : item.subcategory
-        ? `${item.category} › ${item.subcategory}`
-        : item.category;
-
+    const entry = getSavedEntry(itemId);
+    const isJob = kind === "live" && !item.isSnapshot;
     const safeUrl = sanitizeHttpUrl(item.url);
-    dom.modalTitle.textContent = item.title;
-    dom.modalDomain.textContent = safeUrl || (item.company || "Không có URL gốc");
 
-    if (kind === "live" || kind === "custom") {
-      dom.modalMetaRow.hidden = false;
-      dom.modalMetaRow.innerHTML = `
-        <span><strong>Công ty:</strong> ${escapeHtml(item.company || "—")}</span>
-        ${item.location ? `<span>•</span><span><strong>Địa điểm:</strong> ${escapeHtml(item.location)}</span>` : ""}
-        ${item.salary ? `<span>•</span><span><strong>Lương:</strong> ${escapeHtml(item.salary)}</span>` : ""}
-        ${item.workAuth ? `<span>•</span><span class="badge badge-workauth">${escapeHtml(item.workAuth)}</span>` : ""}
-      `;
-    } else {
-      dom.modalMetaRow.hidden = true;
-      dom.modalMetaRow.innerHTML = "";
-    }
+    setText(
+      dom.modalCategoryBadge,
+      kind === "custom" ? "Tin bạn tự dán" : kind === "resources" ? categoryName(item.category) : isJob ? capital([Ad.levelName(item.level), Ad.roleName(item.roleFocus)].filter(Boolean).join(", ")) : "Tin đã khoanh"
+    );
+    setText(dom.modalTitle, item.title);
+    setText(dom.modalCompany, kind === "resources" ? item.domain || "" : item.company || "");
+    dom.modalMetaRow.innerHTML = isJob
+      ? fact("Nơi làm", Ad.reach(item).text) +
+        fact("Tin ghi", item.location && item.location.length < 160 ? item.location : "") +
+        fact("Lương", Ad.salaryText(item.salary) || "Tin không ghi") +
+        fact("Đăng", capital(Ad.agoText(item.publishedTs))) +
+        fact("Lấy từ", capital(sourceName(item.source)))
+      : "";
+    dom.modalMetaRow.hidden = !isJob;
 
-    dom.modalDescription.innerHTML = item.description
-      ? renderSafeDescription(item.description, [])
-      : '<span class="is-empty">Chưa có mô tả chi tiết.</span>';
+    const body = isJob ? Ad.bodyText(item) : item.description || "";
+    dom.modalDescription.innerHTML = body ? renderSafeDescription(body, []) : isJob ? "Nguồn tin không kèm mô tả. Mở tin gốc để đọc yêu cầu." : "";
+    dom.modalDescription.hidden = !dom.modalDescription.innerHTML;
+    const tech = (item.tags || []).filter((t) => !NOT_TECH_TAGS.has(t)).map(tagName);
+    dom.modalTags.hidden = !isJob || tech.length === 0;
+    setText(dom.modalTags, tech.length ? `Nhắc đến: ${tech.join(", ")}.` : "");
 
-    dom.modalTags.innerHTML = (item.tags || [])
-      .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
-      .join("");
+    const trust = window.AppTrust.getTrustSummary(item, kind);
+    dom.modalTrustBanner.className = `trust is-${trust.tier}`;
+    dom.modalTrustBanner.innerHTML = `<p>${escapeHtml(trust.label)}</p>${kind === "resources" ? "" : "<p>An toàn ứng tuyển: nơi tuyển thật không bắt đóng phí, đặt cọc hay đưa mã OTP.</p>"}`;
+    dom.modalTrustBanner.hidden = false;
 
-    if (dom.modalTrustBanner && window.AppTrust) {
-      const trust = window.AppTrust.getTrustSummary(item, kind);
-      dom.modalTrustBanner.className = `trust-banner is-${trust.tier}`;
-      dom.modalTrustBanner.innerHTML = `
-        <div class="trust-banner-head">
-          <span class="trust-banner-badge">${escapeHtml(trust.badge)}</span>
-          <span>${escapeHtml(trust.label)}</span>
-        </div>
-        <p class="trust-safety-tip">An toàn ứng tuyển: Không bao giờ đóng phí phỏng vấn, chuyển tiền đặt cọc hay cung cấp OTP / mật khẩu ngân hàng.</p>
-      `;
-      dom.modalTrustBanner.hidden = false;
-    }
+    fillTrackForm(entry);
+    const letters = kind !== "resources";
+    dom.modalChecklistPanel.hidden = !letters;
+    dom.modalChecklistPanel.open = false;
+    dom.modalEmailPanel.hidden = !letters;
+    dom.modalEmailPanel.open = Boolean(letterKind);
+    state.letterKind = letterKind || "apply";
+    if (letters) renderLetter(item);
 
-    renderModalStagePills(currentStage);
-    const snap = savedEntry?.snapshot || {};
-    if (dom.modalAppliedDate) dom.modalAppliedDate.value = sanitizeDateInput(snap.appliedAt);
-    if (dom.modalDeadlineDate) dom.modalDeadlineDate.value = sanitizeDateInput(snap.deadline);
-    if (dom.modalInterviewDate) dom.modalInterviewDate.value = sanitizeDateInput(snap.interviewDate);
-    updateModalIcsVisibility();
-
-    dom.modalNoteInput.value = savedEntry?.note || "";
-    if (dom.modalSaveStatus) {
-      dom.modalSaveStatus.textContent = "Ghi chú & mốc ngày được lưu tự động.";
-    }
-
-    const showJobToolkit = kind === "live" || kind === "custom";
-    if (dom.modalChecklistPanel) {
-      dom.modalChecklistPanel.hidden = !showJobToolkit;
-      if (showJobToolkit) {
-        const checkedList = sanitizeChecklist(snap.checklist);
-        renderModalChecklist(checkedList);
-        dom.modalChecklistPanel.open = checkedList.length > 0;
-      }
-    }
-    if (dom.modalEmailPanel) {
-      dom.modalEmailPanel.hidden = !showJobToolkit;
-      dom.modalEmailPanel.open = false;
-      if (showJobToolkit) {
-        renderModalEmailTemplate(item);
-      }
-    }
-    dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-    dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-    if (dom.modalHideBtn) {
-      const isHidden = state.hiddenSet.has(itemId);
-      dom.modalHideBtn.textContent = isHidden ? "Bỏ ẩn tin" : "Ẩn tin";
-      dom.modalHideBtn.hidden = kind === "custom" || saved;
-    }
+    updateModalSavedState(itemId, kind);
+    setText(dom.modalOpenLink, kind === "resources" ? "Mở trang này" : "Đọc tin gốc và ứng tuyển");
     dom.modalOpenLink.href = safeUrl || "#";
     dom.modalOpenLink.hidden = !safeUrl;
     dom.modalCopyBtn.hidden = !safeUrl;
     dom.modalReportLink.href = safeUrl ? buildIssueReportUrl(item, kind) : "#";
     dom.modalReportLink.hidden = !safeUrl || kind === "custom";
 
-    dom.detailModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    dom.modalCloseBtn.focus();
+    openSheet(dom.detailModal, dom.modalCloseBtn);
+    const panel = dom.detailModal.querySelector(".sheet-panel");
+    panel.scrollTop = 0;
+    if (letterKind) dom.modalEmailPanel.scrollIntoView({ block: "start" });
+    if (kind === "live") markItemVisited(itemId);
+  }
+
+  function saveTrackForm(skipRender, extra) {
+    const id = state.activeModalItemId;
+    if (!id) return;
+    const dates = { ...getModalDateValues(), ...(extra || {}) };
+    updateItemMeta(id, state.activeModalStage, dom.modalNoteInput.value, skipRender, dates);
   }
 
   function closeDetailModal() {
     if (dom.detailModal.hidden) return;
     clearTimeout(noteSaveTimer);
-    if (state.activeModalItemId) {
-      const dates = getModalDateValues();
-      const hasInput = Boolean(
-        isItemSaved(state.activeModalItemId) ||
-          state.activeModalStage !== "none" ||
-          dom.modalNoteInput.value.trim() ||
-          dates.appliedAt ||
-          dates.deadline ||
-          dates.interviewDate
-      );
-      if (hasInput) {
-        updateItemMeta(
-          state.activeModalItemId,
-          state.activeModalStage,
-          dom.modalNoteInput.value,
-          false,
-          dates
-        );
-      }
-    }
+    if (state.activeModalItemId && isItemSaved(state.activeModalItemId)) saveTrackForm(false);
     state.activeModalItemId = null;
-    dom.detailModal.hidden = true;
-    if (
-      (!dom.authModal || dom.authModal.hidden) &&
-      (!dom.customJobModal || dom.customJobModal.hidden) &&
-      (!dom.insightsModal || dom.insightsModal.hidden)
-    ) {
-      document.body.style.overflow = "";
-    }
-    if (
-      state.lastFocusedEl &&
-      typeof state.lastFocusedEl.focus === "function" &&
-      document.contains(state.lastFocusedEl)
-    ) {
-      state.lastFocusedEl.focus();
-    }
-    state.lastFocusedEl = null;
+    closeSheet(dom.detailModal);
   }
 
   function exportSaved(format) {
@@ -2937,7 +1913,7 @@
     });
 
     if (savedRecords.length === 0) {
-      showToast("Chưa có mục nào được lưu để xuất");
+      showToast("Sổ còn trống, chưa có gì để chép ra");
       return;
     }
 
@@ -2946,11 +1922,11 @@
     let mime = "";
 
     if (format === "md") {
-      const lines = ["# Danh sách Việc làm & Tài nguyên đã lưu", ""];
+      const lines = ["# Sổ dán việc làm", ""];
       for (const rec of savedRecords) {
         const statusLabel = STATUS_LABELS[rec.entry.status || "none"];
         const titleMd = rec.url ? `**[${rec.title}](${rec.url})**` : `**${rec.title}**`;
-        lines.push(`- ${titleMd} [${rec.kind}] (${rec.group}) — _${statusLabel}_`);
+        lines.push(`- ${titleMd} [${rec.kind}] (${rec.group}), ${statusLabel}`);
         const dates = [];
         if (rec.appliedAt) dates.push(`Nộp CV: ${rec.appliedAt}`);
         if (rec.deadline) dates.push(`Hạn nộp: ${rec.deadline}`);
@@ -2994,7 +1970,7 @@
     }
 
     downloadTextFile(content, filename, mime);
-    showToast(`Đã tải xuống ${filename}`);
+    showToast(`Đã tải ${filename}`);
   }
 
   function downloadTextFile(content, filename, mime) {
@@ -3011,7 +1987,7 @@
 
   function exportSavedJson() {
     if (getSavedCountTotal() === 0) {
-      showToast("Chưa có mục nào được lưu để sao lưu");
+      showToast("Sổ còn trống, chưa có gì để cất");
       return;
     }
     const cleanSavedMap = {};
@@ -3027,7 +2003,7 @@
     };
     const filename = "remote_intern_backup.json";
     downloadTextFile(JSON.stringify(payload, null, 2), filename, "application/json;charset=utf-8");
-    showToast(`Đã tải xuống ${filename}`);
+    showToast(`Đã tải ${filename}`);
   }
 
   async function importSavedJson(file) {
@@ -3041,7 +2017,7 @@
           : parsed;
 
       if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) {
-        showToast("File JSON sao lưu không hợp lệ");
+        showToast("File này không phải bản sao lưu của sổ dán");
         return;
       }
 
@@ -3103,7 +2079,7 @@
       }
 
       if (restoredCount === 0) {
-        showToast("File JSON không có mục mới hợp lệ để khôi phục");
+        showToast("File này không có tin nào mới hơn trong sổ");
         return;
       }
 
@@ -3113,9 +2089,9 @@
       if (window.CloudSync && window.CloudSync.isSignedIn()) {
         window.CloudSync.syncNow(state.savedMap).catch(() => {});
       }
-      showToast(`Đã khôi phục ${restoredCount} mục theo dõi`);
+      showToast(`Đã dán lại ${restoredCount} tin`);
     } catch (_) {
-      showToast("File JSON sao lưu không hợp lệ");
+      showToast("File này không phải bản sao lưu của sổ dán");
     }
   }
 
@@ -3123,253 +2099,112 @@
 
   let toastTimer = null;
   let activeToastUndo = null;
+
   function showToast(message, undoAction) {
-    if (!dom.toast) return;
     activeToastUndo = typeof undoAction === "function" ? undoAction : null;
-    if (dom.toastText) {
-      dom.toastText.textContent = message;
-    } else {
-      dom.toast.textContent = message;
-    }
-    if (dom.toastUndoBtn) {
-      dom.toastUndoBtn.hidden = !activeToastUndo;
-    }
+    setText(dom.toastText, message);
+    dom.toastUndoBtn.hidden = !activeToastUndo;
     dom.toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      dom.toast.hidden = true;
-      activeToastUndo = null;
-      if (dom.toastUndoBtn) dom.toastUndoBtn.hidden = true;
-    }, activeToastUndo ? 4500 : 2400);
+    toastTimer = setTimeout(hideToast, activeToastUndo ? 6000 : 3200);
+  }
+  function hideToast() {
+    dom.toast.hidden = true;
+    activeToastUndo = null;
   }
 
-  function hasAnyModalOpen() {
-    return Boolean(
-      (dom.detailModal && !dom.detailModal.hidden) ||
-        (dom.authModal && !dom.authModal.hidden) ||
-        (dom.customJobModal && !dom.customJobModal.hidden) ||
-        (dom.insightsModal && !dom.insightsModal.hidden) ||
-        (dom.shortcutsModal && !dom.shortcutsModal.hidden)
-    );
+  const SHEETS = () => [dom.shortcutsModal, dom.insightsModal, dom.customJobModal, dom.authModal, dom.detailModal];
+  const sheetReturn = new Map();
+
+  function topSheet() {
+    return SHEETS().find((el) => !el.hidden) || null;
   }
 
-  function syncBodyScrollLock() {
-    const sidebarOpen = Boolean(dom.sidebar && dom.sidebar.classList.contains("is-open"));
-    document.body.style.overflow = hasAnyModalOpen() || sidebarOpen ? "hidden" : "";
-  }
-
-  function openShortcutsModal() {
-    if (!dom.shortcutsModal) return;
-    state.lastShortcutsFocusedEl = document.activeElement;
-    dom.shortcutsModal.hidden = false;
-    syncBodyScrollLock();
-    if (dom.shortcutsCloseBtn) dom.shortcutsCloseBtn.focus();
-  }
-
-  function closeShortcutsModal() {
-    if (!dom.shortcutsModal || dom.shortcutsModal.hidden) return;
-    dom.shortcutsModal.hidden = true;
-    syncBodyScrollLock();
-    if (
-      state.lastShortcutsFocusedEl &&
-      typeof state.lastShortcutsFocusedEl.focus === "function" &&
-      document.contains(state.lastShortcutsFocusedEl)
-    ) {
-      state.lastShortcutsFocusedEl.focus();
+  function openSheet(el, first) {
+    hideToast();
+    if (el.hidden) {
+      const from = document.activeElement;
+      const holder = from?.closest?.("[data-id],[data-kanban-id],[data-reminder-id]");
+      sheetReturn.set(el, { from, id: holder?.dataset.id || holder?.dataset.kanbanId || holder?.dataset.reminderId || "" });
     }
-    state.lastShortcutsFocusedEl = null;
+    el.hidden = false;
+    document.documentElement.classList.add("is-locked");
+    if (first) first.focus({ preventScroll: true });
   }
 
-  async function copyUrl(url) {
+  function closeSheet(el) {
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    if (!topSheet()) document.documentElement.classList.remove("is-locked");
+    const back = sheetReturn.get(el);
+    sheetReturn.delete(el);
+    if (!back) return;
+    if (back.from && back.from.focus && document.contains(back.from) && back.from !== document.body) back.from.focus({ preventScroll: true });
+    else if (back.id) restoreFocus({ id: back.id, action: "detail" });
+  }
+
+  async function copyText(text, doneMessage) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(text);
       } else {
         const tmp = document.createElement("textarea");
-        tmp.value = url;
+        tmp.value = text;
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand("copy");
         document.body.removeChild(tmp);
       }
-      showToast("Đã sao chép URL");
+      showToast(doneMessage);
     } catch (_) {
-      showToast("Không thể sao chép tự động");
+      showToast("Trình duyệt không cho chép tự động");
     }
   }
 
-  function openMobileSidebar() {
-    dom.sidebar.classList.add("is-open");
-    dom.sidebarBackdrop.hidden = false;
-    dom.sidebarToggleBtn.setAttribute("aria-expanded", "true");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeMobileSidebar() {
-    dom.sidebar.classList.remove("is-open");
-    dom.sidebarBackdrop.hidden = true;
-    dom.sidebarToggleBtn.setAttribute("aria-expanded", "false");
-    if (
-      dom.detailModal.hidden &&
-      (!dom.authModal || dom.authModal.hidden) &&
-      (!dom.customJobModal || dom.customJobModal.hidden) &&
-      (!dom.insightsModal || dom.insightsModal.hidden)
-    ) {
-      document.body.style.overflow = "";
-    }
-  }
-
-  /* -------- Auth & Cloud Sync UI -------- */
-
-  function setAuthMsg(el, text, isError) {
-    if (!el) return;
-    if (!text) {
-      el.hidden = true;
-      el.textContent = "";
-      el.classList.remove("is-error");
-      return;
-    }
-    el.hidden = false;
-    el.textContent = text;
-    el.classList.toggle("is-error", Boolean(isError));
-  }
-
-  function updateAuthButtonHeader() {
-    if (!window.CloudSync || !dom.authOpenBtn) return;
-    const user = window.CloudSync.getUser();
-    const signedIn = Boolean(user);
-    dom.authBtnDot.hidden = !signedIn;
-    dom.authOpenBtn.classList.toggle("is-active", signedIn);
-    if (signedIn) {
-      const shortName = user.email ? user.email.split("@")[0] : "Cloud";
-      dom.authBtnLabel.textContent = shortName;
-    } else if (window.CloudSync.isConfigured()) {
-      dom.authBtnLabel.textContent = "Đăng nhập";
-    } else {
-      dom.authBtnLabel.textContent = "Đồng bộ Cloud";
-    }
-  }
-
-  function renderAuthModalState() {
-    if (!window.CloudSync || !dom.authModal) return;
-    const configured = window.CloudSync.isConfigured();
-    const user = window.CloudSync.getUser();
-
-    dom.authPanelSetup.hidden = configured;
-    dom.authPanelLogin.hidden = !configured || Boolean(user);
-    dom.authPanelAccount.hidden = !configured || !user;
-
-    const githubEnabled = window.CloudSync.isGithubAuthEnabled();
-    if (dom.authGithubBtn) dom.authGithubBtn.hidden = !githubEnabled;
-    if (dom.authGithubDivider) dom.authGithubDivider.hidden = !githubEnabled;
-
-    if (dom.authChangeConfigBtn) {
-      dom.authChangeConfigBtn.hidden = !window.CloudSync.hasLocalOverride();
-    }
-    if (user) {
-      dom.authUserEmail.textContent = user.email || user.user_metadata?.user_name || "Đã đăng nhập";
-    }
-    updateAuthButtonHeader();
-  }
-
-  function trapFocusInModal(modalEl, event) {
-    if (!modalEl || modalEl.hidden || event.key !== "Tab") return false;
+  function trapFocus(modalEl, event) {
     const focusables = Array.from(
-      modalEl.querySelectorAll(
-        'a[href]:not([hidden]), button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), textarea:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])'
-      )
+      modalEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary')
     ).filter((el) => el.offsetParent !== null);
-    if (focusables.length === 0) return false;
+    if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (event.shiftKey) {
-      if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
-        event.preventDefault();
-        last.focus();
-      }
-    } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+    const outside = !modalEl.contains(document.activeElement);
+    if (event.shiftKey && (outside || document.activeElement === first)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (outside || document.activeElement === last)) {
       event.preventDefault();
       first.focus();
     }
-    return true;
   }
 
-  function openCustomJobModal() {
-    if (!dom.customJobModal) return;
-    state.lastCustomFocusedEl = document.activeElement;
-    if (dom.customJobForm) dom.customJobForm.reset();
-    if (dom.customJobStage) dom.customJobStage.value = "applied";
-    if (dom.customJobAppliedDate) dom.customJobAppliedDate.value = todayIsoDate();
-    dom.customJobModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (dom.customJobTitle) dom.customJobTitle.focus();
+  /* -------- Tài khoản và đồng bộ -------- */
+
+  function setAuthMsg(el, text, isError) {
+    el.hidden = !text;
+    el.textContent = text || "";
+    el.classList.toggle("is-error", Boolean(text && isError));
   }
 
-  function closeCustomJobModal() {
-    if (!dom.customJobModal || dom.customJobModal.hidden) return;
-    dom.customJobModal.hidden = true;
-    if (
-      dom.detailModal.hidden &&
-      (!dom.authModal || dom.authModal.hidden) &&
-      (!dom.insightsModal || dom.insightsModal.hidden)
-    ) {
-      document.body.style.overflow = "";
-    }
-    if (
-      state.lastCustomFocusedEl &&
-      typeof state.lastCustomFocusedEl.focus === "function" &&
-      document.contains(state.lastCustomFocusedEl)
-    ) {
-      state.lastCustomFocusedEl.focus();
-    }
-    state.lastCustomFocusedEl = null;
+  function updateAuthButtonHeader() {
+    const user = window.CloudSync ? window.CloudSync.getUser() : null;
+    dom.authBtnDot.hidden = !user;
+    setText(dom.authBtnLabel, user ? (user.email ? user.email.split("@")[0] : "Tài khoản") : "Đăng nhập");
   }
 
-  function renderInsightsModal() {
-    if (!dom.insightsBody) return;
-    if (window.AppInsightsView && typeof window.AppInsightsView.renderInsightsHtml === "function") {
-      const rendered = window.AppInsightsView.renderInsightsHtml(state.liveData, {
-        escapeHtml,
-        sanitizeHttpUrl,
-        formatRelativeTime,
-        formatUpdatedTime,
-      });
-      if (dom.insightsSubtitle && rendered.subtitle) {
-        dom.insightsSubtitle.textContent = rendered.subtitle;
-      }
-      dom.insightsBody.innerHTML = rendered.html;
-      return;
-    }
-    dom.insightsBody.innerHTML = `<div class="resources-loading-state">Chưa có dữ liệu Live Jobs để phân tích.</div>`;
-  }
-
-  function openInsightsModal() {
-    if (!dom.insightsModal) return;
-    state.lastInsightsFocusedEl = document.activeElement;
-    renderInsightsModal();
-    dom.insightsModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (dom.insightsCloseBtn) dom.insightsCloseBtn.focus();
-  }
-
-  function closeInsightsModal() {
-    if (!dom.insightsModal || dom.insightsModal.hidden) return;
-    dom.insightsModal.hidden = true;
-    if (
-      dom.detailModal.hidden &&
-      (!dom.authModal || dom.authModal.hidden) &&
-      (!dom.customJobModal || dom.customJobModal.hidden)
-    ) {
-      document.body.style.overflow = "";
-    }
-    if (
-      state.lastInsightsFocusedEl &&
-      typeof state.lastInsightsFocusedEl.focus === "function" &&
-      document.contains(state.lastInsightsFocusedEl)
-    ) {
-      state.lastInsightsFocusedEl.focus();
-    }
-    state.lastInsightsFocusedEl = null;
+  function renderAuthModalState() {
+    if (!window.CloudSync) return;
+    const configured = window.CloudSync.isConfigured();
+    const user = window.CloudSync.getUser();
+    dom.authPanelSetup.hidden = configured;
+    dom.authPanelLogin.hidden = !configured || Boolean(user);
+    dom.authPanelAccount.hidden = !configured || !user;
+    const githubEnabled = window.CloudSync.isGithubAuthEnabled();
+    dom.authGithubBtn.hidden = !githubEnabled;
+    dom.authGithubDivider.hidden = !githubEnabled;
+    dom.authChangeConfigBtn.hidden = !window.CloudSync.hasLocalOverride();
+    if (user) setText(dom.authUserEmail, user.email || user.user_metadata?.user_name || "Đã đăng nhập");
+    updateAuthButtonHeader();
   }
 
   async function refreshAlertPrefsForm() {
@@ -3378,15 +2213,11 @@
       const prefs = await window.CloudSync.loadAlertSubscription();
       dom.alertEnabledCheckbox.checked = Boolean(prefs.enabled);
       dom.alertKeywordsInput.value = prefs.keywords || "";
-      dom.alertPrefsForm.querySelectorAll('input[name="alert-level"]').forEach((cb) => {
-        cb.checked = prefs.levels.includes(cb.value);
-      });
-      dom.alertPrefsForm.querySelectorAll('input[name="alert-role"]').forEach((cb) => {
-        cb.checked = prefs.roles.includes(cb.value);
-      });
-      dom.alertPrefsForm.querySelectorAll('input[name="alert-region"]').forEach((cb) => {
-        cb.checked = (prefs.regions || ["Vietnam", "APAC", "Worldwide"]).includes(cb.value);
-      });
+      const tick = (name, list) =>
+        dom.alertPrefsForm.querySelectorAll(`input[name="${name}"]`).forEach((cb) => (cb.checked = list.includes(cb.value)));
+      tick("alert-level", prefs.levels);
+      tick("alert-role", prefs.roles);
+      tick("alert-region", prefs.regions || ["Vietnam", "APAC", "Worldwide"]);
       setAuthMsg(dom.alertSaveMsg, "", false);
     } catch (err) {
       setAuthMsg(dom.alertSaveMsg, err?.message || "Không tải được cài đặt email.", true);
@@ -3394,980 +2225,615 @@
   }
 
   function openAuthModal() {
-    if (!dom.authModal) return;
-    state.lastAuthFocusedEl = document.activeElement;
     setAuthMsg(dom.authSetupMsg, "", false);
     setAuthMsg(dom.authLoginMsg, "", false);
     setAuthMsg(dom.alertSaveMsg, "", false);
     renderAuthModalState();
-    dom.authModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    dom.authModalCloseBtn.focus();
+    openSheet(dom.authModal, dom.authModalCloseBtn);
     if (window.CloudSync) {
       window.CloudSync.trackEvent("auth_open", { signedIn: window.CloudSync.isSignedIn() });
-      if (window.CloudSync.isSignedIn()) {
-        refreshAlertPrefsForm();
-      }
+      refreshAlertPrefsForm();
     }
   }
 
-  function closeAuthModal() {
-    if (!dom.authModal || dom.authModal.hidden) return;
-    dom.authModal.hidden = true;
-    if (dom.detailModal.hidden && (!dom.customJobModal || dom.customJobModal.hidden) && (!dom.insightsModal || dom.insightsModal.hidden)) {
-      document.body.style.overflow = "";
+  function openCustomJobModal() {
+    dom.customJobForm.reset();
+    dom.customJobStage.value = "applied";
+    dom.customJobAppliedDate.value = todayIsoDate();
+    openSheet(dom.customJobModal, dom.customJobTitle);
+  }
+
+  function openInsightsModal() {
+    const rendered = window.AppInsightsView.renderInsightsHtml(state.liveData, { escapeHtml, sanitizeHttpUrl, formatUpdatedTime, tagName });
+    setText(dom.insightsSubtitle, rendered.subtitle || "");
+    dom.insightsBody.innerHTML = rendered.html;
+    openSheet(dom.insightsModal, dom.insightsCloseBtn);
+  }
+
+  /* -------- Đổi bộ lọc -------- */
+
+  function clearFilters() {
+    Object.assign(state, {
+      query: "", tags: [], flat: false, limit: PAGE_SIZE,
+      liveLevel: "any", livePlace: "any", liveSource: null, liveRole: null, hideUsAuth: false,
+      onlyWithSalary: false, onlyNewSinceVisit: false, maxAgeDays: 0,
+      resPreset: "all", resCategory: null, resSubcategory: null, onlyWithDesc: false, hideDeadLinks: true,
+      sort: state.tab === "live" ? "newest" : "relevance",
+    });
+    dom.searchInput.value = "";
+  }
+
+  function scrollToResults() {
+    const top = dom.resultsSection.getBoundingClientRect().top + window.scrollY - 12;
+    if (window.scrollY > top || dom.resultsSection.getBoundingClientRect().top > window.innerHeight * 0.75) {
+      window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
-    if (
-      state.lastAuthFocusedEl &&
-      typeof state.lastAuthFocusedEl.focus === "function" &&
-      document.contains(state.lastAuthFocusedEl)
-    ) {
-      state.lastAuthFocusedEl.focus();
-    }
-    state.lastAuthFocusedEl = null;
   }
 
   function resetCurrentTabFilters() {
     exitKanbanIfNeeded();
-    state.query = "";
-    state.tags = [];
-    state.savedStatusFilter = "all";
-    state.limit = PAGE_SIZE;
-    dom.searchInput.value = "";
-    if (state.tab === "live") {
-      state.livePreset = "all";
-      state.liveSource = null;
-      state.liveRole = null;
-      state.vnFriendly = false;
-      state.hideUsAuth = false;
-      state.onlyWithSalary = false;
-      state.onlyNewSinceVisit = false;
-      state.maxAgeDays = 0;
-      state.sort = "newest";
-    } else {
-      state.resPreset = "all";
-      state.resCategory = null;
-      state.resSubcategory = null;
-      state.onlyWithDesc = false;
-      state.sort = "relevance";
-    }
+    clearFilters();
     renderAll();
   }
 
-  function switchTab(nextTab) {
-    if (state.tab === nextTab) return;
+  function goToTab(nextTab) {
+    const changed = state.tab !== nextTab;
+    if (!changed && state.view !== "kanban") {
+      resetCurrentTabFilters();
+      return;
+    }
     exitKanbanIfNeeded();
     state.tab = nextTab;
-    state.tags = [];
-    state.savedStatusFilter = "all";
-    state.limit = PAGE_SIZE;
-    if (nextTab === "live" && state.sort === "relevance" && !state.query.trim()) {
-      state.sort = "newest";
-    } else if (nextTab === "resources" && state.sort === "newest") {
-      state.sort = "relevance";
-    }
-    if (nextTab === "resources" && !state.resourcesData) {
-      ensureResourcesLoaded();
-    }
-    if (window.CloudSync) {
-      window.CloudSync.trackEvent("tab_switch", { tab: nextTab });
-    }
+    clearFilters();
+    if (nextTab === "resources" && !state.resourcesData) ensureResourcesLoaded();
+    if (changed && window.CloudSync) window.CloudSync.trackEvent("tab_switch", { tab: nextTab });
     renderAll();
   }
 
+  function openRubric(rubricId) {
+    exitKanbanIfNeeded();
+    state.tab = "live";
+    clearFilters();
+    const rubric = Ad.RUBRICS.find((r) => r.id === rubricId);
+    if (rubric) {
+      state.liveLevel = rubric.level;
+      state.livePlace = rubric.place;
+    } else {
+      state.flat = true;
+    }
+    renderAll();
+    scrollToResults();
+  }
+
+  function openResourceGroup(groupId) {
+    exitKanbanIfNeeded();
+    state.tab = "resources";
+    clearFilters();
+    if (groupId === "all") state.flat = true;
+    else state.resPreset = groupId;
+    if (!state.resourcesData) ensureResourcesLoaded();
+    renderAll();
+    scrollToResults();
+  }
+
+  function toggleBook() {
+    if (state.view === "kanban") {
+      exitKanbanIfNeeded();
+    } else {
+      state.query = "";
+      state.tags = [];
+      dom.searchInput.value = "";
+      applyView("kanban", false);
+      if (!state.resourcesData) ensureResourcesLoaded();
+      if (window.CloudSync) window.CloudSync.trackEvent("kanban_open", { savedCount: getSavedCountTotal() });
+    }
+    renderAll();
+    window.scrollTo({ top: 0 });
+  }
+
+  function toggleTag(tag) {
+    state.tags = state.tags.includes(tag) ? state.tags.filter((t) => t !== tag) : [...state.tags, tag];
+    state.limit = PAGE_SIZE;
+    renderAll();
+  }
+
+  /* -------- Gắn sự kiện -------- */
+
   function bindEvents() {
-    // CSP chặn onerror viết inline: logo tải lỗi thì ẩn đi để lộ chữ cái đầu bên dưới.
-    // Sự kiện error không nổi bọt nên phải nghe ở pha capture.
-    document.addEventListener(
-      "error",
-      (event) => {
-        const img = event.target;
-        if (img instanceof HTMLImageElement && img.classList.contains("avatar-img")) img.hidden = true;
-      },
-      true
-    );
+    const on = (el, type, fn) => el.addEventListener(type, fn);
+    const change = (el, fn) =>
+      on(el, "change", () => {
+        fn();
+        state.flat = false;
+        state.limit = PAGE_SIZE;
+        renderAll();
+      });
 
     let searchDebounce = null;
     let searchTrackTimer = null;
-    dom.searchInput.addEventListener("input", () => {
+    on(dom.searchInput, "input", () => {
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(() => {
         state.query = dom.searchInput.value;
         state.limit = PAGE_SIZE;
-        if (state.query.trim() && state.tab === "live" && state.sort === "newest") {
-          state.sort = "relevance";
-        }
+        if (state.query.trim() && state.tab === "live" && state.sort === "newest") state.sort = "relevance";
+        else if (!state.query.trim() && state.tab === "live" && state.sort === "relevance") state.sort = "newest";
         renderAll();
       }, 90);
-
       clearTimeout(searchTrackTimer);
       searchTrackTimer = setTimeout(() => {
-        const trimmed = dom.searchInput.value.trim();
-        if (trimmed.length >= 2 && window.CloudSync) {
-          window.CloudSync.trackEvent("search", { tab: state.tab, qLen: trimmed.length });
-        }
+        const len = dom.searchInput.value.trim().length;
+        if (len >= 2 && window.CloudSync) window.CloudSync.trackEvent("search", { tab: state.tab, qLen: len });
       }, 1200);
     });
-
-    dom.searchClearBtn.addEventListener("click", () => {
+    const clearSearch = () => {
       state.query = "";
       state.limit = PAGE_SIZE;
+      if (state.tab === "live" && state.sort === "relevance") state.sort = "newest";
       dom.searchInput.value = "";
+      renderAll();
+    };
+    on(dom.searchClearBtn, "click", () => {
+      clearSearch();
       dom.searchInput.focus();
-      renderAll();
     });
 
-    dom.brandReset.addEventListener("click", (e) => {
+    on(dom.brandReset, "click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      resetCurrentTabFilters();
-    });
-
-    dom.themeToggleBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") || "dark-dimmed";
-      applyTheme(current === "dark-dimmed" ? "light" : "dark-dimmed", true);
-    });
-
-    dom.tabLiveBtn.addEventListener("click", () => switchTab("live"));
-    dom.tabResourcesBtn.addEventListener("click", () => switchTab("resources"));
-
-    if (dom.insightsOpenBtn) {
-      dom.insightsOpenBtn.addEventListener("click", openInsightsModal);
-    }
-    if (dom.insightsCloseBtn) {
-      dom.insightsCloseBtn.addEventListener("click", closeInsightsModal);
-    }
-    if (dom.insightsBackdrop) {
-      dom.insightsBackdrop.addEventListener("click", closeInsightsModal);
-    }
-    if (dom.insightsBody) {
-      dom.insightsBody.addEventListener("click", (e) => {
-        const tagBtn = e.target.closest("[data-insight-tag]");
-        if (tagBtn) {
-          const tag = tagBtn.dataset.insightTag;
-          closeInsightsModal();
-          exitKanbanIfNeeded();
-          state.tab = "live";
-          state.livePreset = "all";
-          state.liveSource = null;
-          state.liveRole = null;
-          state.tags = tag ? [tag] : [];
-          state.limit = PAGE_SIZE;
-          renderAll();
-          return;
-        }
-        const roleBtn = e.target.closest("[data-insight-role]");
-        if (roleBtn) {
-          const role = roleBtn.dataset.insightRole;
-          closeInsightsModal();
-          exitKanbanIfNeeded();
-          state.tab = "live";
-          state.livePreset = "all";
-          state.liveSource = null;
-          state.liveRole = role || null;
-          state.tags = [];
-          state.limit = PAGE_SIZE;
-          renderAll();
-          return;
-        }
-        const regionBtn = e.target.closest("[data-insight-region]");
-        if (regionBtn) {
-          const region = regionBtn.dataset.insightRegion;
-          closeInsightsModal();
-          exitKanbanIfNeeded();
-          state.tab = "live";
-          state.liveSource = null;
-          state.liveRole = null;
-          state.tags = [];
-          if (region === "Vietnam") {
-            state.livePreset = "vietnam";
-          } else if (region === "APAC" || region === "Worldwide") {
-            state.livePreset = "all";
-            state.tags = [region];
-          } else {
-            state.livePreset = "all";
-            state.query = region || "";
-            if (dom.searchInput) dom.searchInput.value = state.query;
-          }
-          state.limit = PAGE_SIZE;
-          renderAll();
-        }
-      });
-    }
-
-    dom.headerSavedBtn.addEventListener("click", () => {
-      if (state.view === "kanban") {
-        exitKanbanIfNeeded();
-        if (state.tab === "live") state.livePreset = "all";
-        else state.resPreset = "all";
-      } else {
-        if (state.tab === "live") {
-          state.livePreset = "saved";
-          state.liveSource = null;
-          state.liveRole = null;
-        } else {
-          state.resPreset = "saved";
-          state.resCategory = null;
-          state.resSubcategory = null;
-        }
-        state.savedStatusFilter = "all";
-        applyView("kanban", false);
-        if (!state.resourcesData) ensureResourcesLoaded();
-        if (window.CloudSync) {
-          window.CloudSync.trackEvent("kanban_open", { savedCount: getSavedCountTotal() });
-        }
-      }
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.sidebarToggleBtn.addEventListener("click", openMobileSidebar);
-    dom.sidebarCloseBtn.addEventListener("click", closeMobileSidebar);
-    dom.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
-
-    dom.presetsList.addEventListener("click", (e) => {
-      const liveBtn = e.target.closest("[data-live-preset]");
-      if (liveBtn) {
-        const nextPreset = liveBtn.dataset.livePreset;
-        if (nextPreset !== "saved") exitKanbanIfNeeded();
-        state.livePreset = nextPreset;
-        state.liveSource = null;
-        state.liveRole = null;
-        state.limit = PAGE_SIZE;
-        closeMobileSidebar();
-        renderAll();
-        return;
-      }
-      const resBtn = e.target.closest("[data-res-preset]");
-      if (resBtn) {
-        const nextPreset = resBtn.dataset.resPreset;
-        if (nextPreset !== "saved") exitKanbanIfNeeded();
-        state.resPreset = nextPreset;
-        state.resCategory = null;
-        state.resSubcategory = null;
-        state.limit = PAGE_SIZE;
-        closeMobileSidebar();
-        renderAll();
-      }
-    });
-
-    dom.primaryFilterList.addEventListener("click", (e) => {
-      const srcBtn = e.target.closest("[data-live-source]");
-      if (srcBtn) {
-        exitKanbanIfNeeded();
-        const src = srcBtn.dataset.liveSource;
-        state.liveSource = state.liveSource === src ? null : src;
-        state.livePreset = "all";
-        state.limit = PAGE_SIZE;
-        closeMobileSidebar();
-        renderAll();
-        return;
-      }
-      const catBtn = e.target.closest("[data-res-category]");
-      if (catBtn) {
-        exitKanbanIfNeeded();
-        state.resCategory = catBtn.dataset.resCategory;
-        state.resSubcategory = catBtn.dataset.resSubcategory || null;
-        state.resPreset = "all";
-        state.limit = PAGE_SIZE;
-        closeMobileSidebar();
-        renderAll();
-      }
-    });
-
-    dom.secondaryFilterList.addEventListener("click", (e) => {
-      const roleBtn = e.target.closest("[data-live-role]");
-      if (!roleBtn) return;
       exitKanbanIfNeeded();
-      const role = roleBtn.dataset.liveRole;
-      state.liveRole = state.liveRole === role ? null : role;
-      state.livePreset = "all";
-      state.limit = PAGE_SIZE;
-      closeMobileSidebar();
+      state.tab = "live";
+      clearFilters();
       renderAll();
+      window.scrollTo({ top: 0 });
+    });
+    on(dom.themeToggleBtn, "click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark-dimmed" : "light", true);
+    });
+    on(dom.tabLiveBtn, "click", () => goToTab("live"));
+    on(dom.tabResourcesBtn, "click", () => goToTab("resources"));
+    on(dom.headerSavedBtn, "click", toggleBook);
+    on(dom.insightsOpenBtn, "click", openInsightsModal);
+    on(dom.shortcutsOpenBtn, "click", () => openSheet(dom.shortcutsModal, dom.shortcutsCloseBtn));
+    on(dom.authOpenBtn, "click", openAuthModal);
+    on(dom.addCustomJobBtn, "click", openCustomJobModal);
+
+    [
+      [dom.shortcutsModal, dom.shortcutsCloseBtn, dom.shortcutsBackdrop],
+      [dom.insightsModal, dom.insightsCloseBtn, dom.insightsBackdrop],
+      [dom.customJobModal, dom.customJobCloseBtn, dom.customJobBackdrop],
+      [dom.customJobModal, dom.customJobCancelBtn, null],
+      [dom.authModal, dom.authModalCloseBtn, dom.authModalBackdrop],
+    ].forEach(([el, btn, back]) => {
+      on(btn, "click", () => closeSheet(el));
+      if (back) on(back, "click", () => closeSheet(el));
+    });
+    on(dom.modalCloseBtn, "click", closeDetailModal);
+    on(dom.modalBackdrop, "click", closeDetailModal);
+
+    on(dom.insightsBody, "click", (e) => {
+      const btn = e.target.closest("[data-insight-tag],[data-insight-role],[data-insight-place]");
+      if (!btn) return;
+      closeSheet(dom.insightsModal);
+      exitKanbanIfNeeded();
+      state.tab = "live";
+      clearFilters();
+      if (btn.dataset.insightTag) state.tags = [btn.dataset.insightTag];
+      else if (btn.dataset.insightRole) state.liveRole = btn.dataset.insightRole;
+      else state.livePlace = btn.dataset.insightPlace;
+      renderAll();
+      scrollToResults();
     });
 
-    if (dom.filterVnFriendly) {
-      dom.filterVnFriendly.addEventListener("change", () => {
-        state.vnFriendly = dom.filterVnFriendly.checked;
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    }
-
-    if (dom.filterHideUsAuth) {
-      dom.filterHideUsAuth.addEventListener("change", () => {
-        state.hideUsAuth = dom.filterHideUsAuth.checked;
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    }
-
-    if (dom.filterHasSalary) {
-      dom.filterHasSalary.addEventListener("change", () => {
-        state.onlyWithSalary = dom.filterHasSalary.checked;
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    }
-
-    if (dom.filterOnlyNew) {
-      dom.filterOnlyNew.addEventListener("change", () => {
-        state.onlyNewSinceVisit = dom.filterOnlyNew.checked;
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    }
-
-    if (dom.saveSearchBtn) {
-      dom.saveSearchBtn.addEventListener("click", () => {
-        if (!window.AppSavedSearches) return;
-        const presetMap = Object.fromEntries(LIVE_PRESETS.map((p) => [p.id, p.label]));
-        const res = window.AppSavedSearches.saveSearchFromState(state, "", presetMap);
-        state.savedSearches = res.list || [];
-        if (res.ok) {
-          showToast(`Đã lưu bộ lọc: ${res.entry.label}`);
-        } else if (res.reason === "duplicate") {
-          showToast(`Bộ lọc này đã có sẵn (${res.entry.label})`);
-        }
-        renderSavedSearchesBar(state.tab === "live" && state.view !== "kanban");
-      });
-    }
-
-    if (dom.savedSearchesList) {
-      dom.savedSearchesList.addEventListener("click", (e) => {
-        const rmBtn = e.target.closest("[data-saved-search-remove]");
-        if (rmBtn && window.AppSavedSearches) {
-          state.savedSearches = window.AppSavedSearches.deleteSavedSearch(rmBtn.dataset.savedSearchRemove);
-          showToast("Đã xóa bộ lọc đã lưu");
-          renderSavedSearchesBar(state.tab === "live" && state.view !== "kanban");
-          return;
-        }
-        const applyBtn = e.target.closest("[data-saved-search-apply]");
-        if (applyBtn) {
-          const entry = (state.savedSearches || []).find((x) => x.id === applyBtn.dataset.savedSearchApply);
-          if (!entry) return;
-          exitKanbanIfNeeded();
-          state.tab = "live";
-          const f = entry.filters || {};
-          state.query = f.query || "";
-          if (dom.searchInput) dom.searchInput.value = state.query;
-          state.livePreset = f.livePreset || "all";
-          state.liveSource = f.liveSource || null;
-          state.liveRole = f.liveRole || null;
-          state.vnFriendly = Boolean(f.vnFriendly);
-          state.hideUsAuth = Boolean(f.hideUsAuth);
-          state.onlyWithSalary = Boolean(f.onlyWithSalary);
-          state.onlyNewSinceVisit = Boolean(f.onlyNewSinceVisit);
-          state.maxAgeDays = Number(f.maxAgeDays) || 0;
-          state.tags = Array.isArray(f.tags) ? [...f.tags] : [];
-          state.limit = PAGE_SIZE;
-          renderAll();
-          showToast(`Đang áp dụng: ${entry.label}`);
-        }
-      });
-    }
-
-    if (dom.filterAgeSelect) {
-      dom.filterAgeSelect.addEventListener("change", () => {
-        state.maxAgeDays = Number(dom.filterAgeSelect.value || "0") || 0;
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    }
-
-    dom.hideDeadLinks.addEventListener("change", () => {
-      state.hideDeadLinks = dom.hideDeadLinks.checked;
-      state.limit = PAGE_SIZE;
-      renderAll();
+    // Câu tìm việc
+    change(dom.askLevel, () => (state.liveLevel = dom.askLevel.value));
+    change(dom.askRole, () => (state.liveRole = dom.askRole.value || null));
+    change(dom.askPlace, () => (state.livePlace = dom.askPlace.value));
+    change(dom.filterAgeSelect, () => (state.maxAgeDays = Number(dom.filterAgeSelect.value) || 0));
+    change(dom.askSource, () => (state.liveSource = dom.askSource.value || null));
+    change(dom.filterHideUsAuth, () => (state.hideUsAuth = dom.filterHideUsAuth.checked));
+    change(dom.filterHasSalary, () => (state.onlyWithSalary = dom.filterHasSalary.checked));
+    change(dom.filterOnlyNew, () => (state.onlyNewSinceVisit = dom.filterOnlyNew.checked));
+    change(dom.hideDeadLinks, () => (state.hideDeadLinks = dom.hideDeadLinks.checked));
+    change(dom.onlyWithDesc, () => (state.onlyWithDesc = dom.onlyWithDesc.checked));
+    change(dom.askCategory, () => {
+      const raw = dom.askCategory.value;
+      state.resPreset = raw.startsWith("g:") ? raw.slice(2) : "all";
+      const [cat, sub] = raw.startsWith("c:") || raw.startsWith("s:") ? raw.slice(2).split("\n") : [];
+      state.resCategory = cat || null;
+      state.resSubcategory = sub || null;
     });
-
-    dom.onlyWithDesc.addEventListener("change", () => {
-      state.onlyWithDesc = dom.onlyWithDesc.checked;
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.sortSelect.addEventListener("change", () => {
+    on(dom.sortSelect, "change", () => {
       state.sort = dom.sortSelect.value;
       renderAll();
     });
 
-    dom.viewGridBtn.addEventListener("click", () => {
-      applyView("grid", true);
+    on(dom.presetsList, "click", (e) => {
+      const btn = e.target.closest("[data-live-preset],[data-res-preset]");
+      if (!btn) return;
+      if (btn.dataset.livePreset) openRubric(btn.dataset.livePreset);
+      else openResourceGroup(btn.dataset.resPreset);
+    });
+    on(dom.secondaryTagsContainer, "click", (e) => {
+      const btn = e.target.closest("[data-tag]");
+      if (!btn) return;
+      const tag = btn.dataset.tag;
+      toggleTag(tag);
+      dom.secondaryTagsContainer.querySelector(`[data-tag="${CSS.escape(tag)}"]`)?.focus({ preventScroll: true });
+    });
+    on(dom.clearTagsBtn, "click", () => {
+      state.tags = [];
+      state.limit = PAGE_SIZE;
       renderAll();
     });
-
-    dom.viewListBtn.addEventListener("click", () => {
-      applyView("list", true);
-      renderAll();
+    on(dom.toggleMoreTagsBtn, "click", () => {
+      state.showAllTags = !state.showAllTags;
+      renderTagsBar();
     });
 
-    if (dom.shareFilterBtn) {
-      dom.shareFilterBtn.addEventListener("click", async () => {
-        syncStateToUrl();
-        await copyUrl(window.location.href);
-        showToast("Đã sao chép link kèm bộ lọc hiện tại");
-      });
-    }
-
-    if (dom.toastUndoBtn) {
-      dom.toastUndoBtn.addEventListener("click", () => {
-        const fn = activeToastUndo;
-        activeToastUndo = null;
-        clearTimeout(toastTimer);
-        if (dom.toast) dom.toast.hidden = true;
-        if (dom.toastUndoBtn) dom.toastUndoBtn.hidden = true;
-        if (typeof fn === "function") fn();
-      });
-    }
-
-    if (dom.shortcutsOpenBtn) {
-      dom.shortcutsOpenBtn.addEventListener("click", openShortcutsModal);
-    }
-    if (dom.shortcutsCloseBtn) {
-      dom.shortcutsCloseBtn.addEventListener("click", closeShortcutsModal);
-    }
-    if (dom.shortcutsBackdrop) {
-      dom.shortcutsBackdrop.addEventListener("click", closeShortcutsModal);
-    }
-
-    dom.viewKanbanBtn.addEventListener("click", () => {
-      if (state.tab === "live") {
-        state.livePreset = "saved";
-        state.liveSource = null;
-        state.liveRole = null;
-      } else {
-        state.resPreset = "saved";
-        state.resCategory = null;
-        state.resSubcategory = null;
+    on(dom.saveSearchBtn, "click", () => {
+      const res = window.AppSavedSearches.saveSearchFromState(state, "", Ad);
+      state.savedSearches = res.list || [];
+      if (res.ok) showToast(`Đã nhớ: ${res.entry.label}`);
+      else if (res.reason === "duplicate") showToast(`Cách tìm này đã nhớ rồi: ${res.entry.label}`);
+      renderSavedSearchesBar(true);
+    });
+    on(dom.savedSearchesList, "click", (e) => {
+      const rmBtn = e.target.closest("[data-saved-search-remove]");
+      if (rmBtn) {
+        state.savedSearches = window.AppSavedSearches.deleteSavedSearch(rmBtn.dataset.savedSearchRemove);
+        renderSavedSearchesBar(true);
+        return;
       }
-      state.savedStatusFilter = "all";
-      applyView("kanban", false);
-      if (!state.resourcesData) ensureResourcesLoaded();
-      if (window.CloudSync) {
-        window.CloudSync.trackEvent("kanban_open", { savedCount: getSavedCountTotal() });
-      }
+      const applyBtn = e.target.closest("[data-saved-search-apply]");
+      const entry = applyBtn && (state.savedSearches || []).find((x) => x.id === applyBtn.dataset.savedSearchApply);
+      if (!entry) return;
+      const f = entry.filters || {};
+      exitKanbanIfNeeded();
+      state.tab = "live";
+      clearFilters();
+      Object.assign(state, {
+        liveLevel: f.liveLevel || "any", livePlace: f.livePlace || "any", liveSource: f.liveSource || null, liveRole: f.liveRole || null,
+        ...readOldPreset(f.livePreset, f.vnFriendly),
+        query: f.query || "", hideUsAuth: Boolean(f.hideUsAuth), onlyWithSalary: Boolean(f.onlyWithSalary),
+        onlyNewSinceVisit: Boolean(f.onlyNewSinceVisit), maxAgeDays: Number(f.maxAgeDays) || 0, tags: Array.isArray(f.tags) ? [...f.tags] : [],
+      });
+      dom.searchInput.value = state.query;
       renderAll();
+      scrollToResults();
+    });
+    on(dom.shareFilterBtn, "click", () => {
+      syncStateToUrl();
+      copyText(window.location.href, "Đã chép link, mở ra sẽ thấy đúng trang này");
     });
 
-    dom.activeFilters.addEventListener("click", (e) => {
-      if (e.target.id === "clear-all-filters-btn") {
+    on(dom.activeFilters, "click", (e) => {
+      if (e.target.closest("#clear-all-filters-btn")) {
         resetCurrentTabFilters();
         return;
       }
       const btn = e.target.closest("[data-clear-type]");
       if (!btn) return;
       const type = btn.dataset.clearType;
-      const val = btn.dataset.clearValue;
-      if (type === "query") {
-        state.query = "";
-        dom.searchInput.value = "";
-      } else if (type === "liveSource") state.liveSource = null;
-      else if (type === "liveRole") state.liveRole = null;
-      else if (type === "livePreset") {
-        state.livePreset = "all";
-        exitKanbanIfNeeded();
-      } else if (type === "resCategory") {
-        state.resCategory = null;
-        state.resSubcategory = null;
-      } else if (type === "resPreset") {
-        state.resPreset = "all";
-        exitKanbanIfNeeded();
-      } else if (type === "tag") state.tags = state.tags.filter((t) => t !== val);
-      else if (type === "desc") state.onlyWithDesc = false;
-      else if (type === "vnFriendly") state.vnFriendly = false;
-      else if (type === "hideUsAuth") state.hideUsAuth = false;
-      else if (type === "onlyWithSalary") state.onlyWithSalary = false;
-      else if (type === "onlyNewSinceVisit") state.onlyNewSinceVisit = false;
-      else if (type === "maxAgeDays") state.maxAgeDays = 0;
-      else if (type === "unhideAll") {
+      if (type === "unhideAll") {
         clearHiddenItems();
         return;
       }
-
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.tagBarToggle.addEventListener("click", () => {
-      const expanded = dom.tagBarToggle.getAttribute("aria-expanded") === "true";
-      dom.tagBarToggle.setAttribute("aria-expanded", String(!expanded));
-      dom.tagBarBody.hidden = expanded;
-    });
-
-    dom.clearTagsBtn.addEventListener("click", () => {
-      state.tags = [];
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.toggleMoreTagsBtn.addEventListener("click", () => {
-      state.showAllTags = !state.showAllTags;
-      renderTagsBar();
-    });
-
-    if (dom.reminderBannerList) {
-      dom.reminderBannerList.addEventListener("click", (e) => {
-        const chip = e.target.closest("[data-reminder-id]");
-        if (!chip) return;
-        openDetailModal(chip.dataset.reminderId);
-      });
-    }
-    if (dom.reminderDismissBtn) {
-      dom.reminderDismissBtn.addEventListener("click", () => {
-        state.reminderDismissed = true;
-        if (dom.reminderBanner) dom.reminderBanner.hidden = true;
-      });
-    }
-    if (dom.modalExportIcsBtn) {
-      dom.modalExportIcsBtn.addEventListener("click", () => {
-        if (!state.activeModalItemId) return;
-        exportItemCalendarIcs(state.activeModalItemId);
-      });
-    }
-
-    dom.statInternBtn.addEventListener("click", () => {
-      exitKanbanIfNeeded();
-      state.tab = "live";
-      state.livePreset = "intern";
-      state.liveSource = null;
-      state.liveRole = null;
-      state.tags = [];
-      state.sort = "newest";
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.statFullstackBtn.addEventListener("click", () => {
-      exitKanbanIfNeeded();
-      state.tab = "live";
-      state.livePreset = "fullstack";
-      state.liveSource = null;
-      state.liveRole = null;
-      state.tags = [];
-      state.sort = "newest";
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    dom.statStudentBtn.addEventListener("click", () => {
-      exitKanbanIfNeeded();
-      state.tab = "resources";
-      state.resPreset = "student_fullstack";
-      state.resCategory = null;
-      state.resSubcategory = null;
-      state.tags = [];
-      state.sort = "relevance";
-      state.limit = PAGE_SIZE;
-      if (!state.resourcesData) ensureResourcesLoaded();
-      renderAll();
-    });
-
-    dom.statAliveBtn.addEventListener("click", () => {
-      exitKanbanIfNeeded();
-      state.tab = "resources";
-      state.resPreset = "all";
-      state.resCategory = null;
-      state.resSubcategory = null;
-      state.hideDeadLinks = true;
-      state.tags = [];
-      state.sort = "relevance";
-      state.limit = PAGE_SIZE;
-      if (!state.resourcesData) ensureResourcesLoaded();
-      renderAll();
-    });
-
-    [dom.primaryTagsContainer, dom.secondaryTagsContainer].forEach((container) => {
-      container.addEventListener("click", (e) => {
-        const chip = e.target.closest("[data-tag]");
-        if (!chip) return;
-        const tag = chip.dataset.tag;
-        state.tags = state.tags.includes(tag)
-          ? state.tags.filter((t) => t !== tag)
-          : [...state.tags, tag];
-        state.limit = PAGE_SIZE;
-        renderAll();
-      });
-    });
-
-    dom.statusFilterPills.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-status]");
-      if (!btn) return;
-      state.savedStatusFilter = btn.dataset.status;
-      state.limit = PAGE_SIZE;
-      renderAll();
-    });
-
-    if (dom.addCustomJobBtn) {
-      dom.addCustomJobBtn.addEventListener("click", openCustomJobModal);
-    }
-    if (dom.customJobCloseBtn) {
-      dom.customJobCloseBtn.addEventListener("click", closeCustomJobModal);
-    }
-    if (dom.customJobCancelBtn) {
-      dom.customJobCancelBtn.addEventListener("click", closeCustomJobModal);
-    }
-    if (dom.customJobBackdrop) {
-      dom.customJobBackdrop.addEventListener("click", closeCustomJobModal);
-    }
-    if (dom.customJobForm) {
-      dom.customJobForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const urlVal = dom.customJobUrl ? dom.customJobUrl.value.trim() : "";
-        if (urlVal && !sanitizeHttpUrl(urlVal)) {
-          showToast("URL phải bắt đầu bằng http:// hoặc https://");
-          return;
-        }
-        const createdId = addCustomJob({
-          title: dom.customJobTitle ? dom.customJobTitle.value : "",
-          company: dom.customJobCompany ? dom.customJobCompany.value : "",
-          stage: dom.customJobStage ? dom.customJobStage.value : "applied",
-          url: urlVal,
-          appliedAt: dom.customJobAppliedDate ? dom.customJobAppliedDate.value : "",
-          deadline: dom.customJobDeadlineDate ? dom.customJobDeadlineDate.value : "",
-          interviewDate: dom.customJobInterviewDate ? dom.customJobInterviewDate.value : "",
-          note: dom.customJobNote ? dom.customJobNote.value : "",
-        });
-        if (createdId) {
-          closeCustomJobModal();
-          if (state.view !== "kanban") {
-            applyView("kanban", false);
-            if (state.tab === "live") state.livePreset = "saved";
-            else state.resPreset = "saved";
-            renderAll();
-          }
-        }
-      });
-    }
-
-    function closeExportMenu() {
-      if (!dom.exportMenuPanel || !dom.exportMenuBtn) return;
-      dom.exportMenuPanel.hidden = true;
-      dom.exportMenuBtn.setAttribute("aria-expanded", "false");
-    }
-
-    if (dom.exportMenuBtn && dom.exportMenuPanel) {
-      dom.exportMenuBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isOpen = !dom.exportMenuPanel.hidden;
-        dom.exportMenuPanel.hidden = isOpen;
-        dom.exportMenuBtn.setAttribute("aria-expanded", String(!isOpen));
-      });
-      document.addEventListener("click", (e) => {
-        if (!dom.exportMenuPanel.hidden && !e.target.closest(".dropdown-wrap")) {
-          closeExportMenu();
-        }
-      });
-    }
-
-    dom.exportMdBtn.addEventListener("click", () => {
-      closeExportMenu();
-      exportSaved("md");
-    });
-    dom.exportCsvBtn.addEventListener("click", () => {
-      closeExportMenu();
-      exportSaved("csv");
-    });
-    dom.exportJsonBtn.addEventListener("click", () => {
-      closeExportMenu();
-      exportSavedJson();
-    });
-    dom.importJsonBtn.addEventListener("click", () => {
-      closeExportMenu();
-      dom.importJsonInput.click();
-    });
-
-    if (dom.backToTopBtn) {
-      let scrollTicking = false;
-      window.addEventListener(
-        "scroll",
-        () => {
-          if (scrollTicking) return;
-          scrollTicking = true;
-          requestAnimationFrame(() => {
-            dom.backToTopBtn.hidden = window.scrollY < 480;
-            scrollTicking = false;
-          });
-        },
-        { passive: true }
-      );
-      dom.backToTopBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
-    let deferredPwaPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPwaPrompt = e;
-      if (dom.pwaInstallBtn) dom.pwaInstallBtn.hidden = false;
-    });
-    if (dom.pwaInstallBtn) {
-      dom.pwaInstallBtn.addEventListener("click", async () => {
-        if (!deferredPwaPrompt) return;
-        deferredPwaPrompt.prompt();
-        try {
-          await deferredPwaPrompt.userChoice;
-        } catch (_) {}
-        deferredPwaPrompt = null;
-        dom.pwaInstallBtn.hidden = true;
-      });
-    }
-    dom.importJsonInput.addEventListener("change", async () => {
-      const file = dom.importJsonInput.files && dom.importJsonInput.files[0];
-      await importSavedJson(file);
-      dom.importJsonInput.value = "";
-    });
-
-    dom.resultsContainer.addEventListener("click", (e) => {
-      const suggestBtn = e.target.closest("[data-kanban-suggest]");
-      if (suggestBtn) {
-        const kind = suggestBtn.dataset.kanbanSuggest;
-        if (kind === "custom") {
-          openCustomJobModal();
-          return;
-        }
-        if (kind === "intern") {
-          exitKanbanIfNeeded();
-          state.tab = "live";
-          state.livePreset = "intern";
-          state.liveSource = null;
-          state.liveRole = null;
-          state.tags = [];
-          state.sort = "newest";
-        } else if (kind === "student") {
-          exitKanbanIfNeeded();
-          state.tab = "resources";
-          state.resPreset = "student_fullstack";
-          state.resCategory = null;
-          state.resSubcategory = null;
-          state.tags = [];
-          state.sort = "relevance";
-          if (!state.resourcesData) ensureResourcesLoaded();
-        } else if (kind === "clear") {
-          state.query = "";
-          state.tags = [];
-          dom.searchInput.value = "";
-        }
-        state.limit = PAGE_SIZE;
-        renderAll();
+      if (type === "query") {
+        clearSearch();
         return;
       }
+      if (type === "tag") state.tags = state.tags.filter((t) => t !== btn.dataset.clearValue);
+      else if (type === "liveSource") state.liveSource = null;
+      else if (type === "desc") state.onlyWithDesc = false;
+      else state[type] = false;
+      state.limit = PAGE_SIZE;
+      renderAll();
+    });
 
+    const setView = (view) => {
+      applyView(view, true);
+      renderAll();
+    };
+    on(dom.viewGridBtn, "click", () => setView("grid"));
+    on(dom.viewListBtn, "click", () => setView("list"));
+
+    // Lời nhắc và việc tiếp theo
+    const openStep = (e) => {
+      const btn = e.target.closest("[data-reminder-id]");
+      if (btn) openDetailModal(btn.dataset.reminderId, btn.dataset.letterKind);
+      return Boolean(btn);
+    };
+    on(dom.reminderBannerList, "click", openStep);
+    on(dom.reminderDismissBtn, "click", () => {
+      state.reminderDismissed = true;
+      renderReminderBanner();
+    });
+
+    // Các tin
+    on(dom.resultsContainer, "click", (e) => {
+      if (openStep(e)) return;
+      const suggest = e.target.closest("[data-kanban-suggest]");
+      if (suggest) {
+        if (suggest.dataset.kanbanSuggest === "intern") openRubric("vn_early");
+        else clearSearch();
+        return;
+      }
+      const rubricBtn = e.target.closest("[data-live-preset],[data-res-preset]");
+      if (rubricBtn) {
+        if (rubricBtn.dataset.livePreset) openRubric(rubricBtn.dataset.livePreset);
+        else openResourceGroup(rubricBtn.dataset.resPreset);
+        return;
+      }
       const visitLink = e.target.closest("[data-visit-id]");
       if (visitLink) {
         markItemVisited(visitLink.dataset.visitId);
         return;
       }
-
       const actionEl = e.target.closest("[data-action]");
       if (!actionEl) return;
       const action = actionEl.dataset.action;
-      if (action === "kanban-stage") return;
-      if (action === "tag-filter") {
-        const tag = actionEl.dataset.tag;
-        if (tag) {
-          state.tags = state.tags.includes(tag)
-            ? state.tags.filter((t) => t !== tag)
-            : [...state.tags, tag];
-          state.limit = PAGE_SIZE;
-          renderAll();
-        }
-        return;
-      }
       const itemId = actionEl.dataset.id;
-      if (action === "hide") {
-        toggleHideItem(itemId);
-        return;
-      }
-      if (action === "kanban-step") {
-        const nextStage = actionEl.dataset.targetStage;
-        if (itemId && nextStage) {
-          updateItemStage(itemId, nextStage);
+      if (action === "detail") {
+        // Giữ nguyên thói quen mở tab mới bằng Ctrl hay chuột giữa.
+        if (actionEl.tagName === "A" && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+          markItemVisited(itemId);
+          return;
         }
-        return;
-      }
-      const found = findItemById(itemId);
-      if (!found) return;
-
-      if (action === "bookmark") toggleBookmark(itemId);
-      else if (action === "copy") copyUrl(found.item.url);
-      else if (action === "detail") openDetailModal(itemId);
+        e.preventDefault();
+        openDetailModal(itemId);
+      } else if (action === "hide") toggleHideItem(itemId);
+      else if (action === "bookmark") toggleBookmark(itemId);
+    });
+    on(dom.resultsContainer, "change", (e) => {
+      const sel = e.target.closest('[data-action="kanban-stage"]');
+      if (sel) updateItemStage(sel.dataset.id, sel.value);
     });
 
-    dom.resultsContainer.addEventListener("change", (e) => {
-      const stageSelect = e.target.closest('[data-action="kanban-stage"]');
-      if (!stageSelect) return;
-      const itemId = stageSelect.dataset.id;
-      if (itemId) {
-        updateItemStage(itemId, stageSelect.value);
-      }
-    });
-
-    dom.resultsContainer.addEventListener("dragstart", (e) => {
-      const card = e.target.closest(".kanban-card[data-kanban-id]");
-      if (!card) return;
-      const itemId = card.dataset.kanbanId;
-      state.draggedItemId = itemId;
-      card.classList.add("is-dragging");
-      if (e.dataTransfer) {
-        e.dataTransfer.setData("text/plain", itemId);
-        e.dataTransfer.effectAllowed = "move";
-      }
-    });
-
-    dom.resultsContainer.addEventListener("dragend", () => {
+    // Kéo mẩu báo giữa các cột
+    const clearDrag = () => {
       state.draggedItemId = null;
-      dom.resultsContainer.querySelectorAll(".kanban-card.is-dragging").forEach((el) => {
-        el.classList.remove("is-dragging");
-      });
-      dom.resultsContainer.querySelectorAll(".kanban-col.is-drag-over").forEach((el) => {
-        el.classList.remove("is-drag-over");
-      });
+      dom.resultsContainer.querySelectorAll(".is-dragging, .is-drag-over").forEach((el) => el.classList.remove("is-dragging", "is-drag-over"));
+    };
+    on(dom.resultsContainer, "dragstart", (e) => {
+      const card = e.target.closest?.(".kanban-card[data-kanban-id]");
+      if (!card) return;
+      state.draggedItemId = card.dataset.kanbanId;
+      card.classList.add("is-dragging");
+      e.dataTransfer.setData("text/plain", state.draggedItemId);
+      e.dataTransfer.effectAllowed = "move";
     });
-
-    dom.resultsContainer.addEventListener("dragover", (e) => {
+    on(dom.resultsContainer, "dragend", clearDrag);
+    on(dom.resultsContainer, "dragover", (e) => {
       const col = e.target.closest(".kanban-col[data-kanban-stage]");
-      if (!col) return;
+      if (!col || !state.draggedItemId) return;
       e.preventDefault();
-      if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = "move";
-      }
+      dom.resultsContainer.querySelectorAll(".is-drag-over").forEach((el) => el !== col && el.classList.remove("is-drag-over"));
       col.classList.add("is-drag-over");
     });
-
-    dom.resultsContainer.addEventListener("dragleave", (e) => {
+    on(dom.resultsContainer, "drop", (e) => {
       const col = e.target.closest(".kanban-col[data-kanban-stage]");
-      if (!col) return;
-      if (!e.relatedTarget || !col.contains(e.relatedTarget)) {
-        col.classList.remove("is-drag-over");
-      }
-    });
-
-    dom.resultsContainer.addEventListener("drop", (e) => {
-      const col = e.target.closest(".kanban-col[data-kanban-stage]");
-      if (!col) return;
+      const itemId = state.draggedItemId;
+      clearDrag();
+      if (!col || !itemId) return;
       e.preventDefault();
-      col.classList.remove("is-drag-over");
-      const stage = col.dataset.kanbanStage;
-      const itemId =
-        state.draggedItemId || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : "");
-      state.draggedItemId = null;
-      if (itemId && stage) {
-        updateItemStage(itemId, stage);
-      }
+      if (getSavedEntry(itemId)?.status !== col.dataset.kanbanStage) updateItemStage(itemId, col.dataset.kanbanStage);
     });
 
-    dom.emptyResetBtn.addEventListener("click", resetCurrentTabFilters);
-
-    if (dom.emptyQuickSuggestions) {
-      dom.emptyQuickSuggestions.addEventListener("click", (e) => {
-        const chip = e.target.closest("[data-quick-query]");
-        if (!chip) return;
-        const q = chip.dataset.quickQuery || "";
-        resetCurrentTabFilters();
-        state.query = q;
-        dom.searchInput.value = q;
-        renderAll();
-      });
-    }
-
-    if (dom.modalHideBtn) {
-      dom.modalHideBtn.addEventListener("click", () => {
-        if (!state.activeModalItemId) return;
-        const targetId = state.activeModalItemId;
-        state.activeModalItemId = null;
-        closeDetailModal();
-        toggleHideItem(targetId);
-      });
-    }
-
-    dom.loadMoreBtn.addEventListener("click", () => {
+    on(dom.emptyResetBtn, "click", resetCurrentTabFilters);
+    on(dom.emptyQuickSuggestions, "click", (e) => {
+      const btn = e.target.closest("[data-quick-query]");
+      if (!btn) return;
+      clearFilters();
+      state.query = btn.dataset.quickQuery;
+      state.sort = "relevance";
+      dom.searchInput.value = state.query;
+      renderAll();
+    });
+    on(dom.loadMoreBtn, "click", () => {
+      const from = state.limit;
       state.limit += PAGE_SIZE;
       renderAll();
+      // Con trỏ bàn phím nhảy tới tin đầu tiên của trang mới.
+      dom.resultsContainer.querySelectorAll(".card")[from]?.querySelector("a")?.focus({ preventScroll: true });
     });
-
-    dom.showAllBtn.addEventListener("click", () => {
-      const list = state.tab === "live" ? state.liveData?.jobs || [] : state.resourcesData?.items || [];
-      state.limit = list.length;
+    on(dom.showAllBtn, "click", () => {
+      state.limit = Infinity;
       renderAll();
     });
 
-    dom.modalCloseBtn.addEventListener("click", closeDetailModal);
-    dom.modalBackdrop.addEventListener("click", closeDetailModal);
-
-    dom.authOpenBtn.addEventListener("click", openAuthModal);
-    dom.authModalCloseBtn.addEventListener("click", closeAuthModal);
-    dom.authModalBackdrop.addEventListener("click", closeAuthModal);
-
-    dom.supabaseQuickForm.addEventListener("submit", async (e) => {
+    // Tin tự dán, chép ra, sao lưu
+    on(dom.customJobForm, "submit", (e) => {
       e.preventDefault();
-      if (!window.CloudSync) return;
+      const urlVal = dom.customJobUrl.value.trim();
+      if (urlVal && !sanitizeHttpUrl(urlVal)) {
+        showToast("Link phải bắt đầu bằng http:// hoặc https://");
+        return;
+      }
+      const createdId = addCustomJob({
+        title: dom.customJobTitle.value, company: dom.customJobCompany.value, stage: dom.customJobStage.value, url: urlVal,
+        appliedAt: dom.customJobAppliedDate.value, deadline: dom.customJobDeadlineDate.value,
+        interviewDate: dom.customJobInterviewDate.value, note: dom.customJobNote.value,
+      });
+      if (createdId) closeSheet(dom.customJobModal);
+    });
+    const closeExportMenu = () => {
+      dom.exportMenuPanel.hidden = true;
+      dom.exportMenuBtn.setAttribute("aria-expanded", "false");
+    };
+    on(dom.exportMenuBtn, "click", () => {
+      const open = dom.exportMenuPanel.hidden;
+      dom.exportMenuPanel.hidden = !open;
+      dom.exportMenuBtn.setAttribute("aria-expanded", String(open));
+    });
+    on(document, "click", (e) => {
+      if (!dom.exportMenuPanel.hidden && !e.target.closest(".menu-wrap")) closeExportMenu();
+    });
+    [
+      [dom.exportMdBtn, () => exportSaved("md")],
+      [dom.exportCsvBtn, () => exportSaved("csv")],
+      [dom.exportJsonBtn, exportSavedJson],
+      [dom.importJsonBtn, () => dom.importJsonInput.click()],
+    ].forEach(([btn, fn]) =>
+      on(btn, "click", () => {
+        closeExportMenu();
+        fn();
+      })
+    );
+    on(dom.importJsonInput, "change", async () => {
+      await importSavedJson(dom.importJsonInput.files && dom.importJsonInput.files[0]);
+      dom.importJsonInput.value = "";
+    });
+
+    // Hộp đọc tin
+    on(dom.modalBookmarkBtn, "click", () => {
+      const id = state.activeModalItemId;
+      const found = id && findItemById(id);
+      if (!found) return;
+      if (isItemSaved(id)) {
+        if (!removeSavedItem(id, false)) return;
+        // Tin tự dán hay tin đã gỡ chỉ còn trong sổ; bỏ khoanh là hết, nên đóng luôn hộp này.
+        if (!findItemById(id)) {
+          state.activeModalItemId = null;
+          closeSheet(dom.detailModal);
+          return;
+        }
+      } else {
+        toggleBookmark(id);
+      }
+      fillTrackForm(getSavedEntry(id));
+      updateModalSavedState(id, found.kind);
+    });
+    on(dom.modalHideBtn, "click", () => {
+      const id = state.activeModalItemId;
+      state.activeModalItemId = null;
+      closeSheet(dom.detailModal);
+      if (id) toggleHideItem(id);
+    });
+    on(dom.modalCopyBtn, "click", () => {
+      const found = state.activeModalItemId && findItemById(state.activeModalItemId);
+      if (found) copyText(found.item.url, "Đã chép link tin");
+    });
+    on(dom.modalOpenLink, "click", () => markItemVisited(state.activeModalItemId));
+    on(dom.modalStagePills, "click", (e) => {
+      const btn = e.target.closest("[data-stage]");
+      if (!btn || !state.activeModalItemId) return;
+      const stage = btn.dataset.stage;
+      const before = state.activeModalStage;
+      state.activeModalStage = stage;
+      if (stage === "applied" && !dom.modalAppliedDate.value) dom.modalAppliedDate.value = todayIsoDate();
+      renderModalStagePills(stage);
+      dom.modalStagePills.querySelector(`[data-stage="${stage}"]`).focus({ preventScroll: true });
+      if (stage !== before) state.freshId = state.activeModalItemId;
+      saveTrackForm(false);
+      if (stage !== before) showToast(stageToast(stage));
+    });
+    [dom.modalAppliedDate, dom.modalDeadlineDate, dom.modalInterviewDate].forEach((input) =>
+      on(input, "change", () => {
+        updateModalIcsVisibility();
+        saveTrackForm(false);
+        setText(dom.modalSaveStatus, "Đã lưu ngày.");
+      })
+    );
+    on(dom.modalChecklistItems, "change", () => {
+      const checked = Array.from(dom.modalChecklistItems.querySelectorAll("input:checked")).map((el) => el.dataset.checklistId);
+      setText(dom.modalChecklistProgress, `${checked.length}/${INTERVIEW_CHECKLIST_ITEMS.length}`);
+      saveTrackForm(false, { checklist: checked });
+    });
+    on(dom.modalNoteInput, "input", () => {
+      setText(dom.modalSaveStatus, "Đang ghi");
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        saveTrackForm(true);
+        setText(dom.modalSaveStatus, "Đã lưu.");
+      }, 250);
+    });
+    on(dom.modalExportIcsBtn, "click", () => state.activeModalItemId && exportItemCalendarIcs(state.activeModalItemId));
+    const redrawLetter = () => {
+      const found = state.activeModalItemId && findItemById(state.activeModalItemId);
+      if (found) renderLetter(found.item);
+    };
+    on(dom.modalEmailKind, "click", (e) => {
+      const btn = e.target.closest("[data-letter]");
+      if (!btn) return;
+      state.letterKind = btn.dataset.letter;
+      redrawLetter();
+    });
+    [dom.modalEmailLangVi, dom.modalEmailLangEn].forEach((btn) =>
+      on(btn, "click", () => {
+        state.letterLang = btn === dom.modalEmailLangEn ? "en" : "vi";
+        redrawLetter();
+      })
+    );
+    on(dom.modalEmailCopyBtn, "click", () => copyText(dom.modalEmailPreview.value, "Đã chép thư, nhớ điền các chỗ trong ngoặc"));
+
+    on(dom.toastUndoBtn, "click", () => {
+      const fn = activeToastUndo;
+      clearTimeout(toastTimer);
+      hideToast();
+      if (fn) fn();
+    });
+
+    bindAccountEvents(on);
+    bindWindowEvents(on);
+  }
+
+  function bindAccountEvents(on) {
+    on(dom.supabaseQuickForm, "submit", async (e) => {
+      e.preventDefault();
       dom.supabaseConnectBtn.disabled = true;
-      setAuthMsg(dom.authSetupMsg, "Đang kết nối Supabase...", false);
+      setAuthMsg(dom.authSetupMsg, "Đang kết nối", false);
       try {
         await window.CloudSync.saveLocalConfig(dom.supabaseUrlInput.value, dom.supabaseKeyInput.value);
         setAuthMsg(dom.authSetupMsg, "", false);
         renderAuthModalState();
-        showToast("Đã kết nối Supabase thành công");
+        showToast("Đã kết nối");
       } catch (err) {
-        setAuthMsg(dom.authSetupMsg, err?.message || "Kết nối Supabase thất bại.", true);
+        setAuthMsg(dom.authSetupMsg, err?.message || "Không kết nối được.", true);
       } finally {
         dom.supabaseConnectBtn.disabled = false;
       }
     });
-
-    dom.authChangeConfigBtn.addEventListener("click", () => {
-      if (!window.CloudSync) return;
+    on(dom.authChangeConfigBtn, "click", () => {
       window.CloudSync.clearLocalConfig();
       renderAuthModalState();
     });
-
-    dom.authGithubBtn.addEventListener("click", async () => {
-      if (!window.CloudSync) return;
+    on(dom.authGithubBtn, "click", async () => {
       setAuthMsg(dom.authLoginMsg, "", false);
       try {
         await window.CloudSync.signInWithGithub();
       } catch (err) {
-        setAuthMsg(dom.authLoginMsg, err?.message || "Không thể đăng nhập bằng GitHub.", true);
+        setAuthMsg(dom.authLoginMsg, err?.message || "Không đăng nhập được bằng GitHub.", true);
       }
     });
-
-    dom.authMagicForm.addEventListener("submit", async (e) => {
+    on(dom.authMagicForm, "submit", async (e) => {
       e.preventDefault();
-      if (!window.CloudSync) return;
       dom.authMagicSubmitBtn.disabled = true;
-      setAuthMsg(dom.authLoginMsg, "Đang gửi Magic Link...", false);
+      setAuthMsg(dom.authLoginMsg, "Đang gửi", false);
       try {
         await window.CloudSync.signInWithMagicLink(dom.authEmailInput.value);
-        setAuthMsg(dom.authLoginMsg, "Đã gửi liên kết đăng nhập. Hãy kiểm tra hộp thư email của bạn.", false);
+        setAuthMsg(dom.authLoginMsg, "Đã gửi. Mở hộp thư và bấm vào đường dẫn trong đó.", false);
       } catch (err) {
-        setAuthMsg(dom.authLoginMsg, err?.message || "Không gửi được liên kết đăng nhập.", true);
+        setAuthMsg(dom.authLoginMsg, err?.message || "Không gửi được đường dẫn đăng nhập.", true);
       } finally {
         dom.authMagicSubmitBtn.disabled = false;
       }
     });
-
-    dom.authSyncNowBtn.addEventListener("click", async () => {
-      if (!window.CloudSync || !window.CloudSync.isSignedIn()) return;
+    on(dom.authSyncNowBtn, "click", async () => {
       try {
         await window.CloudSync.syncNow(state.savedMap);
-        showToast("Đã đồng bộ Kanban & ghi chú với Cloud");
+        showToast("Đã đồng bộ sổ dán");
       } catch (err) {
-        showToast(err?.message || "Đồng bộ Cloud thất bại");
+        showToast(err?.message || "Không đồng bộ được");
       }
     });
-
-    dom.authLogoutBtn.addEventListener("click", async () => {
-      if (!window.CloudSync) return;
+    on(dom.authLogoutBtn, "click", async () => {
       try {
         await window.CloudSync.signOut();
-        const shouldClearLocal =
+        const clearLocal =
           getSavedCountTotal() > 0 &&
-          window.confirm(
-            "Đã đăng xuất khỏi Cloud. Bạn có muốn xóa danh sách Kanban & ghi chú lưu tạm trên trình duyệt này không? (Chọn OK nếu đang dùng máy chung)"
-          );
-        if (shouldClearLocal) {
+          window.confirm("Đã đăng xuất. Có xóa luôn sổ dán trên máy này không? Chọn OK nếu đây là máy dùng chung. Bản trên tài khoản vẫn còn.");
+        if (clearLocal) {
           state.savedMap = {};
           persistSavedMap();
           try {
@@ -4378,269 +2844,111 @@
         renderAuthModalState();
         showToast("Đã đăng xuất");
       } catch (err) {
-        showToast(err?.message || "Lỗi khi đăng xuất");
+        showToast(err?.message || "Không đăng xuất được");
       }
     });
-
-    dom.alertPrefsForm.addEventListener("submit", async (e) => {
+    on(dom.alertPrefsForm, "submit", async (e) => {
       e.preventDefault();
-      if (!window.CloudSync) return;
-      const levels = Array.from(dom.alertPrefsForm.querySelectorAll('input[name="alert-level"]:checked')).map(
-        (el) => el.value
-      );
-      const roles = Array.from(dom.alertPrefsForm.querySelectorAll('input[name="alert-role"]:checked')).map(
-        (el) => el.value
-      );
-      const regions = Array.from(dom.alertPrefsForm.querySelectorAll('input[name="alert-region"]:checked')).map(
-        (el) => el.value
-      );
+      const picked = (name) => Array.from(dom.alertPrefsForm.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
       dom.alertSaveBtn.disabled = true;
-      setAuthMsg(dom.alertSaveMsg, "Đang lưu cài đặt...", false);
+      setAuthMsg(dom.alertSaveMsg, "Đang lưu", false);
       try {
-        const savedRes = await window.CloudSync.saveAlertSubscription({
+        const res = await window.CloudSync.saveAlertSubscription({
           enabled: dom.alertEnabledCheckbox.checked,
-          levels,
-          roles,
-          regions,
+          levels: picked("alert-level"),
+          roles: picked("alert-role"),
+          regions: picked("alert-region"),
           keywords: dom.alertKeywordsInput.value,
         });
-        const msg = savedRes.legacySchema
-          ? "Đã lưu cài đặt email (chạy lại supabase/schema.sql để bật lọc Khu vực trên Cloud)."
-          : "Đã lưu cài đặt thông báo email lúc 07:00 sáng.";
-        setAuthMsg(dom.alertSaveMsg, msg, false);
-        showToast("Đã lưu cài đặt thông báo email");
+        setAuthMsg(
+          dom.alertSaveMsg,
+          res.legacySchema ? "Đã lưu, trừ phần nơi làm: máy chủ cần chạy lại supabase/schema.sql." : dom.alertEnabledCheckbox.checked ? "Đã lưu. Thư đầu tiên đến vào 7 giờ sáng." : "Đã lưu. Bạn sẽ không nhận thư nữa.",
+          false
+        );
       } catch (err) {
-        setAuthMsg(dom.alertSaveMsg, err?.message || "Lưu cài đặt thất bại.", true);
+        setAuthMsg(dom.alertSaveMsg, err?.message || "Không lưu được.", true);
       } finally {
         dom.alertSaveBtn.disabled = false;
       }
     });
+  }
 
-    dom.modalBookmarkBtn.addEventListener("click", () => {
-      if (!state.activeModalItemId) return;
-      const targetId = state.activeModalItemId;
-      if (isItemSaved(targetId)) {
-        const removed = removeSavedItem(targetId, false);
-        if (removed) {
-          state.activeModalItemId = null;
-          closeDetailModal();
-        }
+  function bindWindowEvents(on) {
+    let ticking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          dom.backToTopBtn.hidden = window.scrollY < window.innerHeight * 1.5;
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+    let cols = columnCount(4);
+    window.addEventListener("resize", () => {
+      if (columnCount(4) === cols) return;
+      cols = columnCount(4);
+      if (state.view === "grid" && !topSheet()) renderAll();
+    });
+    on(dom.backToTopBtn, "click", () => {
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      dom.brandReset.focus({ preventScroll: true });
+    });
+
+    let installPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      dom.pwaInstallBtn.hidden = false;
+    });
+    on(dom.pwaInstallBtn, "click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      try {
+        await installPrompt.userChoice;
+      } catch (_) {}
+      installPrompt = null;
+      dom.pwaInstallBtn.hidden = true;
+    });
+
+    on(document, "keydown", (e) => {
+      const sheet = topSheet();
+      if (e.key === "Tab" && sheet) {
+        trapFocus(sheet, e);
         return;
       }
-      toggleBookmark(targetId);
-      const saved = isItemSaved(targetId);
-      state.activeModalStage = getSavedEntry(targetId)?.status || "interested";
-      renderModalStagePills(state.activeModalStage);
-      dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-      dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-    });
-
-    dom.modalCopyBtn.addEventListener("click", () => {
-      if (!state.activeModalItemId) return;
-      const found = findItemById(state.activeModalItemId);
-      if (found && found.item.url) copyUrl(found.item.url);
-    });
-
-    dom.modalStagePills.addEventListener("click", (e) => {
-      const pill = e.target.closest("[data-stage]");
-      if (!pill || !state.activeModalItemId) return;
-      const nextStage = pill.dataset.stage;
-      state.activeModalStage = nextStage;
-      if (nextStage === "applied" && dom.modalAppliedDate && !dom.modalAppliedDate.value) {
-        dom.modalAppliedDate.value = todayIsoDate();
+      if (e.key === "Escape") {
+        if (sheet === dom.detailModal) closeDetailModal();
+        else if (sheet) closeSheet(sheet);
+        else if (!dom.exportMenuPanel.hidden) {
+          dom.exportMenuPanel.hidden = true;
+          dom.exportMenuBtn.setAttribute("aria-expanded", "false");
+          dom.exportMenuBtn.focus();
+        } else if (document.activeElement === dom.searchInput && state.query) dom.searchClearBtn.click();
+        return;
       }
-      renderModalStagePills(nextStage);
-      updateItemMeta(
-        state.activeModalItemId,
-        nextStage,
-        dom.modalNoteInput.value,
-        false,
-        getModalDateValues()
-      );
-      const saved = isItemSaved(state.activeModalItemId);
-      dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-      dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-    });
-
-    [dom.modalAppliedDate, dom.modalDeadlineDate, dom.modalInterviewDate].forEach((inputEl) => {
-      if (!inputEl) return;
-      inputEl.addEventListener("change", () => {
-        if (!state.activeModalItemId) return;
-        updateModalIcsVisibility();
-        updateItemMeta(
-          state.activeModalItemId,
-          state.activeModalStage,
-          dom.modalNoteInput.value,
-          false,
-          getModalDateValues()
-        );
-        const saved = isItemSaved(state.activeModalItemId);
-        dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-        dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-        if (dom.modalSaveStatus) {
-          dom.modalSaveStatus.textContent = "Đã lưu lịch trình";
-        }
-      });
-    });
-
-    if (dom.modalChecklistItems) {
-      dom.modalChecklistItems.addEventListener("change", () => {
-        if (!state.activeModalItemId) return;
-        const checked = Array.from(
-          dom.modalChecklistItems.querySelectorAll('input[data-checklist-id]:checked')
-        ).map((el) => el.dataset.checklistId);
-        renderModalChecklist(checked);
-        updateItemMeta(
-          state.activeModalItemId,
-          state.activeModalStage,
-          dom.modalNoteInput.value,
-          false,
-          { ...getModalDateValues(), checklist: checked }
-        );
-        const saved = isItemSaved(state.activeModalItemId);
-        dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-        dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-      });
-    }
-
-    if (dom.modalEmailLangVi) {
-      dom.modalEmailLangVi.addEventListener("click", () => {
-        state.emailTemplateLang = "vi";
-        const found = state.activeModalItemId ? findItemById(state.activeModalItemId) : null;
-        if (found) renderModalEmailTemplate(found.item);
-      });
-    }
-
-    if (dom.modalEmailLangEn) {
-      dom.modalEmailLangEn.addEventListener("click", () => {
-        state.emailTemplateLang = "en";
-        const found = state.activeModalItemId ? findItemById(state.activeModalItemId) : null;
-        if (found) renderModalEmailTemplate(found.item);
-      });
-    }
-
-    if (dom.modalEmailCopyBtn) {
-      dom.modalEmailCopyBtn.addEventListener("click", async () => {
-        const text = dom.modalEmailPreview ? dom.modalEmailPreview.value : "";
-        if (!text) return;
-        await copyUrl(text);
-        showToast("Đã sao chép mẫu thư ứng tuyển");
-      });
-    }
-
-    dom.modalNoteInput.addEventListener("input", () => {
-      if (!state.activeModalItemId) return;
-      if (dom.modalSaveStatus) {
-        dom.modalSaveStatus.textContent = "Đang lưu...";
-      }
-      clearTimeout(noteSaveTimer);
-      noteSaveTimer = setTimeout(() => {
-        if (!state.activeModalItemId) return;
-        updateItemMeta(
-          state.activeModalItemId,
-          state.activeModalStage,
-          dom.modalNoteInput.value,
-          true,
-          getModalDateValues()
-        );
-        const saved = isItemSaved(state.activeModalItemId);
-        dom.modalBookmarkBtn.textContent = saved ? "Xóa khỏi theo dõi" : "Lưu mục này";
-        dom.modalBookmarkBtn.classList.toggle("is-active", saved);
-        if (dom.modalSaveStatus) {
-          dom.modalSaveStatus.textContent = "Đã lưu ghi chú";
-        }
-      }, 250);
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Tab") {
-        if (dom.shortcutsModal && !dom.shortcutsModal.hidden) {
-          trapFocusInModal(dom.shortcutsModal, e);
-          return;
-        }
-        if (dom.insightsModal && !dom.insightsModal.hidden) {
-          trapFocusInModal(dom.insightsModal, e);
-          return;
-        }
-        if (dom.customJobModal && !dom.customJobModal.hidden) {
-          trapFocusInModal(dom.customJobModal, e);
-          return;
-        }
-        if (dom.authModal && !dom.authModal.hidden) {
-          trapFocusInModal(dom.authModal, e);
-          return;
-        }
-        if (!dom.detailModal.hidden) {
-          trapFocusInModal(dom.detailModal, e);
-          return;
-        }
-      }
-
-      const target = e.target;
-      const isTyping =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
-
-      if ((e.key === "/" && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable;
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+      const key = e.key.toLowerCase();
+      if (!sheet && ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && key === "k"))) {
         e.preventDefault();
         dom.searchInput.focus();
         dom.searchInput.select();
-        return;
-      }
-
-      if (e.key === "?" && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      } else if (e.key === "?" && !typing && plain) {
         e.preventDefault();
-        if (dom.shortcutsModal && !dom.shortcutsModal.hidden) closeShortcutsModal();
-        else openShortcutsModal();
-        return;
-      }
-
-      if (
-        e.key.toLowerCase() === "k" &&
-        !isTyping &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        !hasAnyModalOpen()
-      ) {
+        if (sheet === dom.shortcutsModal) closeSheet(sheet);
+        else openSheet(dom.shortcutsModal, dom.shortcutsCloseBtn);
+      } else if (key === "k" && !typing && plain && !sheet) {
         e.preventDefault();
-        dom.headerSavedBtn.click();
-        return;
-      }
-
-      if (e.key === "Escape") {
-        if (dom.shortcutsModal && !dom.shortcutsModal.hidden) {
-          closeShortcutsModal();
-          return;
-        }
-        if (dom.insightsModal && !dom.insightsModal.hidden) {
-          closeInsightsModal();
-          return;
-        }
-        if (dom.customJobModal && !dom.customJobModal.hidden) {
-          closeCustomJobModal();
-          return;
-        }
-        if (dom.authModal && !dom.authModal.hidden) {
-          closeAuthModal();
-          return;
-        }
-        if (!dom.detailModal.hidden) {
-          closeDetailModal();
-          return;
-        }
-        if (dom.sidebar.classList.contains("is-open")) {
-          closeMobileSidebar();
-          return;
-        }
-        if (document.activeElement === dom.searchInput && state.query) {
-          state.query = "";
-          state.limit = PAGE_SIZE;
-          dom.searchInput.value = "";
-          renderAll();
+        toggleBook();
+      } else if (key === "s" && !typing && plain && !sheet) {
+        const id = document.activeElement?.closest?.("#results-container .card")?.dataset.id;
+        if (id) {
+          e.preventDefault();
+          toggleBookmark(id);
         }
       }
     });
@@ -4716,109 +3024,92 @@
   async function init() {
     cacheDom();
     loadPreferences();
-    if (window.AppSavedSearches) {
-      const tracker = window.AppSavedSearches.initLastVisitTracker();
-      state.newCutoffTs = tracker.newCutoffTs;
-      state.savedSearches = window.AppSavedSearches.loadSavedSearches();
-    }
+    state.newCutoffTs = window.AppSavedSearches.initLastVisitTracker().newCutoffTs;
+    state.savedSearches = window.AppSavedSearches.loadSavedSearches();
+    state.authReturn = Boolean(window.CloudSync && window.CloudSync.hasAuthReturn());
     readStateFromUrl();
 
     state.liveData = await loadLiveDataset();
-    if (!state.liveData || !state.liveData.jobs || state.liveData.jobs.length === 0) {
+    if (!state.liveData?.jobs?.length) {
+      state.liveData = null;
       state.tab = "resources";
-      state.sort = "relevance";
     }
-
-    const needResourcesImmediately = state.tab === "resources" || state.view === "kanban";
-    if (needResourcesImmediately) {
-      await ensureResourcesLoaded();
-    }
-
+    if (state.tab === "resources" || state.view === "kanban") await ensureResourcesLoaded();
     migrateLegacySavedIds();
 
     dom.searchInput.value = state.query;
     applyView(state.view, false);
-    if (window.innerWidth <= 768 && state.tags.length === 0 && dom.tagBarToggle && dom.tagBarBody) {
-      dom.tagBarToggle.setAttribute("aria-expanded", "false");
-      dom.tagBarBody.hidden = true;
-    }
+    dom.indexBox.open = window.innerWidth > 820;
+    dom.tagBar.open = state.tags.length > 0;
     bindEvents();
 
     if (!state.resourcesData && !state.liveData) {
-      dom.resultsCountText.textContent = "Không tải được dữ liệu.";
-      dom.resultsContainer.innerHTML = `
-        <div class="empty-state">
-          <h3>Chưa có dữ liệu</h3>
-          <p>Chạy <code>python web/fetch_live_jobs.py</code> và <code>python web/build_data.py</code> rồi tải lại trang.</p>
-        </div>
-      `;
+      setText(dom.resultsCountText, "Chưa tải được báo");
+      dom.resultsContainer.innerHTML = '<p class="wait">Không tải được tin. Kiểm tra mạng rồi tải lại trang.</p>';
       return;
     }
 
     renderAll();
     updateAuthButtonHeader();
     registerServiceWorker();
+    document.fonts?.ready.then(() => document.querySelectorAll(".ask select, #sort-select").forEach(fitSelect));
 
-    // Background lazy-load resources dataset after first paint so tab counts & stats populate seamlessly
+    // Danh bạ khá nặng nên đợi trang nhất hiện xong mới tải.
     if (!state.resourcesData) {
-      const idleCb = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
-      idleCb(() => {
-        ensureResourcesLoaded().catch(() => {});
-      });
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+      idle(() => ensureResourcesLoaded().catch(() => {}));
     }
-
     if (state.pendingOpenAlerts) {
       state.pendingOpenAlerts = false;
       openAuthModal();
     }
+    if (window.CloudSync) startCloud();
+  }
 
-    if (window.CloudSync) {
-      let sentInSession = false;
+  function startCloud() {
+    let sentInSession = false;
+    try {
+      sentInSession = sessionStorage.getItem("arj_pv_sent_v1") === "1";
+      if (!sentInSession) sessionStorage.setItem("arj_pv_sent_v1", "1");
+    } catch (_) {}
+    if (!sentInSession) {
+      let refHost = "";
       try {
-        sentInSession = sessionStorage.getItem("arj_pv_sent_v1") === "1";
-        if (!sentInSession) sessionStorage.setItem("arj_pv_sent_v1", "1");
+        if (document.referrer) refHost = new URL(document.referrer).hostname;
       } catch (_) {}
-      if (!sentInSession) {
-        let refHost = "";
-        try {
-          if (document.referrer) refHost = new URL(document.referrer).hostname;
-        } catch (_) {}
-        window.CloudSync.trackEvent("pageview", { tab: state.tab, ref: refHost });
-      }
-
-      window.CloudSync.init({
-        onAuthChange: (user) => {
-          renderAuthModalState();
-          if (user) {
-            try {
-              const prevUid = localStorage.getItem(STORAGE_LAST_UID_KEY);
-              if (prevUid && prevUid !== user.id) {
-                // Prevent cross-account Kanban mixing when switching users on a shared browser
-                state.savedMap = {};
-                persistSavedMap();
-              }
-              localStorage.setItem(STORAGE_LAST_UID_KEY, user.id);
-            } catch (_) {}
-
-            window.CloudSync.syncNow(state.savedMap).catch(() => {});
-            if (dom.authModal && !dom.authModal.hidden) {
-              refreshAlertPrefsForm();
-            }
-          }
-        },
-        onRemoteDataMerged: (mergedMap) => {
-          state.savedMap = mergedMap || {};
-          migrateLegacySavedIds();
-          persistSavedMap();
-          renderAll();
-        },
-        onSyncStateChange: ({ message }) => {
-          if (dom.authSyncStatus && message) {
-            dom.authSyncStatus.textContent = message;
-          }
-        },
-      });
+      window.CloudSync.trackEvent("pageview", { tab: state.tab, ref: refHost });
     }
+
+    window.CloudSync.init({
+      onAuthChange: (user) => {
+        renderAuthModalState();
+        if (!user) return;
+        try {
+          const prevUid = localStorage.getItem(STORAGE_LAST_UID_KEY);
+          if (prevUid && prevUid !== user.id) {
+            // Máy dùng chung: không trộn sổ của người trước vào tài khoản này.
+            state.savedMap = {};
+            persistSavedMap();
+          }
+          localStorage.setItem(STORAGE_LAST_UID_KEY, user.id);
+        } catch (_) {}
+        window.CloudSync.syncNow(state.savedMap).catch(() => {});
+        if (!dom.authModal.hidden) refreshAlertPrefsForm();
+      },
+      onRemoteDataMerged: (mergedMap) => {
+        state.savedMap = mergedMap || {};
+        migrateLegacySavedIds();
+        persistSavedMap();
+        renderAll();
+      },
+      onSyncStateChange: ({ message }) => {
+        if (message) setText(dom.authSyncStatus, message);
+      },
+    }).finally(() => {
+      if (!state.authReturn) return;
+      state.authReturn = false;
+      syncStateToUrl();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

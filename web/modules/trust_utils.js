@@ -84,61 +84,38 @@
     return VERIFIED_ATS_SUFFIXES.some((s) => host === s || host.endsWith("." + s));
   }
 
+  // Nói đúng điều biết chắc về nơi tin này được lấy, không tự chấm điểm uy tín thay người đọc.
   function getTrustSummary(item, kind) {
     const safeUrl = sanitizeHttpUrl(item?.url || "");
     const host = item?.domain || extractHost(safeUrl);
     const isHttps = safeUrl.startsWith("https://");
     const isShortener = Boolean(host && SHORTENER_HOSTS.has(host));
 
-    if (kind === "custom") {
-      if (!safeUrl) {
-        return {
-          tier: "custom",
-          badge: "Tự nhập",
-          label: "Mục do bạn tự thêm vào Kanban cá nhân (chưa gắn đường dẫn).",
-          isHttps: true,
-        };
-      }
-      if (!isHttps || isShortener) {
-        return {
-          tier: "warn",
-          badge: "Cần tự kiểm tra",
-          label: `Đường dẫn bạn tự nhập (${host || safeUrl}) không dùng HTTPS chuẩn hoặc là link rút gọn — kiểm tra kỹ trước khi nộp hồ sơ.`,
-          isHttps: false,
-        };
-      }
-      return {
-        tier: "custom",
-        badge: "Tự nhập · HTTPS",
-        label: `Mục tự nhập qua HTTPS (${host}). Hãy đối chiếu đúng tên miền chính thức của công ty trước khi gửi CV.`,
-        isHttps: true,
-      };
+    if (kind === "custom" && !safeUrl) {
+      return { tier: "custom", label: "Bạn tự dán tin này, chưa kèm link.", isHttps: true };
     }
-
     if (safeUrl && (!isHttps || isShortener)) {
       return {
         tier: "warn",
-        badge: "Lưu ý HTTP",
-        label: `Trang đích (${host || "không rõ"}) dùng kết nối HTTP cũ. Không nhập mật khẩu hoặc thông tin nhạy cảm trên trang không có HTTPS.`,
+        label: isShortener
+          ? `Link này đi qua trang rút gọn ${host}. Xem kỹ địa chỉ cuối cùng trước khi điền thông tin.`
+          : `${host} chưa dùng kết nối bảo mật (https). Đừng điền mật khẩu hay giấy tờ cá nhân ở đó.`,
         isHttps: false,
       };
     }
-
-    if (kind === "live" && isVerifiedAtsItem(item)) {
-      return {
-        tier: "verified",
-        badge: "ATS chính hãng",
-        label: `Xác thực trực tiếp từ cổng tuyển dụng chính thức (${host || item.source}) qua HTTPS.`,
-        isHttps: true,
-      };
+    if (kind === "custom") {
+      return { tier: "custom", label: `Bạn tự dán tin này, link dẫn tới ${host}.`, isHttps: true };
     }
-
-    return {
-      tier: "curated",
-      badge: "Nguồn đã kiểm lọc",
-      label: `Tổng hợp từ nguồn công khai uy tín (${item?.source || item?.category || host}) qua HTTPS, đã qua bộ lọc chống spam/scam tự động.`,
-      isHttps: true,
-    };
+    if (kind === "live" && item?.isSnapshot) {
+      return { tier: "curated", label: `Link đã lưu dẫn tới ${host}.`, isHttps: true };
+    }
+    if (kind === "live" && isVerifiedAtsItem(item)) {
+      return { tier: "verified", label: `Link dẫn thẳng tới trang nhận hồ sơ của công ty, tại ${host}.`, isHttps: true };
+    }
+    if (kind === "live") {
+      return { tier: "curated", label: `Tin đăng lại từ ${host || item?.source}. Nên xem thêm trang của chính công ty trước khi gửi CV.`, isHttps: true };
+    }
+    return { tier: "curated", label: `Link dẫn tới ${host}.`, isHttps: true };
   }
 
   function buildSuspiciousReportUrl(repoBase, item, kind) {
@@ -174,4 +151,4 @@
     getTrustSummary,
     buildSuspiciousReportUrl,
   };
-})(window);
+})(typeof window !== "undefined" ? window : globalThis);

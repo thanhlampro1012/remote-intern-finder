@@ -31,3 +31,11 @@ python web/build_data.py
 python -m http.server 8765 --directory web
 ```
 Sau đó mở trình duyệt vào `http://127.0.0.1:8765/` hoặc mở trực tiếp file `web/index.html`.
+
+## 6. Chạy test trước khi đẩy lên
+```powershell
+node --test tests/modules.test.mjs
+python -m unittest discover tests
+python web/build_dist.py --out _site
+node tests/e2e_smoke.mjs --dir _site
+```

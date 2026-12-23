@@ -35,10 +35,19 @@ jobs:
           node --check web/modules/trust_utils.js
           node --check web/modules/saved_searches.js
           node --check web/modules/insights_view.js
+          node --check web/modules/ad_text.js
+          node --check web/modules/next_steps.js
+          node --check web/modules/letters.js
+          node --check web/theme.js
           if [ -f web/sw.js ]; then node --check web/sw.js; fi
 
       - name: Verify Python scripts compile cleanly
         run: python -m py_compile web/fetch_live_jobs.py web/build_data.py web/build_dist.py web/check_links.py web/send_daily_alerts.py
+
+      - name: Unit tests
+        run: |
+          node --test tests/modules.test.mjs
+          python -m unittest discover tests
 
       - name: Verify resource dataset build
         run: python web/build_data.py

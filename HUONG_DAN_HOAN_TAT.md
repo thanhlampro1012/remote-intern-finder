@@ -8,7 +8,7 @@ Tất cả phần mã nguồn, database, bảo mật RLS và tự động hóa c
 
 - [x] **Web Public & Cron 07:00 sáng:** Deploy tự động qua GitHub Pages tại `https://thanhlampro1012.github.io/remote-intern-finder/`, cập nhật tin tuyển dụng live & kiểm tra link hỏng mỗi ngày.
 - [x] **Supabase Project & Database:** Đã tạo project riêng `remote-intern-finder` (`ooskgorrxymxtsnwbqfr`, region Singapore `ap-southeast-1`) và chạy xong 3 bảng có Row Level Security (RLS):
-  - `public.saved_items` (lưu thẻ Kanban & ghi chú theo từng user)
+  - `public.saved_items` (lưu tin đã khoanh và ghi chú theo từng user)
   - `public.alert_subscriptions` (lưu cấu hình nhận email 07:00 sáng)
   - `public.page_events` (đếm lượt truy cập & tương tác ẩn danh, không cookie, không lưu thông tin cá nhân)
 - [x] **Kết nối Frontend → Supabase:** Đã điền Project URL & Publishable Key công khai vào `web/supabase_config.js` và tạm ẩn nút *Tiếp tục với GitHub* (`enableGithubAuth: false`) để tránh người xem bấm trúng nút khi bạn chưa bật GitHub OAuth.
@@ -81,9 +81,9 @@ Tất cả phần mã nguồn, database, bảo mật RLS và tự động hóa c
 ## Phần 4 — Checklist test nghiệm thu trước khi chia sẻ (2 phút)
 
 - [ ] Mở https://thanhlampro1012.github.io/remote-intern-finder/ trên laptop và điện thoại → bấm **Đăng nhập** → nhập Email nhận Magic Link → bấm link xác nhận quay lại đúng web.
-- [ ] Gõ tìm kiếm không dấu (`thuc tap`, `viet nam`) kiểm tra highlight đúng từ có dấu; bấm **Lưu** 1 job → mở **Kanban** → thử **+ Thêm job ngoài**, kéo thẻ sang **Đã nộp CV** (kiểm tra tự điền ngày nộp CV & thống kê phễu) → mở **Chi tiết** đặt hạn nộp / lịch phỏng vấn và ghi chú.
-- [ ] Thử bấm bỏ lưu 1 mục có ghi chú → xác nhận xóa thành công và không bị hồi sinh sau khi đồng bộ Cloud trên trình duyệt khác.
-- [ ] Kiểm tra mục **Tuyển tại Việt Nam**, **Junior / New Grad**, bộ lọc **Ẩn US Work Auth** và mở **Thị trường Tech** xem biểu đồ + **Bản tin Thị trường Tuyển dụng**.
+- [ ] Gõ không dấu (`thuc tap`, `viet nam`), chữ khớp phải được tô vàng. Bấm **Khoanh lại** ở một tin, mở **Sổ dán**, thử **Dán thêm tin ở nơi khác**, kéo mẩu tin sang cột **Đã nộp** (ngày nộp tự điền). Bấm vào tên tin để ghi hạn nộp, ngày phỏng vấn, ghi chú và lấy thư mẫu.
+- [ ] Bỏ khoanh một tin có ghi chú, rồi mở trên trình duyệt khác: tin đó không được hiện lại sau khi đồng bộ.
+- [ ] Trong khung **Trong số này**, bấm từng mục. Chọn nơi làm "từ Việt Nam", bật **Bỏ tin đòi phép làm ở Mỹ**, rồi mở **Thị trường** xem số liệu và tin tuyển dụng.
 - [ ] Bật **Nhận email tóm tắt job mới lúc 07:00 sáng** → chọn **Khu vực ưu tiên** (`Vietnam`, `APAC`, `Worldwide`) → bấm **Lưu cài đặt Email** → vào https://github.com/thanhlampro1012/remote-intern-finder/actions → chọn **Update Live Jobs & Deploy GitHub Pages** → bấm **Run workflow** → kiểm tra hộp thư xem nhận được email kèm link hủy đăng ký chưa.
 
 ---

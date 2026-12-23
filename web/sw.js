@@ -1,11 +1,22 @@
-const CACHE_NAME = "remote-intern-finder-v5";
+const CACHE_NAME = "remote-intern-finder-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./theme.js",
+  "./fonts/gothic-latin.woff2",
+  "./fonts/gothic-vietnamese.woff2",
+  "./fonts/franklin-latin.woff2",
+  "./fonts/franklin-vietnamese.woff2",
+  "./fonts/hand-latin.woff2",
+  "./fonts/hand-vietnamese.woff2",
+  "./live_jobs.js",
   "./modules/trust_utils.js",
   "./modules/saved_searches.js",
   "./modules/insights_view.js",
+  "./modules/ad_text.js",
+  "./modules/next_steps.js",
+  "./modules/letters.js",
   "./app.js",
   "./cloud_sync.js",
   "./supabase_config.js",
@@ -35,7 +46,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Never intercept cross-origin APIs (Supabase Auth/REST, Google Fonts, Favicons, CDNs)
+  // Never intercept cross-origin APIs (Supabase Auth/REST, CDN)
   if (url.origin !== self.location.origin) return;
 
   // Network-first with offline cache fallback prevents HTML/JS version mismatch after deployments

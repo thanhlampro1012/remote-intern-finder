@@ -18,6 +18,7 @@ STATIC_FILES = [
     "404.html",
     "styles.css",
     "app.js",
+    "theme.js",
     "cloud_sync.js",
     "supabase_config.js",
     "live_jobs.js",
@@ -36,11 +37,15 @@ STATIC_FILES = [
 
 MINIFY_JS_FILES = [
     "app.js",
+    "theme.js",
     "cloud_sync.js",
     "sw.js",
     "modules/trust_utils.js",
     "modules/saved_searches.js",
     "modules/insights_view.js",
+    "modules/ad_text.js",
+    "modules/next_steps.js",
+    "modules/letters.js",
 ]
 
 CSS_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
@@ -50,7 +55,9 @@ CSS_WS_RE = re.compile(r"\s+")
 def minify_css(css: str) -> str:
     out = CSS_COMMENT_RE.sub("", css)
     out = CSS_WS_RE.sub(" ", out)
-    out = re.sub(r"\s*([{}:;,>~])\s*", r"\1", out)
+    out = re.sub(r"\s*([{};,>~])\s*", r"\1", out)
+    # Giữ khoảng trắng trước dấu hai chấm: ".the :hover" khác ".the:hover"
+    out = re.sub(r":\s+", ":", out)
     out = out.replace(";}", "}")
     # Preserve required spaces around + and - inside calc()
     out = re.sub(r"calc\(([^)]+)\)", lambda m: "calc(" + re.sub(r"\s*([+-])\s*", r" \1 ", m.group(1)).strip() + ")", out)
@@ -178,6 +185,11 @@ def build_dist(out_dir: Path) -> int:
         for js_file in sorted(modules_src.glob("*.js")):
             shutil.copy2(js_file, modules_dst / js_file.name)
             copied += 1
+
+    fonts_src = WEB_DIR / "fonts"
+    if fonts_src.is_dir():
+        shutil.copytree(fonts_src, out_dir / "fonts")
+        copied += sum(1 for f in fonts_src.iterdir() if f.is_file())
 
     saved_bytes = 0
     orig_total = 0

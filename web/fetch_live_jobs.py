@@ -174,6 +174,8 @@ US_NA_RE = re.compile(
 US_STATE_RE = re.compile(
     r"(?:,\s*|\bRemote\s*[-–(]\s*)(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b"
 )
+# Viết tắt chỉ đúng khi viết hoa: "us" thường là đại từ
+US_SHORT_RE = re.compile(r"\b(?:US|U\.S\.|AMER|NYC|SF)(?!\w)")
 LATAM_RE = re.compile(
     r"\b(latam|latin\s+america|south\s+america|brazil|brasil|mexico|m[eé]xico|argentina|"
     r"colombia|chile|peru|per[uú]|uruguay|ecuador|costa\s+rica|panama|venezuela)\b",
@@ -296,7 +298,8 @@ def fetch_json(url: str, timeout: int = 18) -> dict | list:
 def strip_html(raw_html: str, max_len: int = 240) -> str:
     if not raw_html:
         return ""
-    text = HTML_TAG_RE.sub(" ", raw_html)
+    # Một số nguồn mã hóa thẻ hai lần (&lt;p&gt;), phải giải mã trước khi bỏ thẻ
+    text = HTML_TAG_RE.sub(" ", html.unescape(html.unescape(str(raw_html))))
     text = clean_text(text)
     if len(text) > max_len:
         text = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(",.;:-") + "…"
@@ -399,7 +402,10 @@ def detect_role_focus(title: str, category: str = "", raw_tags: list[str] | None
 def detect_region(location_text: str) -> str:
     raw = (location_text or "").strip()
     loc = raw.lower()
-    if not loc or loc in {"remote", "anywhere", "worldwide", "global"} or WORLDWIDE_RE.search(loc):
+    if not loc or loc == "remote":
+        # Tin chỉ ghi "Remote": không được hứa là nhận người khắp nơi
+        return "Unclear"
+    if WORLDWIDE_RE.search(loc):
         return "Worldwide"
     if VIETNAM_RE.search(loc):
         return "Vietnam"
@@ -407,7 +413,7 @@ def detect_region(location_text: str) -> str:
         return "APAC"
     if EUROPE_RE.search(loc):
         return "Europe/UK"
-    if US_NA_RE.search(loc) or US_STATE_RE.search(raw):
+    if US_NA_RE.search(loc) or US_STATE_RE.search(raw) or US_SHORT_RE.search(raw):
         return "US/NA"
     if LATAM_RE.search(loc):
         return "LATAM"
@@ -865,19 +871,17 @@ def fetch_remote_first_ats() -> tuple[list[dict], str | None]:
         for it in raw.get("jobs", []):
             title = clean_text(str(it.get("title") or ""))
             loc_obj = it.get("location")
-            location_text = clean_text(loc_obj.get("name", "") if isinstance(loc_obj, dict) else str(loc_obj or "")) or "Worldwide"
+            location_text = clean_text(loc_obj.get("name", "") if isinstance(loc_obj, dict) else str(loc_obj or "")) or "Remote"
             if not title or not is_tech_job(title, "", []):
                 continue
             loc_low = location_text.lower()
             region = detect_region(location_text)
             # Keep Remote Worldwide / APAC / Vietnam or explicitly global remote
             is_open_remote = region in {"Worldwide", "APAC", "Vietnam"} or (
-                "remote" in loc_low and not US_NA_RE.search(loc_low) and not EUROPE_RE.search(loc_low)
+                "remote" in loc_low and region not in {"US/NA", "Europe/UK"}
             )
             if not is_open_remote:
                 continue
-            if region == "Other" and "remote" in loc_low:
-                region = "Worldwide"
             job_url = str(it.get("absolute_url") or "").strip()
             if not job_url.startswith(("http://", "https://")):
                 continue
@@ -932,8 +936,6 @@ def fetch_remote_first_ats() -> tuple[list[dict], str | None]:
             region = detect_region(location_text)
             if not is_remote and region not in {"Vietnam", "APAC", "Worldwide"}:
                 continue
-            if is_remote and region == "Other":
-                region = "Worldwide"
             job_url = str(it.get("jobUrl") or it.get("applyUrl") or "").strip()
             if not job_url.startswith(("http://", "https://")):
                 continue
@@ -1015,7 +1017,7 @@ def fetch_workingnomads() -> tuple[list[dict], str | None]:
         if not is_tech_job(title, cat, raw_tags):
             continue
 
-        location_text = clean_text(str(it.get("location") or "")) or "Worldwide"
+        location_text = clean_text(str(it.get("location") or "")) or "Remote"
         description = strip_html(str(it.get("description") or ""))
         ts = parse_iso_ts(str(it.get("pub_date") or ""))
         level = detect_level(title, raw_tags)
@@ -1072,7 +1074,7 @@ def fetch_jobicy() -> tuple[list[dict], str | None]:
         if not is_tech_job(title, " ".join(industries), industries):
             continue
 
-        geo = html.unescape(str(it.get("jobGeo") or "").strip()) or "Worldwide"
+        geo = html.unescape(str(it.get("jobGeo") or "").strip()) or "Remote"
         if geo.lower() in {"anywhere", "worldwide", "anywhere in the world"}:
             geo = "Worldwide"
         job_level_raw = str(it.get("jobLevel") or "").strip()
@@ -1143,7 +1145,7 @@ def fetch_remoteok() -> tuple[list[dict], str | None]:
         if not is_tech_job(title, "", raw_tags):
             continue
 
-        location_text = html.unescape(str(it.get("location") or "").strip()) or "Worldwide"
+        location_text = html.unescape(str(it.get("location") or "").strip()) or "Remote"
         description = strip_html(str(it.get("description") or ""))
         ts = int(it.get("epoch") or 0) or parse_iso_ts(str(it.get("date") or ""))
 
@@ -1214,7 +1216,7 @@ def fetch_weworkremotely() -> tuple[list[dict], str | None]:
         if not is_tech_job(title, category, [category]):
             continue
 
-        raw_region = (item.findtext("region") or "").strip() or "Worldwide"
+        raw_region = (item.findtext("region") or "").strip() or "Remote"
         if raw_region.lower() in {"anywhere in the world", "worldwide", "anywhere"}:
             raw_region = "Worldwide"
         description = strip_html(item.findtext("description") or "")
@@ -1289,7 +1291,7 @@ def fetch_remotive() -> tuple[list[dict], str | None]:
         if not job_url.startswith(("http://", "https://")):
             continue
         company = str(it.get("company_name", "")).strip()
-        location_text = str(it.get("candidate_required_location", "")).strip() or "Worldwide"
+        location_text = str(it.get("candidate_required_location", "")).strip() or "Remote"
         description = strip_html(str(it.get("description", "")))
         ts = parse_iso_ts(str(it.get("publication_date", "")))
         level = detect_level(title)

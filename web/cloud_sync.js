@@ -169,7 +169,7 @@
       };
       script.onerror = () => {
         sdkLoadPromise = null;
-        reject(new Error("Không tải được Supabase SDK từ CDN."));
+        reject(new Error("Không tải được phần đăng nhập. Kiểm tra mạng rồi thử lại."));
       };
       document.head.appendChild(script);
     });
@@ -231,9 +231,25 @@
     return client;
   }
 
+  // Địa chỉ đang mang mã đăng nhập vì người dùng vừa bấm đường dẫn trong email.
+  function hasAuthReturn() {
+    const hash = window.location.hash || "";
+    const params = new URLSearchParams(window.location.search);
+    return /(^#|&)(access_token|error_description)=/.test(hash) || params.has("code") || params.has("error_description");
+  }
+
+  function hasStoredSession() {
+    try {
+      return Object.keys(localStorage).some((key) => /^sb-.+-auth-token/.test(key));
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function init(nextCallbacks) {
     callbacks = nextCallbacks || {};
-    if (!isConfigured()) {
+    // Người chưa từng đăng nhập thì không cần tải thư viện Supabase; lúc bấm đăng nhập mới tải.
+    if (!isConfigured() || (!hasStoredSession() && !hasAuthReturn())) {
       notifyAuthChange(null);
       return false;
     }
@@ -359,7 +375,7 @@
       return localSavedMap;
     }
     isSyncing = true;
-    notifySyncState("syncing", "Đang đồng bộ...");
+    notifySyncState("syncing", "Đang đồng bộ");
     try {
       const { data, error } = await client
         .from("saved_items")
@@ -408,13 +424,13 @@
         if (upsertErr) throw upsertErr;
       }
 
-      notifySyncState("synced", "Đã đồng bộ Cloud");
+      notifySyncState("synced", "Đã đồng bộ");
       if (typeof callbacks.onRemoteDataMerged === "function") {
         callbacks.onRemoteDataMerged(merged);
       }
       return merged;
     } catch (err) {
-      notifySyncState("error", err?.message || "Lỗi đồng bộ Cloud");
+      notifySyncState("error", err?.message || "Chưa đồng bộ được");
       throw err;
     } finally {
       isSyncing = false;
@@ -423,16 +439,16 @@
 
   async function upsertItem(itemId, entry) {
     if (!client || !currentUser || !entry) return;
-    notifySyncState("syncing", "Đang lưu Cloud...");
+    notifySyncState("syncing", "Đang lưu");
     try {
       const row = toRemoteRow(currentUser.id, itemId, entry);
       const { error } = await client
         .from("saved_items")
         .upsert(row, { onConflict: "user_id,item_id" });
       if (error) throw error;
-      notifySyncState("synced", "Đã đồng bộ Cloud");
+      notifySyncState("synced", "Đã đồng bộ");
     } catch (err) {
-      notifySyncState("error", err?.message || "Chưa lưu được lên Cloud");
+      notifySyncState("error", err?.message || "Chưa lưu được lên tài khoản");
     }
   }
 
@@ -532,6 +548,7 @@
   }
 
   window.CloudSync = {
+    hasAuthReturn,
     init,
     isConfigured,
     hasLocalOverride,

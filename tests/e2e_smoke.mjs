@@ -369,10 +369,14 @@ async function run() {
     const resCount = await cdp.evaluate(`Number(document.getElementById('tab-resources-count')?.textContent || '0')`);
     assert(resCount >= 400, `Resources lazy load failed, count=${resCount}`);
 
+    // Lần đầu mở, trang theo cài đặt sáng tối của máy, nên chỉ kiểm tra là nút đổi qua đổi lại được
+    const readTheme = `document.documentElement.getAttribute('data-theme')`;
+    const themeBefore = await cdp.evaluate(readTheme);
     await cdp.evaluate(`document.getElementById('theme-toggle-btn')?.click()`);
-    const themeAfter = await cdp.evaluate(`document.documentElement.getAttribute('data-theme')`);
-    assert(themeAfter === "light", `Theme toggle expected light, got ${themeAfter}`);
+    const themeAfter = await cdp.evaluate(readTheme);
     await cdp.evaluate(`document.getElementById('theme-toggle-btn')?.click()`);
+    const themeBack = await cdp.evaluate(readTheme);
+    assert(themeBefore && themeAfter && themeBefore !== themeAfter && themeBack === themeBefore, `Theme toggle failed: ${themeBefore} > ${themeAfter} > ${themeBack}`);
 
     // 8. Test Mobile 390x844 Viewport (Zero Horizontal Overflow)
     await cdp.evaluate(`document.getElementById('tab-live-btn')?.click()`);

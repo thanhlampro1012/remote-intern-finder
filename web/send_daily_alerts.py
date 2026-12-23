@@ -74,6 +74,9 @@ def matches_region(job: dict[str, Any], regions: list[str]) -> bool:
         return True
     if job_region in norm_regions:
         return True
+    # Tin chỉ ghi "Remote" vẫn gửi cho người chọn "Khắp nơi", để họ tự hỏi lại công ty
+    if job_region == "unclear" and "worldwide" in norm_regions:
+        return True
     return False
 
 
@@ -120,103 +123,115 @@ def matches_subscription(job: dict[str, Any], sub: dict[str, Any], sent_ids: set
     return True
 
 
-def build_subject_label(sub: dict[str, Any]) -> str:
-    levels = [str(x).strip() for x in (sub.get("levels") or []) if str(x).strip()]
-    roles = [str(x).strip() for x in (sub.get("roles") or []) if str(x).strip()]
-    parts: list[str] = []
-    if levels:
-        parts.append("/".join(levels[:2]))
-    if roles:
-        parts.append("/".join(roles[:2]))
-    return " · ".join(parts) if parts else "Remote Tech"
+LEVEL_NAMES = {"Intern": "Thực tập", "Junior": "Mới ra trường", "Mid": "Đã có kinh nghiệm", "Senior": "Senior"}
+EARLY_LEVELS = {"Intern", "Junior"}
+INK = "#1d1c1a"
+QUIET = "#5c5a55"
+RED = "#b3261e"
+PAPER = "#f1f1ee"
+
+
+def place_line(job: dict[str, Any]) -> str:
+    """Nói thẳng tin này nhận người ở đâu, không hứa thay công ty."""
+    location = str(job.get("location") or "").strip()
+    region = str(job.get("region") or "")
+    if job.get("workAuth"):
+        return "Chỉ nhận người có phép làm việc ở Mỹ"
+    if region == "Worldwide":
+        return "Làm từ xa, nhận người khắp nơi"
+    if region == "Unclear" or not location:
+        return "Làm từ xa, tin không ghi nhận người nước nào"
+    # Nhiều tin ghi lặp: "Ho Chi Minh City, Ho Chi Minh City, Vietnam"
+    parts = [p.strip() for p in location.split(",") if p.strip()]
+    return ", ".join(dict.fromkeys(parts)) or location
+
+
+def build_subject(jobs: list[dict[str, Any]]) -> str:
+    early = sum(1 for j in jobs if j.get("level") in EARLY_LEVELS)
+    if early == len(jobs):
+        return f"{early} tin thực tập và mới ra trường hôm nay"
+    if early:
+        return f"{len(jobs)} tin tuyển dụng hôm nay, {early} tin cho người mới"
+    return f"{len(jobs)} tin tuyển dụng hôm nay"
 
 
 def build_email_bodies(jobs: list[dict[str, Any]], sub: dict[str, Any]) -> tuple[str, str, str]:
-    count = len(jobs)
-    focus_label = build_subject_label(sub)
-    subject = f"[Remote & Intern Finder] {count} cơ hội {focus_label} mới hôm nay"
+    # Tin cho người mới lên đầu, còn lại giữ nguyên thứ tự mới nhất
+    jobs = sorted(jobs, key=lambda j: j.get("level") not in EARLY_LEVELS)
+    subject = build_subject(jobs)
+    intro = "Các tin này hợp với bộ lọc bạn đã chọn và chưa từng gửi cho bạn."
 
-    text_lines = [
-        f"Chào bạn, hệ thống đã lọc được {count} tin tuyển dụng mới ({focus_label}) phù hợp hôm nay:",
-        "",
-    ]
-    cards_html = []
+    text_lines = [intro, ""]
+    ads_html = []
     for job in jobs:
-        title = str(job.get("title") or "Untitled")
-        company = str(job.get("company") or "Unknown")
-        location = str(job.get("location") or "Remote")
-        level = str(job.get("level") or "")
-        role = str(job.get("roleFocus") or "")
-        source = str(job.get("source") or "")
-        salary = str(job.get("salary") or "")
-        work_auth = str(job.get("workAuth") or "")
+        title = str(job.get("title") or "Tin không có tên")
+        company = str(job.get("company") or "Không rõ công ty")
+        level = LEVEL_NAMES.get(str(job.get("level") or ""), "")
+        salary = str(job.get("salary") or "").strip()
+        place = place_line(job)
         url = str(job.get("url") or APP_URL)
         if not url.startswith(("http://", "https://")):
             url = APP_URL
 
-        extra_meta = []
-        if salary:
-            extra_meta.append(salary)
-        if work_auth:
-            extra_meta.append(work_auth)
-        extra_str = f" • {' • '.join(extra_meta)}" if extra_meta else ""
+        details = ". ".join(x for x in (level, f"Lương {salary}" if salary else "") if x)
+        text_lines.append(title)
+        text_lines.append(f"{company}. {place}")
+        if details:
+            text_lines.append(details)
+        text_lines.extend([url, ""])
 
-        text_lines.append(f"- {title} @ {company} [{level} | {role} | {location}{extra_str}] -> {url}")
-        cards_html.append(
+        details_html = (
+            f'<div style="font-size:14px;line-height:21px;color:{RED};">{html.escape(details)}</div>' if details else ""
+        )
+        ads_html.append(
             f"""
-            <tr>
-              <td style="padding:12px 14px;border:1px solid #444c56;border-radius:6px;background:#2d333b;">
-                <div style="font-size:12px;color:#8ddb8c;font-weight:600;margin-bottom:4px;">
-                  {html.escape(level)} &middot; {html.escape(role)} &middot; {html.escape(source)}
-                </div>
-                <a href="{html.escape(url)}" style="font-size:15px;font-weight:700;color:#539bf5;text-decoration:none;">
-                  {html.escape(title)}
-                </a>
-                <div style="font-size:13px;color:#adbac7;margin-top:4px;">
-                  <strong>{html.escape(company)}</strong> &bull; {html.escape(location)}{html.escape(extra_str)}
-                </div>
-              </td>
-            </tr>
-            <tr><td style="height:8px;"></td></tr>
-            """.strip()
+    <tr>
+      <td style="padding:16px 0;border-top:1px solid #b9b7b0;">
+        <a href="{html.escape(url)}" style="font-size:18px;line-height:25px;font-weight:700;color:{INK};text-decoration:underline;">{html.escape(title)}</a>
+        <div style="font-size:15px;line-height:23px;color:{INK};margin-top:4px;"><strong>{html.escape(company)}</strong>. {html.escape(place)}</div>
+        {details_html}
+      </td>
+    </tr>"""
         )
 
     text_lines.extend(
         [
-            "",
-            f"Xem tất cả và theo dõi trên Kanban: {APP_URL}",
-            f"Đổi bộ lọc hoặc hủy đăng ký nhận email: {UNSUBSCRIBE_URL}",
+            f"Xem tất cả tin: {APP_URL}",
+            f"Đổi bộ lọc hoặc ngừng nhận thư: {UNSUBSCRIBE_URL}",
         ]
     )
     plain_text = "\n".join(text_lines)
 
     html_body = f"""<!DOCTYPE html>
 <html lang="vi">
-<body style="margin:0;padding:24px;background:#22272e;color:#adbac7;font-family:Arial,Helvetica,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#1c2128;border:1px solid #444c56;border-radius:8px;padding:20px;">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{html.escape(subject)}</title></head>
+<body style="margin:0;padding:0;background:{PAPER};color:{INK};font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="{PAPER}"><tr><td align="center" style="padding:28px 18px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;text-align:left;">
     <tr>
-      <td style="padding-bottom:14px;border-bottom:1px solid #444c56;">
-        <div style="font-size:18px;font-weight:700;color:#cdd9e5;">Remote &amp; Intern Finder — Bản tin 07:00</div>
-        <div style="font-size:13px;color:#909dab;margin-top:4px;">Tìm thấy {count} tin tuyển dụng mới ({html.escape(focus_label)}) chưa từng gửi trước đó.</div>
+      <td style="padding-bottom:18px;">
+        <div style="font-size:26px;line-height:34px;font-weight:700;color:{INK};">{html.escape(subject)}</div>
+        <div style="font-size:15px;line-height:23px;color:{QUIET};margin-top:6px;">{intro}</div>
       </td>
-    </tr>
-    <tr><td style="height:14px;"></td></tr>
-    {''.join(cards_html)}
+    </tr>{''.join(ads_html)}
     <tr>
-      <td style="padding-top:12px;border-top:1px solid #444c56;text-align:center;">
-        <a href="{APP_URL}" style="display:inline-block;padding:10px 18px;background:#347d39;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;">
-          Mở Remote &amp; Intern Finder
-        </a>
-        <div style="font-size:12px;color:#909dab;margin-top:12px;">
-          Bạn nhận được email này vì đã đăng ký bản tin 07:00 sáng trên Remote &amp; Intern Finder.<br>
-          <a href="{UNSUBSCRIBE_URL}" style="color:#539bf5;text-decoration:underline;">Tùy chỉnh bộ lọc hoặc Hủy đăng ký nhận email</a>
-        </div>
+      <td style="padding:20px 0 0;border-top:3px double {INK};font-size:14px;line-height:23px;color:{QUIET};">
+        <a href="{APP_URL}" style="font-size:16px;font-weight:700;color:{INK};">Xem tất cả tin trên trang</a>
+        <div style="margin-top:12px;">Đừng chuyển tiền hay gửi ảnh căn cước cho nơi tuyển trước khi ký hợp đồng.</div>
+        <div style="margin-top:12px;">Bạn đã đăng ký nhận thư này lúc 7 giờ sáng. <a href="{UNSUBSCRIBE_URL}" style="color:{INK};">Đổi bộ lọc hoặc ngừng nhận</a></div>
       </td>
     </tr>
   </table>
+  </td></tr></table>
 </body>
 </html>"""
     return subject, plain_text, html_body
+
+
+def mask_email(address: str) -> str:
+    """Log của GitHub Actions có thể công khai, không in địa chỉ người nhận."""
+    name, _, domain = address.partition("@")
+    return f"{name[:1]}***@{domain}" if domain else "***"
 
 
 def supabase_request(
@@ -413,7 +428,7 @@ def main() -> int:
                 )
             sent_count += 1
         except Exception as exc:
-            print(f"Failed sending alert to {to_email}: {exc}", file=sys.stderr)
+            print(f"Failed sending alert to {mask_email(to_email)}: {type(exc).__name__}", file=sys.stderr)
 
     print(f"Daily email alerts completed: sent={sent_count}/{len(subs)} (extended_schema={has_extended_cols}).")
     return 0
