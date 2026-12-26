@@ -4,6 +4,7 @@
   const OVERRIDE_STORAGE_KEY = "arj_supabase_override_v1";
   const SESSION_ID_KEY = "arj_session_id_v1";
   const SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
+  const SDK_INTEGRITY = "sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil";
   const ALLOWED_EVENTS = new Set(["pageview", "tab_switch", "kanban_open", "bookmark", "search", "auth_open"]);
   const DEFAULT_ALERT_REGIONS = ["Vietnam", "APAC", "Worldwide"];
 
@@ -22,7 +23,13 @@
     if (!url || !anonKey) return false;
     try {
       const parsed = new URL(url);
-      return parsed.protocol === "https:" || parsed.protocol === "http:";
+      if (parsed.protocol === "https:") {
+        return parsed.hostname.endsWith(".supabase.co");
+      }
+      if (parsed.protocol === "http:") {
+        return parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -120,6 +127,7 @@
   function trackEvent(eventType, payload) {
     if (!ALLOWED_EVENTS.has(eventType)) return;
     if (window.location.protocol === "file:") return;
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
     const host = window.location.hostname;
     if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return;
 
@@ -156,6 +164,7 @@
     sdkLoadPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = SDK_URL;
+      script.integrity = SDK_INTEGRITY;
       script.async = true;
       script.crossOrigin = "anonymous";
       script.referrerPolicy = "no-referrer";

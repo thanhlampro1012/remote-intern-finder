@@ -12,6 +12,7 @@ import sys
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from email.message import EmailMessage
@@ -423,7 +424,7 @@ def main() -> int:
                     supabase_url,
                     service_key,
                     "PATCH",
-                    f"alert_subscriptions?user_id=eq.{user_id}",
+                    f"alert_subscriptions?user_id=eq.{urllib.parse.quote(str(user_id), safe='')}",
                     patch_payload,
                 )
             sent_count += 1

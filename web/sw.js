@@ -1,4 +1,5 @@
-const CACHE_NAME = "remote-intern-finder-v6";
+const CACHE_PREFIX = "remote-intern-finder-";
+const CACHE_NAME = "remote-intern-finder-v7";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +12,9 @@ const STATIC_ASSETS = [
   "./fonts/hand-latin.woff2",
   "./fonts/hand-vietnamese.woff2",
   "./live_jobs.js",
+  "./live_jobs.json",
+  "./data.js",
+  "./data.json",
   "./modules/trust_utils.js",
   "./modules/saved_searches.js",
   "./modules/insights_view.js",
@@ -27,18 +31,26 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(STATIC_ASSETS.map((url) => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+            .map((k) => caches.delete(k))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -49,18 +61,24 @@ self.addEventListener("fetch", (event) => {
   // Never intercept cross-origin APIs (Supabase Auth/REST, CDN)
   if (url.origin !== self.location.origin) return;
 
+  const indexUrl = new URL("./index.html", self.registration.scope).toString();
   // Network-first with offline cache fallback prevents HTML/JS version mismatch after deployments
   event.respondWith(
     fetch(req)
       .then((resp) => {
-        if (resp && resp.ok) {
+        if (resp && resp.ok && resp.type === "basic") {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          const key = req.mode === "navigate" ? indexUrl : req;
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, clone)).catch(() => {});
         }
         return resp;
       })
       .catch(() =>
-        caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+        caches.open(CACHE_NAME).then((cache) =>
+          cache
+            .match(req, { ignoreSearch: true })
+            .then((cached) => cached || (req.mode === "navigate" ? cache.match(indexUrl, { ignoreSearch: true }) : undefined))
+        )
       )
   );
 });

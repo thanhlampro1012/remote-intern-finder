@@ -2990,7 +2990,9 @@
       }
       state.resourcesData = resourcesData;
       state.resourcesLoading = false;
-      if (resourcesData) {
+      if (!resourcesData) {
+        resourcesLoadPromise = null;
+      } else {
         migrateLegacySavedIds();
       }
       renderAll();
