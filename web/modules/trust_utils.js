@@ -142,6 +142,38 @@
     return `${base}/issues/new?template=report_suspicious_or_dead.md&title=${title}&body=${body}`;
   }
 
+  function getDataFreshness(fetchedAt, nowMs) {
+    if (!fetchedAt) {
+      return { level: "unknown", label: "Chưa rõ giờ cập nhật", title: "", ageHours: null };
+    }
+    const ts = Date.parse(fetchedAt);
+    if (!Number.isFinite(ts)) {
+      return { level: "unknown", label: "Chưa rõ giờ cập nhật", title: String(fetchedAt), ageHours: null };
+    }
+    const now = typeof nowMs === "number" && Number.isFinite(nowMs) ? nowMs : Date.now();
+    const diffMs = now - ts;
+    const dt = new Date(ts);
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    if (diffMs < 0) {
+      return { level: "fresh", label: `Bản dữ liệu ${stamp}`, title: `Mốc dữ liệu: ${fetchedAt}`, ageHours: 0 };
+    }
+    const ageHours = diffMs / 3600000;
+    if (ageHours < 1) {
+      const mins = Math.max(1, Math.floor(diffMs / 60000));
+      return { level: "fresh", label: `Dữ liệu mới · ${mins} phút trước`, title: `Cập nhật lúc ${stamp}`, ageHours };
+    }
+    if (ageHours < 24) {
+      const hours = Math.floor(ageHours);
+      return { level: "fresh", label: `Dữ liệu mới · ${hours} giờ trước`, title: `Cập nhật lúc ${stamp}`, ageHours };
+    }
+    const days = Math.floor(ageHours / 24);
+    if (ageHours <= 72) {
+      return { level: "aging", label: `Cập nhật ${days} ngày trước`, title: `Cập nhật lúc ${stamp}`, ageHours };
+    }
+    return { level: "stale", label: `Dữ liệu cũ · ${days} ngày trước`, title: `Cập nhật lần cuối lúc ${stamp}`, ageHours };
+  }
+
   global.AppTrust = {
     escapeHtml,
     foldVi,
@@ -150,5 +182,6 @@
     isVerifiedAtsItem,
     getTrustSummary,
     buildSuspiciousReportUrl,
+    getDataFreshness,
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -11,7 +11,7 @@ on:
       - master
       - main
     paths:
-      - "README.md"
+      - "data/awesome_remote_sources.md"
       - "web/**"
       - ".github/workflows/update_and_deploy.yml"
   workflow_dispatch:

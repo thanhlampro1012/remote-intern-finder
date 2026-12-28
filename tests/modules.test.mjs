@@ -13,10 +13,10 @@ const box = {
 };
 box.window = box;
 vm.createContext(box);
-for (const f of ["ad_text", "next_steps", "letters", "saved_searches"]) {
+for (const f of ["trust_utils", "ad_text", "next_steps", "letters", "saved_searches"]) {
   vm.runInContext(fs.readFileSync(fileURLToPath(new URL(`modules/${f}.js`, web)), "utf8"), box);
 }
-const { AppAdText: ad, AppNextSteps: next, AppLetters: letters, AppSavedSearches: searches } = box;
+const { AppTrust: trust, AppAdText: ad, AppNextSteps: next, AppLetters: letters, AppSavedSearches: searches } = box;
 const reach = (location, more = {}) => ad.reach({ location, title: "Engineer", ...more }).id;
 
 test("tin ở Việt Nam", () => {
@@ -114,4 +114,35 @@ test("không nhớ trùng một cách tìm", () => {
   assert.equal(searches.saveSearchFromState({}, "", ad).reason, "empty");
   assert.equal(searches.saveSearchFromState(state, "", ad).ok, true);
   assert.equal(searches.saveSearchFromState(state, "", ad).reason, "duplicate");
+});
+
+test("huy hiệu độ mới dữ liệu tính đúng từ fetchedAt thật, không bịa ngày", () => {
+  const baseMs = Date.parse("2026-12-18T12:00:00+00:00");
+  const fresh = trust.getDataFreshness("2026-12-18T10:00:00+00:00", baseMs);
+  assert.equal(fresh.level, "fresh");
+  assert.match(fresh.label, /2 giờ trước/);
+
+  const aging = trust.getDataFreshness("2026-12-16T12:00:00+00:00", baseMs);
+  assert.equal(aging.level, "aging");
+  assert.match(aging.label, /2 ngày trước/);
+
+  const stale = trust.getDataFreshness("2026-12-10T12:00:00+00:00", baseMs);
+  assert.equal(stale.level, "stale");
+  assert.match(stale.label, /8 ngày trước/);
+
+  const future = trust.getDataFreshness("2026-12-20T12:00:00+00:00", baseMs);
+  assert.equal(future.level, "fresh");
+  assert.doesNotMatch(future.label, /-/);
+
+  assert.equal(trust.getDataFreshness("", baseMs).level, "unknown");
+  assert.equal(trust.getDataFreshness("not-a-date", baseMs).level, "unknown");
+});
+
+test("service worker không precache trùng cặp .js và .json", () => {
+  const swText = fs.readFileSync(fileURLToPath(new URL("sw.js", web)), "utf8");
+  assert.match(swText, /remote-intern-finder-v8/);
+  assert.ok(swText.includes('"./live_jobs.js"'));
+  assert.ok(!swText.includes('"./live_jobs.json"'));
+  assert.ok(swText.includes('"./data.json"'));
+  assert.ok(!swText.includes('"./data.js"'));
 });

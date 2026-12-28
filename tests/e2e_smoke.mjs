@@ -314,6 +314,37 @@ async function run() {
     await cdp.evaluate(`document.getElementById('search-clear-btn')?.click()`);
     await wait(150);
 
+    // 3b. Test Data Freshness Badge & Empty State Active Filter Chips
+    const freshnessCheck = await cdp.evaluate(`({
+      hidden: document.getElementById('data-freshness-badge')?.hidden,
+      text: document.getElementById('data-freshness-badge')?.textContent || '',
+      level: document.getElementById('data-freshness-badge')?.dataset?.freshnessLevel || '',
+    })`);
+    assert(freshnessCheck.hidden === false && freshnessCheck.text.length > 0 && ["fresh", "aging", "stale"].includes(freshnessCheck.level), `Data freshness badge missing: ${JSON.stringify(freshnessCheck)}`);
+
+    await cdp.evaluate(`(() => {
+      document.querySelector('#presets-list [data-live-preset="vietnam"]')?.click();
+      const searchEl = document.getElementById('search-input');
+      searchEl.value = 'khong_ton_tai_xyz_999';
+      searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await wait(350);
+    const emptyCheck = await cdp.evaluate(`({
+      emptyHidden: document.getElementById('empty-state')?.hidden,
+      filtersHidden: document.getElementById('empty-active-filters')?.hidden,
+      chipCount: document.querySelectorAll('#empty-active-filters [data-clear-type]').length,
+      hasQueryChip: Boolean(document.querySelector('#empty-active-filters [data-clear-type="query"]')),
+      hasPlaceChip: Boolean(document.querySelector('#empty-active-filters [data-clear-type="livePlace"]')),
+    })`);
+    assert(emptyCheck.emptyHidden === false && emptyCheck.filtersHidden === false && emptyCheck.chipCount >= 2 && emptyCheck.hasQueryChip && emptyCheck.hasPlaceChip, `Empty state active filter chips failed: ${JSON.stringify(emptyCheck)}`);
+    // Bỏ riêng chip query từ Empty State -> kết quả Vietnam hiện lại
+    await cdp.evaluate(`document.querySelector('#empty-active-filters [data-clear-type="query"]')?.click()`);
+    await wait(150);
+    const recoveredCards = await cdp.evaluate(`document.querySelectorAll('#results-container .card').length`);
+    assert(recoveredCards > 0, "Removing query chip from Empty State did not recover matching jobs");
+    await cdp.evaluate(`document.getElementById('clear-all-filters-btn')?.click()`);
+    await wait(120);
+
     // 4. Test Detail Modal + Trust Banner + Report Link
     await cdp.evaluate(`document.querySelector('#results-container .card [data-action="detail"]')?.click()`);
     await wait(150);

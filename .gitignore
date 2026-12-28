@@ -1,4 +1,8 @@
 incident-response-tool/
 _site/
 _temp/
+__pycache__/
+*.pyc
+.pytest_cache/
+
 

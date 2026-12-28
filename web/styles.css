@@ -89,8 +89,18 @@ option, optgroup { background: var(--sheet); color: var(--ink); font-family: var
 
 /* Măng sét */
 .mast, .paper, .imprint { width: min(1280px, 100% - 48px); margin-inline: auto; }
-.mast-line { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-size: .875rem; gap: 16px; }
+.mast-line { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-size: .875rem; gap: 16px; flex-wrap: wrap; }
+.mast-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
 .mast-date { min-width: 0; }
+.freshness-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px;
+  border: 1px solid var(--ink); font-size: .8125rem; font-weight: 600; line-height: 1.35;
+  background: var(--sheet); color: var(--ink); white-space: nowrap;
+}
+.freshness-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.freshness-badge.is-fresh { border-color: var(--ink); background: linear-gradient(transparent 6%, var(--hi) 6% 94%, transparent 94%); color: #15181a; }
+.freshness-badge.is-aging { border-color: var(--line); color: var(--ink); }
+.freshness-badge.is-stale { border-color: var(--pen); color: var(--pen); }
 .mast-tools { display: flex; gap: 20px; flex: none; }
 .text-btn { min-height: 44px; font-weight: 500; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .text-btn:hover { text-decoration: underline; text-underline-offset: .22em; }
@@ -217,8 +227,11 @@ option, optgroup { background: var(--sheet); color: var(--ink); font-family: var
 .row-ad.is-saved { box-shadow: inset 5px 0 var(--pen); padding-left: 16px; }
 
 .wait { padding: 60px 0; font-size: 1.125rem; }
-.empty { padding: 44px 0 70px; display: grid; gap: 12px; justify-items: start; max-width: 38em; }
+.empty { padding: 44px 0 70px; display: grid; gap: 12px; justify-items: start; max-width: 42em; }
 .empty h2 { font-size: 2.35rem; }
+.empty-filters { display: grid; gap: 8px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--pen); background: var(--sheet); }
+.empty-filters-label { font-size: .875rem; font-weight: 600; color: var(--soft); }
+.empty-filters-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .turn { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 34px 0 10px; }
 
 /* Sổ dán: bìa các tông, mẩu báo dán băng dính */

@@ -12,7 +12,8 @@ from urllib.parse import urlparse, urlunparse
 
 WEB_DIR = Path(__file__).resolve().parent
 ROOT_DIR = WEB_DIR.parent
-README_PATH = ROOT_DIR / "README.md"
+SOURCES_MD_PATH = ROOT_DIR / "data" / "awesome_remote_sources.md"
+README_PATH = SOURCES_MD_PATH if SOURCES_MD_PATH.exists() else (ROOT_DIR / "README.md")
 INTERN_RESOURCES_PATH = WEB_DIR / "intern_resources.json"
 LINK_HEALTH_PATH = WEB_DIR / "link_health.json"
 OUT_JSON_PATH = WEB_DIR / "data.json"
@@ -446,7 +447,7 @@ def build_dataset() -> dict:
 
     return {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "sourceFile": "README.md",
+        "sourceFile": README_PATH.relative_to(ROOT_DIR).as_posix(),
         "totalItems": len(items),
         "readmeItemsCount": len(readme_items),
         "curatedInternCount": len(curated_items),

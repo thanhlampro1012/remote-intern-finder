@@ -46,7 +46,10 @@
 
   <header class="mast">
     <div class="mast-line">
-      <p id="issue-date" class="mast-date"></p>
+      <div class="mast-meta">
+        <p id="issue-date" class="mast-date"></p>
+        <span id="data-freshness-badge" class="freshness-badge" hidden></span>
+      </div>
       <div class="mast-tools">
         <button id="auth-open-btn" class="text-btn" type="button"><span id="auth-btn-label">Đăng nhập</span><span id="auth-btn-dot" class="sr-only" hidden> (đang đồng bộ)</span></button>
         <button id="theme-toggle-btn" class="text-btn" type="button">Đọc ban đêm</button>
@@ -171,7 +174,8 @@
 
       <div id="empty-state" class="empty" hidden>
         <h2>Không có tin nào như vậy trong số báo hôm nay</h2>
-        <p>Bớt một điều kiện, hoặc thử một từ khác:</p>
+        <div id="empty-active-filters" class="empty-filters" aria-label="Bộ lọc đang bật" hidden></div>
+        <p>Bớt một điều kiện ở trên, hoặc thử một từ khác:</p>
         <div id="empty-quick-suggestions" class="word-list">
           <button type="button" data-quick-query="react">React</button>
           <button type="button" data-quick-query="python">Python</button>

@@ -1,5 +1,8 @@
 const CACHE_PREFIX = "remote-intern-finder-";
-const CACHE_NAME = "remote-intern-finder-v7";
+const CACHE_NAME = "remote-intern-finder-v8";
+// Chỉ precache đúng định dạng dữ liệu runtime sử dụng:
+// - live_jobs.js (nạp trực tiếp qua <script defer src="live_jobs.js">)
+// - data.json (fetch ưu tiên trên HTTP/HTTPS; tránh precache trùng .js + .json)
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -12,8 +15,6 @@ const STATIC_ASSETS = [
   "./fonts/hand-latin.woff2",
   "./fonts/hand-vietnamese.woff2",
   "./live_jobs.js",
-  "./live_jobs.json",
-  "./data.js",
   "./data.json",
   "./modules/trust_utils.js",
   "./modules/saved_searches.js",

@@ -1108,6 +1108,18 @@
       const day = dt.toLocaleDateString("vi-VN", { weekday: "long" });
       setText(dom.issueDate, `Số ra ${day.charAt(0).toLowerCase()}${day.slice(1)}, ${formatUpdatedTime(state.liveData.fetchedAt)}`);
     }
+    if (dom.dataFreshnessBadge) {
+      const freshness = window.AppTrust?.getDataFreshness?.(live?.fetchedAt);
+      if (freshness && freshness.level !== "unknown") {
+        dom.dataFreshnessBadge.hidden = false;
+        dom.dataFreshnessBadge.className = `freshness-badge is-${freshness.level}`;
+        dom.dataFreshnessBadge.title = freshness.title || "";
+        dom.dataFreshnessBadge.dataset.freshnessLevel = freshness.level;
+        setText(dom.dataFreshnessBadge, freshness.label);
+      } else {
+        dom.dataFreshnessBadge.hidden = true;
+      }
+    }
   }
 
   function fitSelect(sel) {
@@ -1255,6 +1267,68 @@
           .join("");
   }
 
+  const LEVEL_CHIP_LABELS = { intern: "Thực tập", early: "Người mới" };
+  const PLACE_CHIP_LABELS = {
+    vnok: "Làm được từ Việt Nam",
+    vietnam: "Tại Việt Nam",
+    remote: "Làm từ xa",
+    unclear: "Từ xa, chưa rõ nước nào",
+    asia: "Quanh châu Á",
+    abroad: "Ở nước khác",
+  };
+
+  function collectActiveFilterChips(includeAskFilters) {
+    const isLive = state.tab === "live";
+    const chips = [];
+    const push = (label, type, value = "") => chips.push({ label, type, value });
+    if (state.query.trim()) push(`có chữ “${state.query.trim()}”`, "query");
+    if (includeAskFilters) {
+      if (isLive) {
+        if (state.liveLevel !== "any") push(LEVEL_CHIP_LABELS[state.liveLevel] || state.liveLevel, "liveLevel");
+        if (state.liveRole) push(`mảng ${Ad.roleName(state.liveRole)}`, "liveRole");
+        if (state.livePlace !== "any") push(PLACE_CHIP_LABELS[state.livePlace] || state.livePlace, "livePlace");
+        if (state.maxAgeDays > 0) push(state.maxAgeDays === 1 ? "trong 24 giờ" : `trong ${state.maxAgeDays} ngày`, "maxAgeDays");
+      } else {
+        if (state.resCategory) {
+          push(categoryName(state.resCategory) + (state.resSubcategory ? ` · ${state.resSubcategory}` : ""), "resCategory");
+        } else if (state.resPreset !== "all") {
+          const grp = RESOURCE_GROUPS.find((g) => g.id === state.resPreset);
+          push(grp ? grp.title : state.resPreset, "resPreset");
+        }
+      }
+    }
+    state.tags.forEach((t) => push(tagName(t), "tag", t));
+    if (isLive) {
+      if (state.liveSource) push(sourceName(state.liveSource), "liveSource");
+      if (state.hideUsAuth) push("không đòi phép ở Mỹ", "hideUsAuth");
+      if (state.onlyWithSalary) push("có ghi lương", "onlyWithSalary");
+      if (state.onlyNewSinceVisit) push("tin mới", "onlyNewSinceVisit");
+    } else {
+      if (state.onlyWithDesc) push("có giới thiệu", "desc");
+      if (includeAskFilters && !state.hideDeadLinks) push("hiện cả link hỏng", "showDeadLinks");
+    }
+    return chips;
+  }
+
+  function renderFilterChipHtml(chip) {
+    return `<button type="button" class="word" data-clear-type="${chip.type}" data-clear-value="${escapeHtml(chip.value || "")}" aria-label="Bỏ điều kiện ${escapeHtml(chip.label)}">${escapeHtml(chip.label)}${CROSS_SVG}</button>`;
+  }
+
+  function renderEmptyActiveFilters() {
+    if (!dom.emptyActiveFilters) return;
+    const chips = collectActiveFilterChips(true);
+    if (chips.length === 0 && state.hiddenSet.size === 0) {
+      dom.emptyActiveFilters.hidden = true;
+      dom.emptyActiveFilters.innerHTML = "";
+      return;
+    }
+    const extra = state.hiddenSet.size > 0
+      ? `<button type="button" class="link-btn" data-clear-type="unhideAll">Hiện lại ${state.hiddenSet.size} tin đã bỏ qua</button>`
+      : "";
+    dom.emptyActiveFilters.hidden = false;
+    dom.emptyActiveFilters.innerHTML = `<p class="empty-filters-label">Bộ lọc đang bật (bấm để bỏ từng mục):</p><div class="empty-filters-chips">${chips.map(renderFilterChipHtml).join("")}${extra}</div>`;
+  }
+
   function renderResultsHead(count) {
     const isLive = state.tab === "live";
     const unit = isLive ? "tin" : "nơi";
@@ -1265,17 +1339,7 @@
       setText(dom.resultsCountText, count === 0 ? `Không có ${unit} nào` : `${count} ${unit}`);
     }
 
-    const words = [];
-    const word = (label, type, value) =>
-      words.push(`<button type="button" class="word" data-clear-type="${type}" data-clear-value="${escapeHtml(value || "")}" aria-label="Bỏ điều kiện ${escapeHtml(label)}">${escapeHtml(label)}${CROSS_SVG}</button>`);
-    if (state.query.trim()) word(`có chữ “${state.query.trim()}”`, "query");
-    state.tags.forEach((t) => word(tagName(t), "tag", t));
-    if (isLive) {
-      if (state.liveSource) word(sourceName(state.liveSource), "liveSource");
-      if (state.hideUsAuth) word("không đòi phép ở Mỹ", "hideUsAuth");
-      if (state.onlyWithSalary) word("có ghi lương", "onlyWithSalary");
-      if (state.onlyNewSinceVisit) word("tin mới", "onlyNewSinceVisit");
-    } else if (state.onlyWithDesc) word("có giới thiệu", "desc");
+    const words = collectActiveFilterChips(false).map(renderFilterChipHtml);
     const links = [];
     if (hasAnyFilter()) links.push('<button type="button" class="link-btn" id="clear-all-filters-btn">Về trang nhất</button>');
     if (state.hiddenSet.size > 0) {
@@ -1440,6 +1504,7 @@
     }
     dom.emptyState.hidden = items.length > 0;
     if (items.length === 0) {
+      renderEmptyActiveFilters();
       box.innerHTML = "";
       dom.paginationBar.hidden = true;
       return;
@@ -2507,7 +2572,7 @@
       copyText(window.location.href, "Đã chép link, mở ra sẽ thấy đúng trang này");
     });
 
-    on(dom.activeFilters, "click", (e) => {
+    const handleClearFilterClick = (e) => {
       if (e.target.closest("#clear-all-filters-btn")) {
         resetCurrentTabFilters();
         return;
@@ -2525,11 +2590,22 @@
       }
       if (type === "tag") state.tags = state.tags.filter((t) => t !== btn.dataset.clearValue);
       else if (type === "liveSource") state.liveSource = null;
-      else if (type === "desc") state.onlyWithDesc = false;
+      else if (type === "liveLevel") state.liveLevel = "any";
+      else if (type === "livePlace") state.livePlace = "any";
+      else if (type === "liveRole") state.liveRole = null;
+      else if (type === "maxAgeDays") state.maxAgeDays = 0;
+      else if (type === "resPreset") state.resPreset = "all";
+      else if (type === "resCategory") {
+        state.resCategory = null;
+        state.resSubcategory = null;
+      } else if (type === "desc") state.onlyWithDesc = false;
+      else if (type === "showDeadLinks") state.hideDeadLinks = true;
       else state[type] = false;
       state.limit = PAGE_SIZE;
       renderAll();
-    });
+    };
+    on(dom.activeFilters, "click", handleClearFilterClick);
+    on(dom.emptyActiveFilters, "click", handleClearFilterClick);
 
     const setView = (view) => {
       applyView(view, true);
